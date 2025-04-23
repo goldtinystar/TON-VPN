@@ -3,6 +3,7 @@ import 'dart:ui';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'package:ukrain/controller/controller.dart';
 import 'package:ukrain/screens/profiles/Url.dart';
 import 'package:ukrain/screens/profiles/about.dart';
@@ -621,6 +622,7 @@ class _HomeState extends State<Home> {
                         color: const Color(0xFFE8E8E8),
                         fontSize: 24,
 
+                        fontFamily: 'Gilroy-Bold',
                         fontWeight: FontWeight.w400,
                       ),
                     )
@@ -658,7 +660,7 @@ class _HomeState extends State<Home> {
                             style: TextStyle(
                               color: Colors.white,
                               fontSize: 16,
-
+                              fontFamily: 'Gilroy-Bold',
                               fontWeight: FontWeight.w800,
                             ),
                           ),
@@ -725,7 +727,7 @@ class _HomeState extends State<Home> {
                                 Text(
                                   '\$123,99',
                                   textAlign: TextAlign.center,
-                                  style: TextStyle(
+                                  style: GoogleFonts.lexend(
                                     color: Colors.white,
                                     fontWeight: FontWeight.bold,
                                     fontSize: 40,
@@ -737,6 +739,7 @@ class _HomeState extends State<Home> {
                                   style: TextStyle(
                                     color: const Color(0xFF90969E),
                                     fontSize: 14,
+                                    fontFamily: 'Gilroy-Medium',
                                     fontWeight: FontWeight.w400,
                                   ),
                                 ),
@@ -747,7 +750,7 @@ class _HomeState extends State<Home> {
                                   mainAxisAlignment: MainAxisAlignment.center,
                                   children: [
                                     Container(
-                                      width: 130,
+                                      width: 150,
                                       height: 76,
                                       decoration: BoxDecoration(
                                         color: const Color(0x3F424951),
@@ -759,12 +762,14 @@ class _HomeState extends State<Home> {
                                       ),
                                       child: Center(
                                         child: Column(
+                                          crossAxisAlignment:
+                                              CrossAxisAlignment.start,
                                           mainAxisAlignment:
                                               MainAxisAlignment.spaceEvenly,
                                           children: [
                                             Text(
                                               "0.005\$",
-                                              style: TextStyle(
+                                              style: GoogleFonts.lexend(
                                                 color: Colors.white,
                                                 fontSize: 20,
 
@@ -773,11 +778,11 @@ class _HomeState extends State<Home> {
                                             ),
                                             Text(
                                               'GB B. Maaliyet',
-                                              style: TextStyle(
+                                              style: GoogleFonts.lexend(
                                                 color: const Color(0xFF7D8793),
-                                                fontSize: 14,
+                                                fontSize: 12,
 
-                                                fontWeight: FontWeight.w900,
+                                                fontWeight: FontWeight.w400,
                                               ),
                                             ),
                                           ],
@@ -798,12 +803,14 @@ class _HomeState extends State<Home> {
                                       ),
                                       child: Center(
                                         child: Column(
+                                          crossAxisAlignment:
+                                              CrossAxisAlignment.start,
                                           mainAxisAlignment:
                                               MainAxisAlignment.spaceEvenly,
                                           children: [
                                             Text(
                                               "123GB",
-                                              style: TextStyle(
+                                              style: GoogleFonts.lexend(
                                                 color: Colors.white,
                                                 fontSize: 20,
 
@@ -812,11 +819,11 @@ class _HomeState extends State<Home> {
                                             ),
                                             Text(
                                               'Tahmini gb',
-                                              style: TextStyle(
+                                              style: GoogleFonts.lexend(
                                                 color: const Color(0xFF7D8793),
-                                                fontSize: 14,
+                                                fontSize: 12,
 
-                                                fontWeight: FontWeight.w900,
+                                                fontWeight: FontWeight.w400,
                                               ),
                                             ),
                                           ],
@@ -835,7 +842,7 @@ class _HomeState extends State<Home> {
                                   mainAxisAlignment: MainAxisAlignment.center,
                                   children: [
                                     Container(
-                                      width: 130,
+                                      width: 150,
                                       height: 76,
                                       decoration: BoxDecoration(
                                         color: const Color(0x3F424951),
@@ -847,21 +854,23 @@ class _HomeState extends State<Home> {
                                       ),
                                       child: Center(
                                         child: Column(
+                                          crossAxisAlignment:
+                                              CrossAxisAlignment.start,
                                           mainAxisAlignment:
                                               MainAxisAlignment.spaceEvenly,
                                           children: [
                                             Text(
                                               'GB B. Maaliyet',
-                                              style: TextStyle(
+                                              style: GoogleFonts.lexend(
                                                 color: const Color(0xFF7D8793),
-                                                fontSize: 14,
+                                                fontSize: 12,
 
-                                                fontWeight: FontWeight.w900,
+                                                fontWeight: FontWeight.w400,
                                               ),
                                             ),
                                             Text(
                                               "0.005\$",
-                                              style: TextStyle(
+                                              style: GoogleFonts.lexend(
                                                 color: Colors.white,
                                                 fontSize: 20,
 
@@ -886,16 +895,18 @@ class _HomeState extends State<Home> {
                                       ),
                                       child: Center(
                                         child: Column(
+                                          crossAxisAlignment:
+                                              CrossAxisAlignment.start,
                                           mainAxisAlignment:
                                               MainAxisAlignment.spaceEvenly,
                                           children: [
                                             Text(
                                               'Tahmini gb',
-                                              style: TextStyle(
+                                              style: GoogleFonts.lexend(
                                                 color: const Color(0xFF7D8793),
-                                                fontSize: 14,
+                                                fontSize: 12,
 
-                                                fontWeight: FontWeight.w900,
+                                                fontWeight: FontWeight.w400,
                                               ),
                                             ),
                                             Text.rich(
@@ -903,7 +914,7 @@ class _HomeState extends State<Home> {
                                                 children: [
                                                   TextSpan(
                                                     text: '5.27 ',
-                                                    style: TextStyle(
+                                                    style: GoogleFonts.lexend(
                                                       color: Colors.white,
                                                       fontSize: 20,
 
@@ -913,7 +924,7 @@ class _HomeState extends State<Home> {
                                                   ),
                                                   TextSpan(
                                                     text: 'mb/s',
-                                                    style: TextStyle(
+                                                    style: GoogleFonts.lexend(
                                                       color: const Color(
                                                         0xFF7D8792,
                                                       ),
@@ -1058,6 +1069,7 @@ class _HomeState extends State<Home> {
                                         items[index],
                                         style: TextStyle(
                                           color: Colors.white,
+                                          fontFamily: 'Gilroy-Bold',
                                           fontSize: 14,
                                           fontWeight: FontWeight.bold,
                                         ),

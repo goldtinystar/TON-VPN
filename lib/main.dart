@@ -22,7 +22,7 @@ class MyApp extends StatelessWidget {
       debugShowCheckedModeBanner: false,
       defaultTransition: Transition.rightToLeft,
       scrollBehavior: const CupertinoScrollBehavior(),
-      theme: ThemeData(useMaterial3: true, fontFamily: "Glory"),
+      theme: ThemeData(useMaterial3: true, fontFamily: "Gilroy-Medium"),
       home: Home(),
     );
   }

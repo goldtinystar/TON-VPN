@@ -46,6 +46,7 @@ class _AboutState extends State<About> {
                   style: TextStyle(
                     color: const Color(0xFFE8E8E8),
                     fontSize: 24,
+                    fontFamily: "Gilroy-Bold",
 
                     fontWeight: FontWeight.w400,
                   ),

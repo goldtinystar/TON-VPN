@@ -46,10 +46,11 @@ class _UrlState extends State<Url> {
                   ),
                 ),
                 Text(
-                  'Connect VPN',
+                  'Import Profile',
                   style: TextStyle(
                     color: const Color(0xFFE8E8E8),
                     fontSize: 24,
+                    fontFamily: 'Gilroy-Bold',
                     fontWeight: FontWeight.w400,
                   ),
                 ),
@@ -107,6 +108,7 @@ class _UrlState extends State<Url> {
                                 textAlign: TextAlign.center,
                                 style: TextStyle(
                                   color: Colors.white,
+                                  fontFamily: 'Gilroy-Bold',
                                   fontSize: 17,
                                   fontWeight: FontWeight.w400,
                                 ),
@@ -143,6 +145,7 @@ class _UrlState extends State<Url> {
                                 textAlign: TextAlign.center,
                                 style: TextStyle(
                                   color: Colors.white,
+                                  fontFamily: 'Gilroy-Bold',
                                   fontSize: 17,
                                   fontWeight: FontWeight.w400,
                                 ),
@@ -278,6 +281,7 @@ class _UrlState extends State<Url> {
                               'NEXT',
                               textAlign: TextAlign.center,
                               style: TextStyle(
+                                fontFamily: 'Gilroy-Bold',
                                 color: Colors.white,
                                 fontSize: 20,
                                 fontWeight: FontWeight.w400,
@@ -414,6 +418,7 @@ class _UrlState extends State<Url> {
                                     style: TextStyle(
                                       color: Colors.white,
                                       fontSize: 20,
+                                      fontFamily: 'Gilroy-Bold',
                                       fontWeight: FontWeight.w400,
                                     ),
                                   ),
