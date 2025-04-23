@@ -612,7 +612,10 @@ class _HomeState extends State<Home> {
                         borderRadius: BorderRadius.circular(10),
                       ),
                     ),
-                    child: Icon(Icons.menu, color: Colors.white),
+                    child: Padding(
+                      padding: const EdgeInsets.all(16.0),
+                      child: Image.asset("assets/arrowleft.png"),
+                    ),
                   ),
                 ),
                 isSelected
@@ -687,20 +690,20 @@ class _HomeState extends State<Home> {
               children: [
                 Positioned(
                   top: 250,
-                  left: -35,
+                  left: -60,
                   child: Image.asset(
                     "assets/leftback.png",
-                    width: 179,
-                    height: 200,
+                    width: MediaQuery.of(context).size.width * 0.5,
+                    height: MediaQuery.of(context).size.height * 0.25,
                   ),
                 ),
                 Positioned(
                   top: 250,
-                  right: -10,
+                  right: -60,
                   child: Image.asset(
                     "assets/rightback.png",
-                    width: 118,
-                    height: 209,
+                    width: MediaQuery.of(context).size.width * 0.5,
+                    height: MediaQuery.of(context).size.height * 0.25,
                   ),
                 ),
                 Positioned(
@@ -708,9 +711,9 @@ class _HomeState extends State<Home> {
                   bottom: 0,
                   child: Image.asset(
                     "assets/rightbottom.png",
-                    width: 408,
+                    width: MediaQuery.of(context).size.width,
 
-                    height: 350,
+                    height: MediaQuery.of(context).size.height * 0.4,
                     fit: BoxFit.cover,
                   ),
                 ),
@@ -743,9 +746,9 @@ class _HomeState extends State<Home> {
                                     fontWeight: FontWeight.w400,
                                   ),
                                 ),
-                                SizedBox(height: 19),
+                                SizedBox(height: 9),
                                 Image.asset("assets/line.png"),
-                                SizedBox(height: 24),
+                                SizedBox(height: 14),
                                 Row(
                                   mainAxisAlignment: MainAxisAlignment.center,
                                   children: [
@@ -956,7 +959,9 @@ class _HomeState extends State<Home> {
                             ),
                         isSelected
                             ? SizedBox(height: 0)
-                            : SizedBox(height: 100),
+                            : SizedBox(
+                              height: MediaQuery.sizeOf(context).height * 0.08,
+                            ),
                         Center(
                           child:
                               isSelected

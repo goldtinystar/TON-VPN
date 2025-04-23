@@ -1,4 +1,5 @@
 import 'package:eva_icons_flutter/eva_icons_flutter.dart';
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:get/route_manager.dart';
 
@@ -49,7 +50,7 @@ class _EditprofileState extends State<Editprofile> {
                   style: TextStyle(
                     color: const Color(0xFFE8E8E8),
                     fontSize: 24,
-                    // fontFamily: 'Gilroy-Bold',
+                    fontFamily: 'Gilroy-Bold',
                     fontWeight: FontWeight.w400,
                   ),
                 ),
@@ -201,13 +202,12 @@ class ProfileSwitchTile extends StatelessWidget {
               children: [
                 Column(
                   children: [
-                    Switch(
+                    CupertinoSwitch(
                       value: value,
                       onChanged: onChanged,
-                      activeColor: Colors.white,
-                      activeTrackColor: Color(0xFF41474E),
+                      activeColor: CupertinoColors.activeGreen,
+                      trackColor: Color(0xFF41474E),
                       inactiveThumbColor: Colors.white,
-                      inactiveTrackColor: Color(0xFF41474E),
                     ),
                   ],
                 ),
@@ -235,12 +235,15 @@ class ProfileSwitchTile extends StatelessWidget {
                 ),
               ],
             ),
-            GestureDetector(
-              onTap: onEditTap,
-              child: Icon(
-                EvaIcons.editOutline,
-                size: 35,
-                color: Color(0xff616974),
+            Padding(
+              padding: const EdgeInsets.only(right: 10),
+              child: GestureDetector(
+                onTap: onEditTap,
+                child: Image.asset(
+                  "assets/ri-pencil-line.png",
+                  width: 32,
+                  height: 32,
+                ),
               ),
             ),
           ],
@@ -317,13 +320,17 @@ class EditProfileDialog extends StatelessWidget {
               SizedBox(height: 15),
               // Add your edit form widgets here
               Row(
+                mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                 children: [
                   ElevatedButton(
                     onPressed: () {
                       Navigator.pop(context);
                     },
                     style: ElevatedButton.styleFrom(
-                      minimumSize: Size(131, 50),
+                      minimumSize: Size(
+                        MediaQuery.sizeOf(context).width * 0.3,
+                        50,
+                      ),
                       backgroundColor: Color(0xFF825FFE),
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(10),
@@ -340,7 +347,10 @@ class EditProfileDialog extends StatelessWidget {
                       Navigator.pop(context);
                     },
                     style: ElevatedButton.styleFrom(
-                      minimumSize: Size(131, 50),
+                      minimumSize: Size(
+                        MediaQuery.sizeOf(context).width * 0.3,
+                        50,
+                      ),
                       backgroundColor: Colors.white,
                       shape: RoundedRectangleBorder(
                         side: BorderSide(color: Color(0xFFDDDDDD), width: 1),
