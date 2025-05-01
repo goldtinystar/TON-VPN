@@ -9,7 +9,7 @@ Follow the steps below to run the project:
 1. **Clone the repository**
    ```bash
    git clone https://github.com/monkey1082-team/VPN
-   cd your-repo-name
+   cd VPN
    ```
 
 2. **Install dependencies**
