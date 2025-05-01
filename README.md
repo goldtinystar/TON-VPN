@@ -1,16 +1,44 @@
-# ukrain
+# Flutter Android App
 
-A new Flutter project.
+A simple Flutter Android application built with the latest stable Flutter SDK.
 
-## Getting Started
+## 🚀 Getting Started
 
-This project is a starting point for a Flutter application.
+Follow the steps below to run the project:
 
-A few resources to get you started if this is your first Flutter project:
+1. **Clone the repository**
+   ```bash
+   git clone https://github.com/monkey1082-team/VPN
+   cd your-repo-name
+   ```
 
-- [Lab: Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Cookbook: Useful Flutter samples](https://docs.flutter.dev/cookbook)
+2. **Install dependencies**
+   ```bash
+   flutter pub get
+   ```
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+3. **Run the app**
+   ```bash
+   flutter run
+   ```
+
+> 💡 Make sure you have the latest version of [Flutter](https://flutter.dev/docs/get-started/install) installed.
+
+## 📱 Platform
+
+- Android
+
+## 📦 Requirements
+
+- Flutter (latest stable)
+- Android Studio or VS Code with Flutter extension
+
+## 🛠️ Tech Used
+
+- Flutter
+- Dart
+
+## 📄 License
+
+This project is open-source and available under the [MIT License](LICENSE).
+
