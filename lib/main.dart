@@ -1,29 +1,36 @@
-import 'package:flutter/cupertino.dart';
+import 'package:get/get.dart';
+import 'package:ton/Screens/Account/pages/newendpoint.dart';
+import 'package:ton/theme/theme.dart';
 import 'package:flutter/material.dart';
-import 'package:get/get_navigation/src/root/get_material_app.dart';
-import 'package:get/get_navigation/src/routes/transitions_type.dart';
-import 'package:ukrain/Home/home.dart';
-import 'package:ukrain/screens/profiles/Url.dart';
-import 'package:ukrain/screens/profiles/about.dart';
-import 'package:ukrain/screens/profiles/editprofile.dart';
+import 'package:flutter/services.dart';
+import 'Screens/controller/homecontroller.dart';
+import 'package:ton/Screens/onborading/pages/splash.dart';
+import 'package:ton/Screens/controller/barcodeScannerController.dart';
 
-void main() {
+void main() async {
+  await WidgetsFlutterBinding.ensureInitialized();
+  // Lock orientation to portrait only
+  await SystemChrome.setPreferredOrientations([
+    DeviceOrientation.portraitUp,
+    DeviceOrientation.portraitDown,
+  ]);
   runApp(const MyApp());
+  Get.put(HomeController());
+  Get.put(BarcodeScannerController());
 }
 
 class MyApp extends StatelessWidget {
   const MyApp({super.key});
 
-  // This widget is the root of your application.
   @override
   Widget build(BuildContext context) {
     return GetMaterialApp(
-      title: 'OutLine VPN',
       debugShowCheckedModeBanner: false,
+      title: 'Ton Ocean VPN',
       defaultTransition: Transition.rightToLeft,
-      scrollBehavior: const CupertinoScrollBehavior(),
-      theme: ThemeData(useMaterial3: true, fontFamily: "Gilroy-Medium"),
-      home: Home(),
+      themeMode: ThemeMode.dark,
+      darkTheme: AppTheme.darkTheme,
+      home: Splash(),
     );
   }
 }
