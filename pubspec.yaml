@@ -104,10 +104,16 @@ flutter:
   fonts:
     - family: Sora
       fonts:
-        - asset: assets/fonts/Sora-Regular.ttf
-    - family: SoraBold
+        - asset: assets/fonts/Sora-Regular.ttf 
+    - family: InterBold
       fonts:
-        - asset: assets/fonts/Sora-Bold.ttf
+        - asset: assets/fonts/Inter-Bold.ttf
+    - family: NotoSansMedium
+      fonts:
+        - asset: assets/fonts/NotoSans-Medium.ttf
+    - family: NotoSansBold
+      fonts:
+        - asset: assets/fonts/NotoSans-Bold.ttf
   #
   # For details regarding fonts from package dependencies,
   # see https://flutter.dev/to/font-from-package

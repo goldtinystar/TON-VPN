@@ -65,7 +65,7 @@ class _DifferentkeyState extends State<Differentkey> {
                   controller.currentLanguage['Different Key'] ??
                       'Different Key',
                   style: TextStyle(
-                    fontFamily: 'SoraBold',
+                    fontFamily: 'InterBold',
                     color: AppColors.secondary,
                     fontSize: 20,
                     fontWeight: FontWeight.w700,

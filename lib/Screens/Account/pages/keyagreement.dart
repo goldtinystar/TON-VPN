@@ -41,7 +41,7 @@ class _KeyagreementState extends State<Keyagreement> {
                       'Gizlilik Taahhüdüdümüz.',
                   style: TextStyle(
                     color: Colors.black,
-                    fontFamily: 'SoraBold',
+                    fontFamily: 'InterBold',
                     fontSize: 30,
                     fontWeight: FontWeight.w700,
                   ),

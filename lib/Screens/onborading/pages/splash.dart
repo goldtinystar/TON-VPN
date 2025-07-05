@@ -85,7 +85,7 @@ class _SplashState extends State<Splash> {
                 'Ton Ocean',
                 textAlign: TextAlign.center,
                 style: TextStyle(
-                  fontFamily: 'SoraBold',
+                  fontFamily: 'InterBold',
                   color: AppColors.secondary,
                   fontSize: 35,
                   fontWeight: FontWeight.w700,

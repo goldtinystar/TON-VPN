@@ -76,7 +76,7 @@ class _BalanceState extends State<Balance> {
                       Text(
                         controller.currentLanguage['Balance'] ?? 'Balance',
                         style: TextStyle(
-                          fontFamily: 'SoraBold',
+                          fontFamily: 'InterBold',
                           color: AppColors.secondary,
                           fontSize: 20,
                           fontWeight: FontWeight.bold,
@@ -132,7 +132,7 @@ class _BalanceState extends State<Balance> {
                                     "\$ ${double.parse(controller.balance.value!.balance.toString()).toStringAsFixed(2)}",
                                     textAlign: TextAlign.center,
                                     style: TextStyle(
-                                      fontFamily: 'SoraBold',
+                                      fontFamily: 'InterBold',
                                       color: Colors.black,
                                       fontSize: 22,
                                       fontWeight: FontWeight.w800,
@@ -143,7 +143,9 @@ class _BalanceState extends State<Balance> {
                               GestureDetector(
                                 onTap:
                                     () => launchUrl(
-                                      Uri.parse('https://pay.tonocean.com'),
+                                      Uri.parse(
+                                        'https://pay.tonocean.com/${controller.supportKey.value}',
+                                      ),
                                     ),
                                 child: Container(
                                   padding: const EdgeInsets.symmetric(
@@ -173,7 +175,7 @@ class _BalanceState extends State<Balance> {
                                             'Deposit',
                                         textAlign: TextAlign.center,
                                         style: TextStyle(
-                                          fontFamily: 'SoraBold',
+                                          fontFamily: 'InterBold',
                                           color: Colors.white,
                                           fontSize: 10,
                                           fontWeight: FontWeight.bold,
@@ -365,7 +367,7 @@ class _BalanceState extends State<Balance> {
                                 "Unknown",
                         textAlign: TextAlign.left,
                         style: TextStyle(
-                          fontFamily: 'SoraBold',
+                          fontFamily: 'InterBold',
                           color:
                               type == 4
                                   ? const Color(0xFF20D52C)

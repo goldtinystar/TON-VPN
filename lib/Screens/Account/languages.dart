@@ -81,7 +81,7 @@ class _LanguagesState extends State<Languages> {
                     'Languages',
                     style: TextStyle(
                       color: AppColors.secondary,
-                      fontFamily: 'SoraBold',
+                      fontFamily: 'InterBold',
                       fontSize: 20,
                       fontWeight: FontWeight.w700,
                     ),
@@ -179,7 +179,7 @@ class _LanguagesState extends State<Languages> {
                                     Text(
                                       language.name,
                                       style: TextStyle(
-                                        fontFamily: 'SoraBold',
+                                        fontFamily: 'InterBold',
                                         color:
                                             isSelected
                                                 ? Colors.white

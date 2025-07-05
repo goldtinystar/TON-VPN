@@ -227,7 +227,7 @@ class _HomeState extends State<Home> {
                                                             .value
                                                     : '--.--',
                                             style: TextStyle(
-                                              fontFamily: 'SoraBold',
+                                              fontFamily: 'InterBold',
                                               color: const Color(0xFF5E5E5A),
                                               fontSize: 24,
                                               fontWeight: FontWeight.w600,
@@ -248,7 +248,7 @@ class _HomeState extends State<Home> {
                                                     .currentLanguage['GB'] ??
                                                 'GB',
                                             style: TextStyle(
-                                              fontFamily: 'SoraBold',
+                                              fontFamily: 'InterBold',
                                               color: const Color(0xFFAAAAAA),
                                               fontSize: 13,
                                               fontWeight: FontWeight.w600,
@@ -310,14 +310,14 @@ class _HomeState extends State<Home> {
                                             style: TextStyle(
                                               color: const Color(0xFF5E5E5A),
                                               fontSize: 24,
-                                              fontFamily: 'SoraBold',
+                                              fontFamily: 'InterBold',
                                               fontWeight: FontWeight.w600,
                                             ),
                                           ),
                                           TextSpan(
                                             text: 'GB',
                                             style: TextStyle(
-                                              fontFamily: 'SoraBold',
+                                              fontFamily: 'InterBold',
                                               color: const Color(0xFFAAAAAA),
                                               fontSize: 13,
                                               fontWeight: FontWeight.w600,
@@ -402,7 +402,7 @@ class _HomeState extends State<Home> {
                                           controller.vpnStatus.value,
                                       textAlign: TextAlign.center,
                                       style: TextStyle(
-                                        fontFamily: 'SoraBold',
+                                        fontFamily: 'InterBold',
                                         color: Colors.white,
                                         fontSize: 18,
                                         fontWeight: FontWeight.w700,
@@ -475,7 +475,7 @@ class _HomeState extends State<Home> {
                                         child: Text(
                                           'Warp+',
                                           style: TextStyle(
-                                            fontFamily: 'SoraBold',
+                                            fontFamily: 'InterBold',
                                             color:
                                                 controller
                                                             .selectedVpnType
@@ -528,7 +528,7 @@ class _HomeState extends State<Home> {
                                         child: Text(
                                           'WebSocket',
                                           style: TextStyle(
-                                            fontFamily: 'SoraBold',
+                                            fontFamily: 'InterBold',
                                             color:
                                                 controller
                                                             .selectedVpnType
@@ -573,7 +573,7 @@ class _HomeState extends State<Home> {
                                         child: Text(
                                           'AdBlock',
                                           style: TextStyle(
-                                            fontFamily: 'SoraBold',
+                                            fontFamily: 'InterBold',
                                             color:
                                                 controller.isAdBlock.value
                                                     ? Color(0xFF0098EA)
@@ -648,7 +648,7 @@ class _HomeState extends State<Home> {
                                           .countries![controller
                                               .selectedServerIndex
                                               .value]
-                                          .countryName!] ??
+                                          .countrySlug!] ??
                                       controller
                                           .servers[0]
                                           .countries![controller
@@ -656,7 +656,7 @@ class _HomeState extends State<Home> {
                                               .value]
                                           .countryName!,
                               style: TextStyle(
-                                fontFamily: 'SoraBold',
+                                fontFamily: 'InterBold',
                                 color: Colors.black,
                                 fontSize: 16,
                               ),
@@ -716,7 +716,7 @@ class _HomeState extends State<Home> {
                         controller.currentLanguage['choose_server'] ??
                             'Choose server location',
                         style: TextStyle(
-                          fontFamily: 'SoraBold',
+                          fontFamily: 'InterBold',
                           color: Colors.black,
                           fontSize: 16,
                           fontWeight: FontWeight.w600,
@@ -804,7 +804,7 @@ class _HomeState extends State<Home> {
                       child: Text(
                         controller.currentLanguage['locations'] ?? 'LOCATIONS',
                         style: TextStyle(
-                          fontFamily: 'SoraBold',
+                          fontFamily: 'InterBold',
                           color: Color(0xFF777777),
                           fontSize: 12,
                           fontWeight: FontWeight.w400,
@@ -895,7 +895,7 @@ class _HomeState extends State<Home> {
                                                           .countrySlug] ??
                                                       server.countryName!,
                                                   style: TextStyle(
-                                                    fontFamily: 'SoraBold',
+                                                    fontFamily: 'InterBold',
                                                     color:
                                                         isSelected
                                                             ? Colors.white
@@ -962,7 +962,7 @@ class _HomeState extends State<Home> {
                                                       .countrySlug] ??
                                                   server.countryName!,
                                               style: TextStyle(
-                                                fontFamily: 'SoraBold',
+                                                fontFamily: 'InterBold',
                                                 color:
                                                     isSelected
                                                         ? Colors.white

@@ -66,7 +66,7 @@ class _NotificationScrState extends State<NotificationScr> {
                           controller.currentLanguage['Notification'] ??
                               'Notification',
                           style: TextStyle(
-                            fontFamily: 'SoraBold',
+                            fontFamily: 'InterBold',
                             color: AppColors.secondary,
                             fontSize: 20,
                             fontWeight: FontWeight.w700,
@@ -100,8 +100,9 @@ class _NotificationScrState extends State<NotificationScr> {
                             child: Text(
                               controller.currentLanguage['Read All'] ??
                                   'Read All',
+                              textAlign: TextAlign.center,
                               style: TextStyle(
-                                fontFamily: 'SoraBold',
+                                fontFamily: 'InterBold',
                                 color: Colors.white,
                                 fontSize: 12,
                                 fontWeight: FontWeight.w700,
@@ -209,7 +210,7 @@ class NotificationItem extends StatelessWidget {
                 Text(
                   title,
                   style: TextStyle(
-                    fontFamily: 'SoraBold',
+                    fontFamily: 'InterBold',
                     color: Colors.black,
                     fontSize: 14,
                     fontWeight: FontWeight.w700,
@@ -260,7 +261,7 @@ class NotificationItem extends StatelessWidget {
                           child: Text(
                             button!['name'] ?? 'More Info',
                             style: TextStyle(
-                              fontFamily: 'SoraBold',
+                              fontFamily: 'InterBold',
                               color: Colors.white,
                               fontSize: 12,
                               fontWeight: FontWeight.w700,

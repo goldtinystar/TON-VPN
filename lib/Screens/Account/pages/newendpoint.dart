@@ -112,7 +112,7 @@ class _NewendpointState extends State<Newendpoint> {
                     controller.currentLanguage['new_endpoint'] ??
                         'New Endpoint',
                     style: TextStyle(
-                      fontFamily: 'SoraBold',
+                      fontFamily: 'InterBold',
                       color: AppColors.secondary,
                       fontSize: 20,
                       fontWeight: FontWeight.w700,
@@ -154,7 +154,7 @@ class _NewendpointState extends State<Newendpoint> {
                                   style: TextStyle(
                                     color: Colors.white,
                                     fontSize: 12,
-                                    fontFamily: 'SoraBold',
+                                    fontFamily: 'InterBold',
                                     fontWeight: FontWeight.w700,
                                   ),
                                 ),
@@ -175,7 +175,7 @@ class _NewendpointState extends State<Newendpoint> {
                     style: TextStyle(
                       color: const Color(0xFF777777),
                       fontSize: 12,
-                      fontFamily: 'SoraBold',
+                      fontFamily: 'InterBold',
                       fontWeight: FontWeight.w600,
                     ),
                   ),

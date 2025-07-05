@@ -12,6 +12,10 @@
 .swiftpm/
 migrate_working_dir/
 
+# Java crash logs
+hs_err_pid*.log
+*.hprof
+
 # IntelliJ related
 *.iml
 *.ipr

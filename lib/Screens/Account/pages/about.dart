@@ -62,7 +62,7 @@ class _AboutState extends State<About> {
                       controller.currentLanguage['About Us'] ?? 'About Us',
                       style: TextStyle(
                         color: AppColors.secondary,
-                        fontFamily: 'SoraBold',
+                        fontFamily: 'InterBold',
                         fontSize: 20,
                         fontWeight: FontWeight.bold,
                       ),
@@ -87,7 +87,7 @@ class _AboutState extends State<About> {
                 'Ton Ocean',
                 textAlign: TextAlign.center,
                 style: TextStyle(
-                  fontFamily: 'SoraBold',
+                  fontFamily: 'InterBold',
                   color: Colors.black,
                   fontSize: 30,
                   fontWeight: FontWeight.w700,

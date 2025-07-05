@@ -68,7 +68,7 @@ class _RadeemcodeState extends State<Radeemcode> {
                   Text(
                     controller.currentLanguage['Redeem Code'] ?? 'Redeem Code',
                     style: TextStyle(
-                      fontFamily: 'SoraBold',
+                      fontFamily: 'InterBold',
                       color: AppColors.secondary,
                       fontSize: 20,
                       fontWeight: FontWeight.w700,

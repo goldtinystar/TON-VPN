@@ -16,6 +16,7 @@ import 'package:ton/Service/v2ray_service.dart';
 import 'package:ton/Screens/Models/servers_model.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:ton/Screens/Models/Balance/balance_model.dart';
+import 'dart:convert';
 
 enum VpnType { shadowsocks, websocket, warp }
 
@@ -230,7 +231,15 @@ class HomeController extends GetxController {
       final languageDataString = await getLanguageData(key);
       if (languageDataString.isNotEmpty) {
         final languageData = jsonDecode(languageDataString);
-        currentLanguage.value = languageData;
+        final newLanguage = {};
+        languageData.forEach((key, value) {
+          if (value is String) {
+            newLanguage[key] = utf8.decode(value.codeUnits);
+          } else {
+            newLanguage[key] = value;
+          }
+        });
+        currentLanguage.value = newLanguage;
         prefs.setString('currentLanguage', key); // Save current language key
         getExistingLanguages();
         getNotifications();

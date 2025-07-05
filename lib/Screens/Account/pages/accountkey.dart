@@ -72,7 +72,7 @@ class _AccountkeyState extends State<Accountkey> {
                     '${controller.currentLanguage['Account'] ?? 'Account'} ${controller.currentLanguage['Key'] ?? 'Key'}',
                     style: TextStyle(
                       color: AppColors.secondary,
-                      fontFamily: 'SoraBold',
+                      fontFamily: 'InterBold',
                       fontSize: 20,
                       fontWeight: FontWeight.w700,
                     ),
@@ -155,7 +155,7 @@ class _AccountkeyState extends State<Accountkey> {
                       Text(
                         controller.currentLanguage['Key'] ?? 'Key',
                         style: TextStyle(
-                          fontFamily: 'SoraBold',
+                          fontFamily: 'InterBold',
                           color: AppColors.secondary,
                           fontSize: 16,
                           fontWeight: FontWeight.w600,
@@ -252,7 +252,7 @@ class _AccountkeyState extends State<Accountkey> {
                         controller.currentLanguage['Generate New Key'] ??
                             'Generate New Key',
                         style: TextStyle(
-                          fontFamily: 'SoraBold',
+                          fontFamily: 'InterBold',
                           color: AppColors.secondary,
                           fontSize: 16,
                           fontWeight: FontWeight.w600,

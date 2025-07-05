@@ -78,7 +78,7 @@ class _OnboradingscrState extends State<Onboradingscr> {
                           onboardData[index]['title'],
                           textAlign: TextAlign.start,
                           style: TextStyle(
-                            fontFamily: 'SoraBold',
+                            fontFamily: 'InterBold',
                             color: Colors.black,
                             fontSize: 30,
                             fontWeight: FontWeight.w700,

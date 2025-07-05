@@ -45,7 +45,7 @@ class _KeyQrState extends State<KeyQr> {
                 style: TextStyle(
                   color: Colors.black,
                   fontSize: 25,
-                  fontFamily: 'SoraBold',
+                  fontFamily: 'InterBold',
                   fontWeight: FontWeight.w700,
                   // height: 1.60,
                 ),

@@ -9,8 +9,7 @@ import 'package:ton/Screens/Account/pages/managedevice.dart';
 import 'package:ton/Screens/Account/pages/radeemcode.dart';
 import 'package:ton/Screens/controller/homecontroller.dart' show HomeController;
 import 'package:ton/Screens/Account/pages/differentkey.dart';
-import 'package:ton/theme/theme.dart';
-import 'package:url_launcher/url_launcher.dart';
+import 'package:ton/theme/theme.dart'; 
 
 class Account extends StatefulWidget {
   const Account({super.key});
@@ -78,7 +77,7 @@ class _AccountState extends State<Account> {
                       controller.currentLanguage['Account'] ?? 'Account',
                       style: TextStyle(
                         color: AppColors.secondary,
-                        fontFamily: 'SoraBold',
+                        fontFamily: 'InterBold',
                         fontSize: 20,
                         fontWeight: FontWeight.w700,
                       ),
@@ -392,14 +391,7 @@ class _AccountState extends State<Account> {
               SizedBox(height: 12),
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 24),
-                child: GestureDetector(
-                  onTap: () {
-                    launchUrl(
-                      Uri.parse(
-                        'https://pay.tonocean.com/${controller.supportKey.value}',
-                      ),
-                    );
-                  },
+                child: GestureDetector( 
                   child: Container(
                     width: double.infinity,
                     height: 56,
@@ -506,7 +498,7 @@ class _AccountState extends State<Account> {
                       crossAxisAlignment: CrossAxisAlignment.center,
                       children: [
                         Text(
-                          controller.currentLanguage['Language'] ?? 'Language',
+                          controller.currentLanguage['language'] ?? 'Language',
                           style: TextStyle(
                             color: AppColors.secondary,
                             fontSize: 16,
