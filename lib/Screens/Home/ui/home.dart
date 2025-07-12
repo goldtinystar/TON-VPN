@@ -7,7 +7,9 @@ import 'package:ton/Screens/Account/pages/Account.dart';
 import 'package:ton/Screens/Account/pages/notification.dart';
 import 'package:ton/Screens/Models/servers_model.dart';
 import 'package:ton/Screens/controller/homecontroller.dart';
-import 'package:ton/Service/v2ray_service.dart';
+import 'package:ton/Service/vpn_service.dart';
+import 'package:ton/Service/utils.dart';
+
 
 class Home extends StatefulWidget {
   const Home({super.key});
@@ -18,7 +20,7 @@ class Home extends StatefulWidget {
 
 class _HomeState extends State<Home> {
   var controller = Get.put(HomeController());
-  var v2Controller = Get.put(V2RayService());
+  var vpnController = Get.put(VpnService());
   String selectedServer = "Germany";
   bool isConnected = false; // Track connection status
   @override
@@ -38,7 +40,6 @@ class _HomeState extends State<Home> {
         bottom: true,
         top: false,
         left: false,
-
         right: false,
         child: Obx(() {
           return Stack(
@@ -454,13 +455,13 @@ class _HomeState extends State<Home> {
                                       if (controller.vpnStatus.value !=
                                           "Disconnect") {
                                         if (controller.selectedVpnType.value ==
-                                            VpnType.warp) {
+                                            VPNType.warp) {
                                           controller.switchVPNType(
-                                            VpnType.shadowsocks,
+                                            VPNType.shadowsocks,
                                           );
                                         } else {
                                           controller.switchVPNType(
-                                            VpnType.warp,
+                                            VPNType.warp,
                                           );
                                         }
                                       }
@@ -480,12 +481,12 @@ class _HomeState extends State<Home> {
                                                 controller
                                                             .selectedVpnType
                                                             .value ==
-                                                        VpnType.warp
+                                                        VPNType.warp
                                                     ? Color(0xFF0098EA)
                                                     : controller
                                                             .vpnStatus
-                                                            .value !=
-                                                        "Disconnect"
+                                                            .value ==
+                                                        "Connect"
                                                     ? Colors.black
                                                     : Color(0xFFAAAAAA),
                                             fontSize: 11,
@@ -507,13 +508,13 @@ class _HomeState extends State<Home> {
                                       if (controller.vpnStatus.value !=
                                           "Disconnect") {
                                         if (controller.selectedVpnType.value ==
-                                            VpnType.websocket) {
+                                            VPNType.websocket) {
                                           controller.switchVPNType(
-                                            VpnType.shadowsocks,
+                                            VPNType.shadowsocks,
                                           );
                                         } else {
                                           controller.switchVPNType(
-                                            VpnType.websocket,
+                                            VPNType.websocket,
                                           );
                                         }
                                       }
@@ -533,12 +534,12 @@ class _HomeState extends State<Home> {
                                                 controller
                                                             .selectedVpnType
                                                             .value ==
-                                                        VpnType.websocket
+                                                        VPNType.websocket
                                                     ? Color(0xFF0098EA)
                                                     : controller
                                                             .vpnStatus
-                                                            .value !=
-                                                        "Disconnect"
+                                                            .value ==
+                                                        "Connect"
                                                     ? Colors.black
                                                     : Color(0xFFAAAAAA),
                                             fontSize: 11,
@@ -579,8 +580,8 @@ class _HomeState extends State<Home> {
                                                     ? Color(0xFF0098EA)
                                                     : controller
                                                             .vpnStatus
-                                                            .value !=
-                                                        "Disconnect"
+                                                            .value ==
+                                                        "Connect"
                                                     ? Colors.black
                                                     : Color(0xFFAAAAAA),
                                             fontSize: 11,
@@ -602,7 +603,7 @@ class _HomeState extends State<Home> {
                           padding: const EdgeInsets.symmetric(horizontal: 5),
                           child: ListTile(
                             onTap: () {
-                              if (controller.vpnStatus.value != "Disconnect") {
+                              if (controller.vpnStatus.value == "Connect") {
                                 _showServerSelector();
                               }
                             },
@@ -657,7 +658,12 @@ class _HomeState extends State<Home> {
                                           .countryName!,
                               style: TextStyle(
                                 fontFamily: 'InterBold',
-                                color: Colors.black,
+                                color: controller
+                                        .vpnStatus
+                                        .value ==
+                                    "Connect"
+                                ? Colors.black
+                                : Color(0xFFAAAAAA),
                                 fontSize: 16,
                               ),
                             ),
@@ -833,7 +839,7 @@ class _HomeState extends State<Home> {
                                     .countries![index]
                                     .countrySlug;
                             return search.isNotEmpty
-                                ? !server.countryName!.toLowerCase().startsWith(
+                                ? !((controller.currentLanguage[server.countrySlug] == null?server.countryName: controller.currentLanguage[server.countrySlug]) as String).toLowerCase().startsWith(
                                       search.toLowerCase(),
                                     )
                                     ? Container()

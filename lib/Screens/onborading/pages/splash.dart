@@ -56,7 +56,7 @@ class _SplashState extends State<Splash> {
     return Scaffold(
       body: SafeArea(
         bottom: true,
-        top: false,
+        top: true,
         left: false,
         right: false,
         child: Column(

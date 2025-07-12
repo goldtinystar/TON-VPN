@@ -12,13 +12,12 @@ import 'package:ton/Screens/Models/Languages/languages_model.dart';
 import 'package:ton/Screens/Urls/urls.dart';
 import 'package:fluttertoast/fluttertoast.dart';
 import 'package:ton/Screens/onborading/pages/onborading.dart';
-import 'package:ton/Service/v2ray_service.dart';
+import 'package:ton/Service/vpn_service.dart';
 import 'package:ton/Screens/Models/servers_model.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:ton/Screens/Models/Balance/balance_model.dart';
-import 'dart:convert';
-
-enum VpnType { shadowsocks, websocket, warp }
+import 'package:ton/Service/utils.dart';
+import 'package:tray_manager/tray_manager.dart';
 
 class HomeController extends GetxController {
   final RxList<ServerModel> servers =
@@ -42,18 +41,19 @@ class HomeController extends GetxController {
   var currentLanguage = {}.obs; // Default language
   RxInt selectedIndex = 0.obs; // Selected index for languages
   RxList downloadedLanguages = [].obs;
+  final RxString language = "en".obs;
 
   final RxList dnsL = <dynamic>["1.1.1.1", "8.8.8.8"].obs;
   final RxList dnsL2 = <dynamic>["1.1.1.1", "8.8.8.8"].obs;
-  final Rx<VpnType> selectedVpnType = VpnType.shadowsocks.obs;
+  final Rx<VPNType> selectedVpnType = VPNType.shadowsocks.obs;
   final Rx<Langaugesmodel> languageModel =
       Langaugesmodel(status: false, language: []).obs;
   final RxString serverprice = "".obs;
   final RxString gb_estimated_remaining_traffic = "".obs;
-  final RxList<Map<String, dynamic>> dnsList = <Map<String, dynamic>>[].obs;
+  final RxList<Map<String, dynamic>> dnsList = <Map<String, dynamic>>[].obs; 
 
   // Add these properties at the top of your HomeController
-  final v2rayService = Get.put(V2RayService());
+  final vpnService = Get.put(VpnService());
 
   RxString invalidToeken = "".obs;
   RxString invalidCodeKey = "".obs;
@@ -92,14 +92,14 @@ class HomeController extends GetxController {
     fetchLanguages();
     fetchAndSetServers();
     getConnectionStage();
-    loadFromLocalStorage(); // Load data when the controller is initialized
+    loadFromLocalStorage();
     retrieveServerIPAddresses();
   }
 
   // Fetch Languages from the API with token
   Future<void> fetchLanguages() async {
     try {
-      final apiToken = await getApiToken();
+      final apiToken = await getApiToken(); 
       final response = await http.post(
         Uri.parse(BASE_URL + '/languages'),
         headers: {
@@ -107,6 +107,7 @@ class HomeController extends GetxController {
           'Accept': 'application/json',
           'X-API-SECRET-TOKEN':
               apiToken.isNotEmpty ? apiToken : API_SECRET_TOKEN,
+        'Language': language.value,
         },
       );
       if (response.statusCode == 200) {
@@ -201,7 +202,7 @@ class HomeController extends GetxController {
     }
     // now get current language
     SharedPreferences prefs = await SharedPreferences.getInstance();
-    String? currentLanguage = prefs.getString('currentLanguage');
+    String? currentLanguage = prefs.getString('language');
     if (currentLanguage != null) {
       selectedIndex.value = languageModel.value.language.indexWhere(
         (lang) =>
@@ -240,7 +241,8 @@ class HomeController extends GetxController {
           }
         });
         currentLanguage.value = newLanguage;
-        prefs.setString('currentLanguage', key); // Save current language key
+        language.value = key;
+        prefs.setString('language', key); // Save current language key
         getExistingLanguages();
         getNotifications();
         print("Current Language Set: $key");
@@ -265,13 +267,22 @@ class HomeController extends GetxController {
   // Get the current language from SharedPreferences and set it
   Future<void> getCurrentLanguage() async {
     final prefs = await SharedPreferences.getInstance();
-    String? currentLanguageKey = prefs.getString('currentLanguage');
+    String? currentLanguageKey = prefs.getString('language');
     if (currentLanguageKey != null) {
       if (await isExistLanguage(currentLanguageKey)) {
         final languageDataString = await getLanguageData(currentLanguageKey);
         if (languageDataString.isNotEmpty) {
           final languageData = jsonDecode(languageDataString);
-          currentLanguage.value = languageData;
+          final newLanguage = {};
+          languageData.forEach((key, value) {
+            if (value is String) {
+              newLanguage[key] = utf8.decode(value.codeUnits);
+            } else {
+              newLanguage[key] = value;
+            }
+          });
+          currentLanguage.value = newLanguage;
+          language.value = currentLanguageKey;
           getNotifications();
           getExistingLanguages();
 
@@ -323,7 +334,7 @@ class HomeController extends GetxController {
     }
   }
 
-  switchVPNType(VpnType type) async {
+  switchVPNType(VPNType type) async {
     selectedVpnType.value = type;
     print("Selected VPN Type: ${selectedVpnType.value}");
     final prefs = await SharedPreferences.getInstance();
@@ -334,34 +345,38 @@ class HomeController extends GetxController {
     final prefs = await SharedPreferences.getInstance();
     int? index = prefs.getInt('selectedVpnType');
     if (index != null) {
-      selectedVpnType.value = VpnType.values[index];
+      selectedVpnType.value = VPNType.values[index];
     } else {
-      selectedVpnType.value = VpnType.shadowsocks; // Default value
+      selectedVpnType.value = VPNType.shadowsocks; // Default value
     }
   }
 
   String getConnectionStatus() {
     try {
-      // Get current status from v2rayService
-      var status = v2rayService.connectionStatus.value;
+      // Get current status from vpnService
+      var status = vpnService.platformService?.connectionStatus.value;
       switch (status) {
-        case V2RayConnectionStatus.connected:
+        case VPNConnectionStatus.connected:
           vpnStatus.value = "Disconnect";
           isVpnRunning.value = true;
           return "Connected";
-        case V2RayConnectionStatus.connecting:
+        case VPNConnectionStatus.connecting:
           vpnStatus.value = "Connecting";
           return "Connecting";
-        case V2RayConnectionStatus.disconnecting:
+        case VPNConnectionStatus.disconnecting:
           vpnStatus.value = "Connect";
           isVpnRunning.value = false;
           return "Disconnecting";
-        case V2RayConnectionStatus.error:
+        case VPNConnectionStatus.error:
           vpnStatus.value = "Error";
           isVpnRunning.value = false;
           return "Error";
-        case V2RayConnectionStatus.disconnected:
+        case VPNConnectionStatus.disconnected:
           vpnStatus.value = "Connect";
+          isVpnRunning.value = false;
+          return "Disconnected";
+        default:
+          vpnStatus.value = "Disconnected";
           isVpnRunning.value = false;
           return "Disconnected";
       }
@@ -377,6 +392,11 @@ class HomeController extends GetxController {
     Timer.periodic(Duration(milliseconds: 500), (timer) {
       if (isConnecting == false) {
         getConnectionStatus();
+        if (isVpnRunning.value == true) {
+          trayManager.setIcon('assets/tray_icon.ico');
+        } else {
+          trayManager.setIcon('assets/gray_icon.ico');
+        }
       }
     });
   }
@@ -388,9 +408,10 @@ class HomeController extends GetxController {
         barrierDismissible: false,
       );
       print(BASE_URL + '/create-access-key');
-      final headers = {
+      final headers = <String, String>{
         'Content-Type': 'application/json',
         'Accept': 'application/json',
+        'Language': language.value,
       };
 
       final response = await http.post(
@@ -414,7 +435,7 @@ class HomeController extends GetxController {
           await prefs.setString('apiToken', data['secret_token']);
           Get.snackbar(
             currentLanguage['Success'] ?? "Success",
-            "${currentLanguage['Account and Key Created:'] ?? "Account and Key Created:"} ${data['message']}",
+            "${currentLanguage['Account and Key Created:'] ?? "Account and Key Created:"} ${data['message'] != null && data['message'].toString().isNotEmpty ? currentLanguage[data['message']] ?? data['message'] : data['message']}",
             backgroundColor: Colors.green,
             colorText: Colors.white,
             duration: Duration(seconds: 2),
@@ -442,6 +463,7 @@ class HomeController extends GetxController {
         'Content-Type': 'application/json',
         'Accept': 'application/json',
         'X-API-SECRET-TOKEN': apiToken.isNotEmpty ? apiToken : API_SECRET_TOKEN,
+        'Language': language.value,
       };
 
       final response = await http.post(url, headers: headers);
@@ -491,6 +513,7 @@ class HomeController extends GetxController {
         'Content-Type': 'application/json',
         'Accept': 'application/json',
         'X-API-SECRET-TOKEN': apiToken.isNotEmpty ? apiToken : API_SECRET_TOKEN,
+        'Language': language.value,
       };
 
       log("API Token: $apiToken");
@@ -530,6 +553,7 @@ class HomeController extends GetxController {
         'Content-Type': 'application/json',
         'Accept': 'application/json',
         'X-API-SECRET-TOKEN': apiToken,
+        'Language': language.value,
       },
     );
     print("Response: ${response.body}");
@@ -559,7 +583,7 @@ class HomeController extends GetxController {
       return true;
     } else {
       log("Response: ${data}");
-      invalidToeken.value = data['message'] ?? "Invalid License Key";
+      invalidToeken.value = data['message'] != null && data['message'].toString().isNotEmpty ? currentLanguage[data['message']] ?? data['message'] : "Invalid License Key";
     }
     return false;
   }
@@ -576,6 +600,7 @@ class HomeController extends GetxController {
           'Accept': 'application/json',
           'X-API-SECRET-TOKEN':
               apiToken.isNotEmpty ? apiToken : API_SECRET_TOKEN,
+        'Language': language.value,
         },
       );
       final data = jsonDecode(response.body);
@@ -613,6 +638,7 @@ class HomeController extends GetxController {
           'Accept': 'application/json',
           'X-API-SECRET-TOKEN':
               apiToken.isNotEmpty ? apiToken : API_SECRET_TOKEN,
+        'Language': language.value,
         },
       );
       final data = jsonDecode(response.body);
@@ -645,6 +671,7 @@ class HomeController extends GetxController {
           'Accept': 'application/json',
           'X-API-SECRET-TOKEN':
               apiToken.isNotEmpty ? apiToken : API_SECRET_TOKEN,
+        'Language': language.value,
         },
         body: jsonEncode(formattedResults),
       );
@@ -698,6 +725,7 @@ class HomeController extends GetxController {
           'Accept': 'application/json',
           'X-API-SECRET-TOKEN':
               apiToken.isNotEmpty ? apiToken : API_SECRET_TOKEN,
+        'Language': language.value,
         },
       );
       final data = jsonDecode(response.body);
@@ -707,7 +735,7 @@ class HomeController extends GetxController {
         await setApiToken(data['secret_token']);
         Get.snackbar(
           currentLanguage['Success'] ?? "Success",
-          "${currentLanguage['New Access Key'] ?? "New Access Key"}: ${data['message']}",
+          "${currentLanguage['New Access Key'] ?? "New Access Key"}: ${currentLanguage[data['message']] ?? data['message']}",
           backgroundColor: Colors.green,
           colorText: Colors.white,
           duration: Duration(seconds: 2),
@@ -717,7 +745,7 @@ class HomeController extends GetxController {
       } else {
         Get.snackbar(
           currentLanguage['Error'] ?? "Error",
-          "${currentLanguage['Failed to generate new key'] ?? 'Failed to generate new key'}: ${data['message']}",
+          "${currentLanguage['Failed to generate new key'] ?? 'Failed to generate new key'}: ${currentLanguage[data['message']] ?? data['message']}",
           backgroundColor: Colors.red,
           colorText: Colors.white,
           duration: Duration(seconds: 2),
@@ -733,8 +761,7 @@ class HomeController extends GetxController {
   Future<void> getNotifications() async {
     // try {
     final apiToken = await getApiToken();
-    SharedPreferences prefs = await SharedPreferences.getInstance();
-    var language = prefs.getString('currentLanguage') ?? 'en';
+    SharedPreferences prefs = await SharedPreferences.getInstance(); 
     unreadNotifications.clear();
     readNotifications.clear();
     print("Notifications $apiToken");
@@ -742,12 +769,13 @@ class HomeController extends GetxController {
       'Content-Type': 'application/json',
       'Accept': 'application/json',
       'X-API-SECRET-TOKEN': apiToken.isNotEmpty ? apiToken : API_SECRET_TOKEN,
+        'Language': language.value,
     };
     print(BASE_URL + '/notifications');
     final response = await http.post(
       Uri.parse(BASE_URL + '/notifications'),
       headers: headers,
-      body: jsonEncode({"language": language}),
+      body: jsonEncode({"language": language.value}),
     );
     print("Response: ${response.body}");
     var data = jsonDecode(response.body);
@@ -799,6 +827,7 @@ class HomeController extends GetxController {
         'Content-Type': 'application/json',
         'Accept': 'application/json',
         'X-API-SECRET-TOKEN': apiToken.isNotEmpty ? apiToken : API_SECRET_TOKEN,
+        'Language': language.value,
       };
       print(BASE_URL + '/balance-history');
       final response = await http.post(
@@ -829,19 +858,20 @@ class HomeController extends GetxController {
         'Content-Type': 'application/json',
         'Accept': 'application/json',
         'X-API-SECRET-TOKEN': apiToken.isNotEmpty ? apiToken : API_SECRET_TOKEN,
+        'Language': language.value,
       };
       final response = await http.post(
         Uri.parse(BASE_URL + '/redeem-code'),
         headers: headers,
         body: jsonEncode({"redeem_code": redeemCode}),
       );
-      var data = jsonDecode(response.body);
-      if (data["status"] == true) {
+      var data = jsonDecode(response.body);  
+      if (data["status"] == true) { 
         invalidCodeKey.value = "";
         Get.snackbar(
           currentLanguage['Success'] ?? "Success",
-          data['message'] ??
-              "${currentLanguage['Code redeemed successfully'] ?? "Code redeemed successfully"}",
+          data['message'] != null && data['message'].toString().isNotEmpty ? (currentLanguage[data['message']] ?? data['message']) :
+              currentLanguage['Code redeemed successfully'] ?? "Code redeemed successfully",
           backgroundColor: Colors.green,
           colorText: Colors.white,
           duration: Duration(seconds: 2),
@@ -849,9 +879,9 @@ class HomeController extends GetxController {
         await getBalance();
         await balanceHistory();
       } else {
-        log("Error: ${data['message']}");
+        print("Error: ${data['message']}");
         invalidCodeKey.value =
-            data['message'] ??
+            data['message'] != null && data['message'].toString().isNotEmpty ? currentLanguage[data['message']] ?? data['message'] :
             currentLanguage['Invalid Code'] ??
             "Invalid Code";
       }
@@ -876,6 +906,7 @@ class HomeController extends GetxController {
         'Content-Type': 'application/json',
         'Accept': 'application/json',
         'X-API-SECRET-TOKEN': apiToken.isNotEmpty ? apiToken : API_SECRET_TOKEN,
+        'Language': language.value,
       };
       final response = await http.post(
         Uri.parse("https://naeconot.com/api/get-dns"),
@@ -1105,7 +1136,7 @@ class HomeController extends GetxController {
           vpnStatus.value == "Connecting" ||
           isConnecting.value) {
         log("Disconnecting VPN");
-        v2rayService.disconnectV2Ray();
+        vpnService.disconnect();
         isVpnRunning.value = false;
         isConnecting.value = false;
         removeFromLocalStorage();
@@ -1126,7 +1157,7 @@ class HomeController extends GetxController {
           session_id = session_ids;
           log("Using provided session ID: $session_id");
         }
-        if (selectedVpnType.value == VpnType.shadowsocks) {
+        if (selectedVpnType.value == VPNType.shadowsocks) {
           log(
             " Current Country ${servers[0].countries![selectedServerIndex.value].countrySlug!}",
           );
@@ -1147,10 +1178,10 @@ class HomeController extends GetxController {
             isConnecting.value = false;
             vpnStatus.value = "Disconnected";
             log("Error: Shadowsocks data is null");
-            v2rayService.disconnectV2Ray();
+            vpnService.disconnect();
             return;
           }
-        } else if (selectedVpnType.value == VpnType.websocket) {
+        } else if (selectedVpnType.value == VPNType.websocket) {
           var data = await getWebSocket(
             servers[0].countries![selectedServerIndex.value].countrySlug!,
             session_id: session_id,
@@ -1176,10 +1207,10 @@ class HomeController extends GetxController {
             isConnecting.value = false;
             vpnStatus.value = "Connect";
             log("Error: WebSocket data is null");
-            v2rayService.disconnectV2Ray();
+            vpnService.disconnect();
             return;
           }
-        } else if (selectedVpnType.value == VpnType.warp) {
+        } else if (selectedVpnType.value == VPNType.warp) {
           var data = await getWrap(
             servers[0].countries![selectedServerIndex.value].countrySlug!,
             session_id: session_id,
@@ -1197,7 +1228,7 @@ class HomeController extends GetxController {
             isConnecting.value = false;
             vpnStatus.value = "Disconnected";
             log("Error: Warp data is null");
-            v2rayService.disconnectV2Ray();
+            vpnService.disconnect();
             return;
           }
         }
@@ -1207,27 +1238,22 @@ class HomeController extends GetxController {
         if (configData.isNotEmpty) {
           // If configData is not empty, extract entry node details
           outBounds =
-              selectedVpnType.value == VpnType.websocket
+              selectedVpnType.value == VPNType.websocket
                   ? buildOutboundsWebSocket(configData)
                   : buildOutbounds(configData);
           log("Outbounds: $outBounds");
         }
 
-        v2rayService.connectV2Ray(
-          cipher: chiper,
-          endpoint: endpoint,
-          secret: secret,
+        vpnService.connect(
+          method: chiper,
+          server: endpoint,
+          password: secret,
           port: port,
-          dns:
-              isAdBlock.value
-                  ? dnsL2
-                  : dnsL, // Use the appropriate DNS list based on the selected type
-          isWebSocket: (selectedVpnType.value == VpnType.websocket),
-          isMultiHop:
-              configData.isNotEmpty, // Check if configData has entry nodes
+          dns: isAdBlock.value ? dnsL2.cast<String>() : dnsL.cast<String>(),
+          isWebSocket: (selectedVpnType.value == VPNType.websocket),
+          isMultiHop: configData.isNotEmpty,
           outBounds: outBounds,
-          serverName:
-              (selectedVpnType.value == VpnType.websocket) ? serverName : null,
+          serverName: (selectedVpnType.value == VPNType.websocket) ? serverName : null,
         );
         isVpnRunning.value = true;
         await Future.delayed(Duration(seconds: 2));
@@ -1249,7 +1275,7 @@ class HomeController extends GetxController {
             toastLength: Toast.LENGTH_LONG,
             gravity: ToastGravity.BOTTOM,
           );
-          v2rayService.disconnectV2Ray();
+          vpnService.disconnect();
           isVpnRunning.value = false;
           vpnStatus.value = "Disconnected";
           connectNextSession(session_id);
@@ -1268,7 +1294,7 @@ class HomeController extends GetxController {
       isConnecting.value = false;
       vpnStatus.value = "Disconnected";
       log("Error: Shadowsocks data is null");
-      v2rayService.disconnectV2Ray();
+      vpnService.disconnect();
       return;
     }
     var chiper, chipher1 = "";
@@ -1280,7 +1306,7 @@ class HomeController extends GetxController {
     var session_id1 = 0;
     vpnStatus.value = "Connecting";
     isConnecting.value = true;
-    if (selectedVpnType.value == VpnType.shadowsocks) {
+    if (selectedVpnType.value == VPNType.shadowsocks) {
       log(
         " Current Country ${servers[0].countries![selectedServerIndex.value].countrySlug!}",
       );
@@ -1301,10 +1327,10 @@ class HomeController extends GetxController {
         isConnecting.value = false;
         vpnStatus.value = "Disconnected";
         log("Error: Shadowsocks data is null");
-        v2rayService.disconnectV2Ray();
+        vpnService.disconnect();
         return;
       }
-    } else if (selectedVpnType.value == VpnType.websocket) {
+    } else if (selectedVpnType.value == VPNType.websocket) {
       var data = await getWebSocket(
         servers[0].countries![selectedServerIndex.value].countrySlug!,
         session_id: session_id,
@@ -1328,10 +1354,10 @@ class HomeController extends GetxController {
         isConnecting.value = false;
         vpnStatus.value = "Connect";
         log("Error: WebSocket data is null");
-        v2rayService.disconnectV2Ray();
+        vpnService.disconnect();
         return;
       }
-    } else if (selectedVpnType.value == VpnType.warp) {
+    } else if (selectedVpnType.value == VPNType.warp) {
       var data = await getWrap(
         servers[0].countries![selectedServerIndex.value].countrySlug!,
         session_id: session_id,
@@ -1349,7 +1375,7 @@ class HomeController extends GetxController {
         isConnecting.value = false;
         vpnStatus.value = "Disconnected";
         log("Error: Warp data is null");
-        v2rayService.disconnectV2Ray();
+        vpnService.disconnect();
         return;
       }
     }
@@ -1359,26 +1385,23 @@ class HomeController extends GetxController {
     if (configData.isNotEmpty) {
       // If configData is not empty, extract entry node details
       outBounds =
-          selectedVpnType.value == VpnType.websocket
+          selectedVpnType.value == VPNType.websocket
               ? buildOutboundsWebSocket(configData)
               : buildOutbounds(configData);
       log("Outbounds: $outBounds");
     }
 
-    v2rayService.connectV2Ray(
-      cipher: chiper,
-      endpoint: endpoint,
-      secret: secret,
+    vpnService.connect(
+      method: chiper,
+      server: endpoint,
+      password: secret,
       port: port,
-      isMultiHop: configData.isNotEmpty, // Check if configData has entry nodes
+      dns: isAdBlock.value ? dnsL2.cast<String>() : dnsL.cast<String>(),
+      isWebSocket: (selectedVpnType.value == VPNType.websocket),
+      isMultiHop: configData.isNotEmpty,
       outBounds: outBounds,
-      dns:
-          isAdBlock.value
-              ? dnsL2
-              : dnsL, // Use the appropriate DNS list based on the selected type
-      isWebSocket: (selectedVpnType.value == VpnType.websocket),
       serverName:
-          (selectedVpnType.value == VpnType.websocket) ? serverName : null,
+          (selectedVpnType.value == VPNType.websocket) ? serverName : null,
     );
     isVpnRunning.value = true;
     await Future.delayed(Duration(seconds: 2));
@@ -1397,7 +1420,7 @@ class HomeController extends GetxController {
         toastLength: Toast.LENGTH_LONG,
         gravity: ToastGravity.BOTTOM,
       );
-      v2rayService.disconnectV2Ray();
+      vpnService.disconnect();
       isVpnRunning.value = false;
       vpnStatus.value = "Disconnected";
       connectNextSession(session_id1);
@@ -1414,7 +1437,7 @@ class HomeController extends GetxController {
     var session_id1 = 0;
     vpnStatus.value = "Connecting";
     isConnecting.value = true;
-    if (selectedVpnType.value == VpnType.shadowsocks) {
+    if (selectedVpnType.value == VPNType.shadowsocks) {
       log(
         " Current Country ${servers[0].countries![selectedServerIndex.value].countrySlug!}",
       );
@@ -1434,10 +1457,10 @@ class HomeController extends GetxController {
         isConnecting.value = false;
         vpnStatus.value = "Disconnected";
         log("Error: Shadowsocks data is null");
-        v2rayService.disconnectV2Ray();
+        vpnService.disconnect();
         return;
       }
-    } else if (selectedVpnType.value == VpnType.websocket) {
+    } else if (selectedVpnType.value == VPNType.websocket) {
       var data = await getWebSocket(
         servers[0].countries![selectedServerIndex.value].countrySlug!,
       );
@@ -1460,10 +1483,10 @@ class HomeController extends GetxController {
         isConnecting.value = false;
         vpnStatus.value = "Connect";
         log("Error: WebSocket data is null");
-        v2rayService.disconnectV2Ray();
+        vpnService.disconnect();
         return;
       }
-    } else if (selectedVpnType.value == VpnType.warp) {
+    } else if (selectedVpnType.value == VPNType.warp) {
       var data = await getWrap(
         servers[0].countries![selectedServerIndex.value].countrySlug!,
       );
@@ -1480,7 +1503,7 @@ class HomeController extends GetxController {
         isConnecting.value = false;
         vpnStatus.value = "Disconnected";
         log("Error: Warp data is null");
-        v2rayService.disconnectV2Ray();
+        vpnService.disconnect();
         return;
       }
     }
@@ -1490,26 +1513,23 @@ class HomeController extends GetxController {
     if (configData.isNotEmpty) {
       // If configData is not empty, extract entry node details
       outBounds =
-          selectedVpnType.value == VpnType.websocket
+          selectedVpnType.value == VPNType.websocket
               ? buildOutboundsWebSocket(configData)
               : buildOutbounds(configData);
       log("Outbounds: $outBounds");
     }
 
-    v2rayService.connectV2Ray(
-      cipher: chiper,
-      endpoint: endpoint,
-      secret: secret,
+    vpnService.connect(
+      method: chiper,
+      server: endpoint,
+      password: secret,
       port: port,
-      isMultiHop: configData.isNotEmpty, // Check if configData has entry nodes
+      dns: isAdBlock.value ? dnsL2.cast<String>() : dnsL.cast<String>(),
+      isWebSocket: (selectedVpnType.value == VPNType.websocket),
+      isMultiHop: configData.isNotEmpty,
       outBounds: outBounds,
-      dns:
-          isAdBlock.value
-              ? dnsL2
-              : dnsL, // Use the appropriate DNS list based on the selected type
-      isWebSocket: (selectedVpnType.value == VpnType.websocket),
       serverName:
-          (selectedVpnType.value == VpnType.websocket) ? serverName : null,
+          (selectedVpnType.value == VPNType.websocket) ? serverName : null,
     );
     isVpnRunning.value = true;
     await Future.delayed(Duration(seconds: 2));
@@ -1527,7 +1547,7 @@ class HomeController extends GetxController {
         toastLength: Toast.LENGTH_LONG,
         gravity: ToastGravity.BOTTOM,
       );
-      v2rayService.disconnectV2Ray();
+      vpnService.disconnect();
       isVpnRunning.value = false;
       vpnStatus.value = "Disconnected";
     }
@@ -1562,6 +1582,7 @@ class HomeController extends GetxController {
         'Content-Type': 'application/json',
         'Accept': 'application/json',
         'X-API-SECRET-TOKEN': apiToken.isNotEmpty ? apiToken : API_SECRET_TOKEN,
+        'Language': language.value,
       };
       log("Session ID: $session_id");
       final response = await http.post(
@@ -1582,7 +1603,7 @@ class HomeController extends GetxController {
         if (data['status'] == false) {
           Fluttertoast.showToast(
             msg:
-                data['message'] ??
+                data['message'] != null && data['message'].toString().isNotEmpty ? currentLanguage[data['message']] ?? data['message'] :
                 currentLanguage['Failed to get config from server'] ??
                 "Failed to get config from server",
             backgroundColor: Colors.red,
@@ -1611,7 +1632,7 @@ class HomeController extends GetxController {
         } else {
           Fluttertoast.showToast(
             msg:
-                data['message'] ??
+                data['message'] != null && data['message'].toString().isNotEmpty ? currentLanguage[data['message']] ?? data['message'] :
                 currentLanguage['Failed to get config from server'] ??
                 "Failed to get config from server",
             backgroundColor: Colors.red,
@@ -1626,7 +1647,7 @@ class HomeController extends GetxController {
         print("Error: ${data['message']}");
         Fluttertoast.showToast(
           msg:
-              data['message'] ??
+              data['message'] != null && data['message'].toString().isNotEmpty ? currentLanguage[data['message']] ?? data['message'] :
               currentLanguage['Server is not responding or is down try again later'] ??
               "Server is not responding or is down try again later",
           backgroundColor: Colors.red,
@@ -1658,6 +1679,7 @@ class HomeController extends GetxController {
         'Content-Type': 'application/json',
         'Accept': 'application/json',
         'X-API-SECRET-TOKEN': apiToken.isNotEmpty ? apiToken : API_SECRET_TOKEN,
+        'Language': language.value,
       };
       final response = await http.post(
         Uri.parse(BASE_URL + '/websocket'),
@@ -1694,7 +1716,7 @@ class HomeController extends GetxController {
       } else {
         Fluttertoast.showToast(
           msg:
-              data['message'] ??
+              data['message'] != null && data['message'].toString().isNotEmpty ? currentLanguage[data['message']] ?? data['message'] :
               currentLanguage['Server is not responding or is down try again later'] ??
               "Server is not responding or is down try again later",
           backgroundColor: Colors.red,
@@ -1727,6 +1749,7 @@ class HomeController extends GetxController {
         'Content-Type': 'application/json',
         'Accept': 'application/json',
         'X-API-SECRET-TOKEN': apiToken.isNotEmpty ? apiToken : API_SECRET_TOKEN,
+        'Language': language.value,
       };
       final response = await http.post(
         Uri.parse(BASE_URL + '/warp'),
@@ -1759,7 +1782,7 @@ class HomeController extends GetxController {
       } else {
         Fluttertoast.showToast(
           msg:
-              data['message'] ??
+              data['message'] != null && data['message'].toString().isNotEmpty ? currentLanguage[data['message']] ?? data['message'] :
               currentLanguage['Server is not responding or is down try again later'] ??
               "Server is not responding or is down try again later",
           backgroundColor: Colors.red,

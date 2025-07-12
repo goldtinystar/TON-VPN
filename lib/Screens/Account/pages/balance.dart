@@ -5,6 +5,7 @@ import 'package:get/get.dart';
 import 'package:ton/Screens/controller/homecontroller.dart';
 import 'package:ton/theme/theme.dart';
 import 'package:url_launcher/url_launcher.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 class Balance extends StatefulWidget {
   const Balance({super.key});
@@ -15,10 +16,11 @@ class Balance extends StatefulWidget {
 
 class _BalanceState extends State<Balance> {
   var controller = Get.put(HomeController());
+  String supportKey = "";
 
   Future<void> _refreshData() async {
     await controller.getBalance();
-    await controller.balanceHistory();
+    await controller.balanceHistory(); 
   }
 
   @override
@@ -26,7 +28,7 @@ class _BalanceState extends State<Balance> {
     return Scaffold(
       body: SafeArea(
         bottom: true,
-        top: false,
+        top: true,
         left: false,
 
         right: false,
@@ -140,50 +142,65 @@ class _BalanceState extends State<Balance> {
                                   ),
                                 ],
                               ),
-                              GestureDetector(
-                                onTap:
-                                    () => launchUrl(
-                                      Uri.parse(
-                                        'https://pay.tonocean.com/${controller.supportKey.value}',
-                                      ),
-                                    ),
-                                child: Container(
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: 10,
-                                    vertical: 7,
-                                  ),
-                                  decoration: ShapeDecoration(
-                                    color: const Color(0xFF0098EA),
-                                    shape: RoundedRectangleBorder(
-                                      borderRadius: BorderRadius.circular(10),
-                                    ),
-                                  ),
-                                  child: Row(
-                                    spacing: 7,
-                                    children: [
-                                      Container(
-                                        width: 18,
-                                        height: 18,
-                                        clipBehavior: Clip.antiAlias,
-                                        decoration: BoxDecoration(),
-                                        child: Image.asset(
-                                          'assets/ph_hand-deposit-fill.png',
+                              FutureBuilder<SharedPreferences>(
+                                  future: SharedPreferences.getInstance(),
+                                  builder: (context, snapshot) {
+                                    String supportKey = "";
+                                    if (snapshot.connectionState ==
+                                            ConnectionState.done &&
+                                        snapshot.hasData) {
+                                      supportKey =
+                                          snapshot.data!.getString(
+                                            "supportKey",
+                                          ) ??
+                                          "";
+                                    }
+                                    return GestureDetector(
+                                    onTap:
+                                      () => launchUrl(
+                                        Uri.parse(
+                                          'https://pay.tonocean.com/${supportKey}',
                                         ),
                                       ),
-                                      Text(
-                                        controller.currentLanguage['Deposit'] ??
-                                            'Deposit',
-                                        textAlign: TextAlign.center,
-                                        style: TextStyle(
-                                          fontFamily: 'InterBold',
-                                          color: Colors.white,
-                                          fontSize: 10,
-                                          fontWeight: FontWeight.bold,
+                                    child: Container(
+                                      padding: const EdgeInsets.symmetric(
+                                        horizontal: 10,
+                                        vertical: 7,
+                                      ),
+                                      decoration: ShapeDecoration(
+                                        color: const Color(0xFF0098EA),
+                                        shape: RoundedRectangleBorder(
+                                          borderRadius: BorderRadius.circular(10),
                                         ),
                                       ),
-                                    ],
-                                  ),
-                                ),
+                                      child: Row(
+                                        spacing: 7,
+                                        children: [
+                                          Container(
+                                            width: 18,
+                                            height: 18,
+                                            clipBehavior: Clip.antiAlias,
+                                            decoration: BoxDecoration(),
+                                            child: Image.asset(
+                                              'assets/ph_hand-deposit-fill.png',
+                                            ),
+                                          ),
+                                          Text(
+                                            controller.currentLanguage['Deposit'] ??
+                                                'Deposit',
+                                            textAlign: TextAlign.center,
+                                            style: TextStyle(
+                                              fontFamily: 'InterBold',
+                                              color: Colors.white,
+                                              fontSize: 10,
+                                              fontWeight: FontWeight.bold,
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                  );
+                                },
                               ),
                             ],
                           ),
@@ -353,7 +370,7 @@ class _BalanceState extends State<Balance> {
                             ? controller.currentLanguage["Account Created"] ??
                                 "Account Created"
                             : type == 3
-                            ? controller.currentLanguage["Key Changed"] ??
+                            ? controller.currentLanguage["key_changed"] ??
                                 "Key Changed"
                             : type == 4
                             ? controller.currentLanguage["Deposit"] ?? "Deposit"
@@ -361,7 +378,7 @@ class _BalanceState extends State<Balance> {
                             ? controller.currentLanguage["Promo Code"] ??
                                 "Promo Code"
                             : type == 5
-                            ? controller.currentLanguage["Usage Fee"] ??
+                            ? controller.currentLanguage["usage_fee"] ??
                                 "Usage Fee"
                             : controller.currentLanguage["Unknown"] ??
                                 "Unknown",

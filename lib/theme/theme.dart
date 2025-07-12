@@ -13,7 +13,7 @@ class AppColors {
 
 class AppTheme {
   static ThemeData darkTheme = ThemeData(
-    useMaterial3: false,
+    // useMaterial3: false,
     fontFamily: 'Sora',
     brightness: Brightness.dark,
     primaryColor: AppColors.primary,

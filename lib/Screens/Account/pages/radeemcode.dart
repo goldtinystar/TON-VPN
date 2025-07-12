@@ -24,7 +24,7 @@ class _RadeemcodeState extends State<Radeemcode> {
     return Scaffold(
       body: SafeArea(
         bottom: true,
-        top: false,
+        top: true,
         left: false,
 
         right: false,
@@ -119,7 +119,7 @@ class _RadeemcodeState extends State<Radeemcode> {
               child: Row(
                 children: [
                   Text(
-                    controller.currentLanguage['Enter Your Code'] ??
+                    controller.currentLanguage['enter_your_code'] ??
                         'Enter Your Code',
                     style: TextStyle(
                       color: const Color(0xFF777777),
@@ -159,7 +159,7 @@ class _RadeemcodeState extends State<Radeemcode> {
                       vertical: 16,
                     ),
                     hintText:
-                        controller.currentLanguage['Redeem your code'] ??
+                        controller.currentLanguage['redeem_your_code'] ??
                         'Redeem your code',
                     hintStyle: TextStyle(
                       color: const Color(0xFF8D8D8D),

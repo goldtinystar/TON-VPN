@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import 'package:ton/Screens/Home/ui/home.dart';
 import 'package:ton/Screens/controller/barcodeScannerController.dart';
@@ -18,6 +19,7 @@ class _DifferentkeyState extends State<Differentkey> {
 
   @override
   void dispose() {
+    barcodeController.accessKeyController.clear();
     controller.invalidToeken.value = "";
     super.dispose();
   }
@@ -101,9 +103,8 @@ class _DifferentkeyState extends State<Differentkey> {
                     bool? isSuccess = await controller.differentAccessKey(
                       enteredKey,
                     );
-
-                    if (isSuccess) {
-                      barcodeController.accessKeyController.clear();
+                    barcodeController.accessKeyController.clear();
+                    if (isSuccess) { 
                       Get.to(() => Home(), transition: Transition.fadeIn);
                     }
                   },
@@ -127,7 +128,6 @@ class _DifferentkeyState extends State<Differentkey> {
                     child: Center(
                       child: Text(
                         controller.currentLanguage['Add'] ?? 'Add',
-
                         style: TextStyle(
                           color: Colors.white,
                           fontSize: 12,
@@ -148,7 +148,6 @@ class _DifferentkeyState extends State<Differentkey> {
                 Text(
                   controller.currentLanguage['Enter Your Key'] ??
                       'Enter Your Key',
-
                   style: TextStyle(
                     color: const Color(0xFF777777),
                     fontSize: 12,
@@ -180,11 +179,16 @@ class _DifferentkeyState extends State<Differentkey> {
               ),
               child: TextField(
                 controller: barcodeController.accessKeyController,
+                inputFormatters: [
+                  FilteringTextInputFormatter.allow(RegExp(r'[0-9A-Fa-f-]')),
+                  LengthLimitingTextInputFormatter(36),
+                  _AccessKeyFormatter(),
+                ],
                 decoration: InputDecoration(
                   border: InputBorder.none,
                   contentPadding: EdgeInsets.symmetric(
-                    horizontal: 16,
-                    vertical: 16,
+                    horizontal: 20,
+                    vertical: 20,
                   ),
                   hintText: '3fe09203-...-5123fef',
                   hintStyle: TextStyle(
@@ -237,6 +241,37 @@ class _DifferentkeyState extends State<Differentkey> {
           ),
         ],
       ),
+    );
+  }
+}
+
+class _AccessKeyFormatter extends TextInputFormatter {
+  @override
+  TextEditingValue formatEditUpdate(
+    TextEditingValue oldValue,
+    TextEditingValue newValue,
+  ) {
+    // Remove all non-alphanumeric characters except hyphens
+    String text = newValue.text.replaceAll(RegExp(r'[^0-9A-Fa-f-]'), '');
+    
+    // Remove existing hyphens to avoid conflicts
+    text = text.replaceAll('-', '');
+    
+    // Apply the mask pattern: HHHHHHHH-HHHH-HHHH-HHHH-HHHHHHHHHHHH
+    if (text.length > 0) {
+      String masked = '';
+      for (int i = 0; i < text.length && i < 32; i++) {
+        if (i == 8 || i == 12 || i == 16 || i == 20) {
+          masked += '-';
+        }
+        masked += text[i];
+      }
+      text = masked;
+    }
+    
+    return TextEditingValue(
+      text: text,
+      selection: TextSelection.collapsed(offset: text.length),
     );
   }
 }

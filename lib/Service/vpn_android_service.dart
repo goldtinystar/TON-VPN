@@ -3,43 +3,36 @@ import 'dart:developer';
 import 'package:get/get.dart';
 import 'package:flutter_v2ray/flutter_v2ray.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-
-enum V2RayConnectionStatus {
-  disconnected,
-  connecting,
-  connected,
-  disconnecting,
-  error,
-}
-
+import 'package:ton/Service/utils.dart';
+ 
 class V2RayService extends GetxController {
   late FlutterV2ray _flutterV2ray;
   final isRunning = false.obs;
   final currentConfig = Rx<Map<String, dynamic>?>(null);
-  final connectionStatus = V2RayConnectionStatus.disconnected.obs;
+  final connectionStatus = VPNConnectionStatus.disconnected.obs;
   final configList = <Map<String, dynamic>>[].obs;
 
   @override
   void onInit() {
     super.onInit();
     _flutterV2ray = FlutterV2ray(
-      onStatusChanged: handleV2RayStatus,
+      onStatusChanged: handleV2RayStatus, 
     ); // Initialize the instance here
     _flutterV2ray.initializeV2Ray();
     loadConfigs();
   }
 
-  void handleV2RayStatus(V2RayStatus status) {
+  void handleV2RayStatus(V2RayStatus status) {  
     if (status.state == "CONNECTED") {
-      connectionStatus.value = V2RayConnectionStatus.connected;
+      connectionStatus.value = VPNConnectionStatus.connected;
       isRunning.value = true;
     } else if (status.state == "DISCONNECTED") {
-      connectionStatus.value = V2RayConnectionStatus.disconnected;
+      connectionStatus.value = VPNConnectionStatus.disconnected;
       isRunning.value = false;
     } else if (status.state == "CONNECTING") {
-      connectionStatus.value = V2RayConnectionStatus.connecting;
+      connectionStatus.value = VPNConnectionStatus.connecting;
     } else {
-      connectionStatus.value = V2RayConnectionStatus.error;
+      connectionStatus.value = VPNConnectionStatus.error;
     }
   }
 
@@ -85,10 +78,10 @@ class V2RayService extends GetxController {
     String? prefix,
     String remark = 'default',
   }) async {
-    connectionStatus.value = V2RayConnectionStatus.connecting;
+    connectionStatus.value = VPNConnectionStatus.connecting;
     try {
       await _flutterV2ray.requestPermission();
-      await _flutterV2ray.initializeV2Ray();
+      await _flutterV2ray.initializeV2Ray(notificationIconResourceName: "ic_vpn_notification", notificationIconResourceType: "mipmap");
 
       log('IsWebSocket: $isWebSocket');
       var json =
@@ -126,7 +119,7 @@ class V2RayService extends GetxController {
       isRunning.value = true;
       // connectionStatus will be set by onStatusChanged
     } catch (e) {
-      connectionStatus.value = V2RayConnectionStatus.error;
+      connectionStatus.value = VPNConnectionStatus.error;
       isRunning.value = false;
       rethrow;
     }
@@ -136,10 +129,10 @@ class V2RayService extends GetxController {
     try {
       await _flutterV2ray.stopV2Ray();
       isRunning.value = false;
-      connectionStatus.value = V2RayConnectionStatus.disconnected;
+      connectionStatus.value = VPNConnectionStatus.disconnected;
       currentConfig.value = null;
     } catch (e) {
-      connectionStatus.value = V2RayConnectionStatus.error;
+      connectionStatus.value = VPNConnectionStatus.error;
       rethrow;
     }
   }
@@ -397,3 +390,4 @@ class V2RayService extends GetxController {
     });
   }
 }
+

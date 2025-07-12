@@ -13,15 +13,36 @@ class NotificationScr extends StatefulWidget {
 
 class _NotificationScrState extends State<NotificationScr> {
   var controller = Get.put(HomeController());
+  final ScrollController _scrollController = ScrollController();
+
+  @override
+  void initState() {
+    super.initState();
+    // Scroll to bottom after the widget is built
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (_scrollController.hasClients) {
+        _scrollController.animateTo(
+          _scrollController.position.maxScrollExtent,
+          duration: Duration(milliseconds: 50),
+          curve: Curves.easeOut,
+        );
+      }
+    });
+  }
+
+  @override
+  void dispose() {
+    _scrollController.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       body: SafeArea(
         bottom: true,
-        top: false,
+        top: true,
         left: false,
-
         right: false,
         child: Column(
           children: [
@@ -121,6 +142,7 @@ class _NotificationScrState extends State<NotificationScr> {
             // First notification
             Expanded(
               child: ListView.builder(
+                controller: _scrollController,
                 shrinkWrap: true,
                 padding: EdgeInsets.zero,
                 physics:

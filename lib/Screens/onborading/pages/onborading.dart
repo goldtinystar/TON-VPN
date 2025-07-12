@@ -47,9 +47,8 @@ class _OnboradingscrState extends State<Onboradingscr> {
     return Scaffold(
       body: SafeArea(
         bottom: true,
-        top: false,
+        top: true,
         left: false,
-
         right: false,
         child: Column(
           mainAxisAlignment: MainAxisAlignment.spaceAround,

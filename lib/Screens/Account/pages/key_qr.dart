@@ -23,7 +23,7 @@ class _KeyQrState extends State<KeyQr> {
     return Scaffold(
       body: SafeArea(
         bottom: true,
-        top: false,
+        top: true,
         left: false,
 
         right: false,
@@ -90,7 +90,7 @@ class _KeyQrState extends State<KeyQr> {
                 children: [
                   Center(
                     child: Image.network(
-                      'https://quickchart.io/qr?text=52c24ef2-f911-43b4-b115-f259b90986ee&size=200&centerImageUrl=https%3A%2F%2Fnaeconot.com%2Fbrand-assets%2Fton-symbol.png',
+                      'https://quickchart.io/qr?text=${controller.keyValue.value}&size=200&centerImageUrl=https%3A%2F%2Fnaeconot.com%2Fbrand-assets%2Fton-symbol.png',
                       width: 200,
                       height: 200,
                       fit: BoxFit.cover,
@@ -112,7 +112,7 @@ class _KeyQrState extends State<KeyQr> {
                   ),
                   SizedBox(height: 16),
                 ],
-              ),
+              ),  
             ),
             SizedBox(height: 26),
             Row(

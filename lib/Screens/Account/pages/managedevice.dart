@@ -18,7 +18,7 @@ class _ManagedeviceState extends State<Managedevice> {
     return Scaffold(
       body: SafeArea(
         bottom: true,
-        top: false,
+        top: true,
         left: false,
 
         right: false,

@@ -3,7 +3,9 @@
 #
 
 list(APPEND FLUTTER_PLUGIN_LIST
+  bitsdojo_window_windows
   share_plus
+  tray_manager
   url_launcher_windows
   wireguard_flutter
 )

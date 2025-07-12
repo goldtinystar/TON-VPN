@@ -33,13 +33,13 @@ class _AccountState extends State<Account> {
       body: Obx(() {
         return SafeArea(
           bottom: true,
-          top: false,
+          top: true,
           left: false,
-
           right: false,
-          child: Column(
-            children: [
-              SizedBox(height: 60),
+          child: SingleChildScrollView(
+            child: Column(
+              children: [
+                SizedBox(height: 60),
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 24),
                 child: Row(
@@ -601,8 +601,10 @@ class _AccountState extends State<Account> {
                   ),
                 ),
               ),
+              SizedBox(height: 20), // Add some bottom padding for better scrolling experience
             ],
           ),
+        ),
         );
       }),
     );

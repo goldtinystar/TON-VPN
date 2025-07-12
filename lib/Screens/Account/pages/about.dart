@@ -17,7 +17,7 @@ class _AboutState extends State<About> {
     return Scaffold(
       body: SafeArea(
         bottom: true,
-        top: false,
+        top: true,
         left: false,
 
         right: false,

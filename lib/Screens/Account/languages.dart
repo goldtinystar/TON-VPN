@@ -37,7 +37,7 @@ class _LanguagesState extends State<Languages> {
     return Scaffold(
       body: SafeArea(
         bottom: true,
-        top: false,
+        top: true,
         left: false,
         right: false,
         child: Column(
@@ -78,7 +78,7 @@ class _LanguagesState extends State<Languages> {
                     ),
                   ),
                   Text(
-                    'Languages',
+                    homeController.currentLanguage["language"] ?? "Language",
                     style: TextStyle(
                       color: AppColors.secondary,
                       fontFamily: 'InterBold',
@@ -101,8 +101,9 @@ class _LanguagesState extends State<Languages> {
                   itemBuilder: (context, index) {
                     final language =
                         homeController.languageModel.value.language[index];
+                    final languageSlug = language.filePath.split('/').last.split('.').first;
                     final isSelected =
-                        homeController.selectedIndex.value == index;
+                        homeController.language.value == languageSlug;
 
                     return GestureDetector(
                       onTap: () async {
@@ -119,7 +120,7 @@ class _LanguagesState extends State<Languages> {
                                   .first;
                         });
                         await homeController.setCurrentLanguage(
-                          language.filePath.split('/').last.split('.').first,
+                          languageSlug,
                           language.filePath,
                         );
                         setState(() {
