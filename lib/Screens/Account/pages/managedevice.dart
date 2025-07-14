@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
 import 'package:ton/Screens/controller/homecontroller.dart';
+import 'package:ton/Service/MultiLanauge.dart';
 import 'package:ton/theme/theme.dart';
 
 class Managedevice extends StatefulWidget {
@@ -18,7 +19,7 @@ class _ManagedeviceState extends State<Managedevice> {
     return Scaffold(
       body: SafeArea(
         bottom: true,
-        top: true,
+        top: false,
         left: false,
 
         right: false,
@@ -60,8 +61,7 @@ class _ManagedeviceState extends State<Managedevice> {
                     ),
                   ),
                   Text(
-                    controller.currentLanguage['Manage Device'] ??
-                        'Manage Device',
+                    MultiLanguage.Translate('Manage Device' , defaultText: 'Manage Device'),
 
                     style: TextStyle(
                       color: AppColors.secondary,
@@ -79,7 +79,7 @@ class _ManagedeviceState extends State<Managedevice> {
                 Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 24.0),
                   child: Text(
-                    controller.currentLanguage['DEVICES'] ?? 'DEVICES',
+                    MultiLanguage.Translate('DEVICES' , defaultText: 'DEVICES'),
                     style: TextStyle(
                       color: const Color(0xFF777777),
                       fontSize: 12,
@@ -164,7 +164,7 @@ class _ManagedeviceState extends State<Managedevice> {
                 Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 24.0),
                   child: Text(
-                    'BAĞLI CİHAZLAR',
+                    MultiLanguage.Translate('BAĞLI CİHAZLAR' , defaultText: 'BAĞLI CİHAZLAR'),
                     style: TextStyle(
                       color: const Color(0xFF777777),
                       fontSize: 12,
@@ -391,7 +391,7 @@ class _ManagedeviceState extends State<Managedevice> {
               child: Row(
                 children: [
                   Text(
-                    'En Fazla 5 adet etkin bağlı cihazınız olabilir.',
+                    MultiLanguage.Translate('En Fazla 5 adet etkin bağlı cihazınız olabilir.' , defaultText: 'En Fazla 5 adet etkin bağlı cihazınız olabilir.'),
                     style: TextStyle(
                       color: const Color(0xFF777777),
                       fontSize: 12,

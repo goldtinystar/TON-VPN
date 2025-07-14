@@ -47,7 +47,7 @@ class _OnboradingscrState extends State<Onboradingscr> {
     return Scaffold(
       body: SafeArea(
         bottom: true,
-        top: true,
+        top: false,
         left: false,
         right: false,
         child: Column(

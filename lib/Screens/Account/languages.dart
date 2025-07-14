@@ -10,9 +10,10 @@ import 'package:http/http.dart' as http;
 import 'package:path_provider/path_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:ton/Screens/Models/Languages/languages_model.dart';
-import 'package:ton/Screens/Urls/urls.dart';
+import 'package:ton/Service/utils.dart';
 import 'package:ton/Screens/controller/homecontroller.dart';
 import 'package:ton/theme/theme.dart';
+import 'package:ton/Service/MultiLanauge.dart';
 
 class Languages extends StatefulWidget {
   const Languages({super.key});
@@ -29,7 +30,6 @@ class _LanguagesState extends State<Languages> {
   @override
   void initState() {
     super.initState();
-    homeController.getExistingLanguages();
   }
 
   @override
@@ -37,7 +37,7 @@ class _LanguagesState extends State<Languages> {
     return Scaffold(
       body: SafeArea(
         bottom: true,
-        top: true,
+        top: false,
         left: false,
         right: false,
         child: Column(
@@ -78,7 +78,10 @@ class _LanguagesState extends State<Languages> {
                     ),
                   ),
                   Text(
-                    homeController.currentLanguage["language"] ?? "Language",
+                    MultiLanguage.Translate(
+                      "language",
+                      defaultText: "Language",
+                    ),
                     style: TextStyle(
                       color: AppColors.secondary,
                       fontFamily: 'InterBold',
@@ -97,35 +100,22 @@ class _LanguagesState extends State<Languages> {
                   padding: EdgeInsets.all(0),
                   shrinkWrap: true,
                   physics: ClampingScrollPhysics(),
-                  itemCount: homeController.languageModel.value.language.length,
+                  itemCount: MultiLanguage.languages.length,
                   itemBuilder: (context, index) {
-                    final language =
-                        homeController.languageModel.value.language[index];
-                    final languageSlug = language.filePath.split('/').last.split('.').first;
+                    final language = MultiLanguage.languages[index];
+                    final languageSlug = language.slug;
                     final isSelected =
-                        homeController.language.value == languageSlug;
+                        MultiLanguage.getCurrentLanguageSlug() == languageSlug;
 
                     return GestureDetector(
                       onTap: () async {
-                        log("Selected Language: ${language.name}");
-                        log(
-                          "Selected Language File Path: ${language.filePath}",
-                        );
                         setState(() {
-                          loadingLan =
-                              language.filePath
-                                  .split('/')
-                                  .last
-                                  .split('.')
-                                  .first;
+                          loadingLan = languageSlug;
                         });
-                        await homeController.setCurrentLanguage(
-                          languageSlug,
-                          language.filePath,
-                        );
+                        await MultiLanguage.setCurrentLanguage(language);
+                        await homeController.getNotifications();
                         setState(() {
                           loadingLan = '';
-                          homeController.selectedIndex.value = index;
                         });
                       },
                       child: Container(
@@ -192,38 +182,24 @@ class _LanguagesState extends State<Languages> {
                                 ),
                               ],
                             ),
-                            Obx(() {
-                              return homeController.downloadedLanguages
-                                      .contains(
-                                        language.filePath
-                                            .split('/')
-                                            .last
-                                            .split('.')
-                                            .first,
-                                      )
-                                  ? Container()
-                                  : loadingLan ==
-                                      language.filePath
-                                          .split('/')
-                                          .last
-                                          .split('.')
-                                          .first
-                                  ? Container(
-                                    height: 25,
-                                    width: 25,
-                                    child: CircularProgressIndicator(),
-                                  )
-                                  : Container(
-                                    width: 32,
-                                    height: 32,
-                                    alignment: Alignment.center,
-                                    child: Image.asset(
-                                      "assets/downlaod.png",
-                                      width: 16,
-                                      height: 16,
-                                    ),
-                                  );
-                            }),
+                            language.isDownloaded
+                                ? Container()
+                                : loadingLan == languageSlug
+                                ? Container(
+                                  height: 25,
+                                  width: 25,
+                                  child: CircularProgressIndicator(),
+                                )
+                                : Container(
+                                  width: 32,
+                                  height: 32,
+                                  alignment: Alignment.center,
+                                  child: Image.asset(
+                                    "assets/downlaod.png",
+                                    width: 16,
+                                    height: 16,
+                                  ),
+                                ),
                           ],
                         ),
                       ),

@@ -3,6 +3,7 @@ import 'dart:developer';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:ton/Screens/controller/homecontroller.dart';
+import 'package:ton/Service/MultiLanauge.dart';
 import 'package:ton/theme/theme.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -28,7 +29,7 @@ class _BalanceState extends State<Balance> {
     return Scaffold(
       body: SafeArea(
         bottom: true,
-        top: true,
+        top: false,
         left: false,
 
         right: false,
@@ -76,7 +77,7 @@ class _BalanceState extends State<Balance> {
                         ),
                       ),
                       Text(
-                        controller.currentLanguage['Balance'] ?? 'Balance',
+                        MultiLanguage.Translate('Balance' , defaultText: 'Balance'),
                         style: TextStyle(
                           fontFamily: 'InterBold',
                           color: AppColors.secondary,
@@ -186,8 +187,7 @@ class _BalanceState extends State<Balance> {
                                             ),
                                           ),
                                           Text(
-                                            controller.currentLanguage['Deposit'] ??
-                                                'Deposit',
+                                            MultiLanguage.Translate('Deposit' , defaultText: 'Deposit'),
                                             textAlign: TextAlign.center,
                                             style: TextStyle(
                                               fontFamily: 'InterBold',
@@ -212,9 +212,7 @@ class _BalanceState extends State<Balance> {
                             ),
                           ),
                           Text(
-                            controller
-                                    .currentLanguage['page_layout_description'] ??
-                                'It is a long established fact that a reader will be distracted by the readable content of a page when looking at its layout.',
+                            MultiLanguage.Translate('page_layout_description' , defaultText: 'It is a long established fact that a reader will be distracted by the readable content of a page when looking at its layout.'),
                             textAlign: TextAlign.center,
                             style: TextStyle(
                               color: const Color(0xFF777777),
@@ -235,7 +233,7 @@ class _BalanceState extends State<Balance> {
                     print("No transactions found");
                     return Center(
                       child: Text(
-                        controller.currentLanguage['no_transactions_found'] ?? 'No transactions found!',
+                        MultiLanguage.Translate('no_transactions_found' , defaultText: 'No transactions found!'),
                         style: TextStyle(fontSize: 14, color: Colors.black),
                       ),
                     );
@@ -293,8 +291,7 @@ class _BalanceState extends State<Balance> {
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 24.0),
               child: Text(
-                controller.currentLanguage['cryptomus_description'] ??
-                    "At Cryptomus, we're committed to making trading more profitable and newcomer friendly. That's why we offer 0% maker and 0% taker fees on spot trading.",
+                MultiLanguage.Translate('cryptomus_description' , defaultText: "At Cryptomus, we're committed to making trading more profitable and newcomer friendly. That's why we offer 0% maker and 0% taker fees on spot trading."),
                 textAlign: TextAlign.center,
                 style: TextStyle(
                   color: const Color(0xFF777777),
@@ -367,21 +364,16 @@ class _BalanceState extends State<Balance> {
                     children: [
                       Text(
                         type == 1
-                            ? controller.currentLanguage["Account Created"] ??
-                                "Account Created"
+                            ? MultiLanguage.Translate("Account Created" , defaultText: "Account Created")
                             : type == 3
-                            ? controller.currentLanguage["key_changed"] ??
-                                "Key Changed"
+                            ? MultiLanguage.Translate("key_changed" , defaultText: "key_changed") 
                             : type == 4
-                            ? controller.currentLanguage["Deposit"] ?? "Deposit"
+                            ? MultiLanguage.Translate("Deposit" , defaultText: "Deposit")
                             : type == 2
-                            ? controller.currentLanguage["Promo Code"] ??
-                                "Promo Code"
+                            ? MultiLanguage.Translate("Promo Code" , defaultText: "Promo Code")
                             : type == 5
-                            ? controller.currentLanguage["usage_fee"] ??
-                                "Usage Fee"
-                            : controller.currentLanguage["Unknown"] ??
-                                "Unknown",
+                            ? MultiLanguage.Translate("Usage Fee" , defaultText: "Usage Fee")
+                            : MultiLanguage.Translate("Unknown" , defaultText: "Unknown"),
                         textAlign: TextAlign.left,
                         style: TextStyle(
                           fontFamily: 'InterBold',

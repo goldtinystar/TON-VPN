@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:ton/Screens/Account/pages/accountkey.dart';
 import 'package:ton/Screens/controller/homecontroller.dart';
+import 'package:ton/Service/MultiLanauge.dart';
 
 class Keyagreement extends StatefulWidget {
   const Keyagreement({super.key});
@@ -16,7 +17,7 @@ class _KeyagreementState extends State<Keyagreement> {
   Widget build(BuildContext context) {
     return SafeArea(
       bottom: true,
-              top: true,
+      top: false,
       left: false,
 
       right: false,
@@ -37,8 +38,10 @@ class _KeyagreementState extends State<Keyagreement> {
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 24.0),
                 child: Text(
-                  controller.currentLanguage['Privacy Policy'] ??
-                      'Gizlilik Taahhüdüdümüz.',
+                  MultiLanguage.Translate(
+                    'Privacy Policy',
+                    defaultText: 'Gizlilik Taahhüdüdümüz.',
+                  ),
                   style: TextStyle(
                     color: Colors.black,
                     fontFamily: 'InterBold',
@@ -51,8 +54,11 @@ class _KeyagreementState extends State<Keyagreement> {
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 24.0),
                 child: Text(
-                  controller.currentLanguage['privacy_policy'] ??
-                      "1.1.1.1'in bir VPN Yapılandırması eklemesine izin verdiğinizde ne olur? 1.1.1.1 uygulaması etkinleştirdiğiniz hizmetlere bağlı olarak şimdi DNS sorgularınıza müdahale edip bunları güvenli kılmamızı ve cihazınızdaki verileri Cloudflare ağı üzerinden aktarmamızı sağlayan bir VPN profili yükleyecek. Cihazınızda uygulamayı etkinleştirdiğinizde yalnızca ağımıza gönderilen kısıtlı DNS sorgu ve trafik verilerini (yük hariç) toplarız. Tüm bilgiler, Gizlilik Politikamıza uygun olarak işlenir.",
+                  MultiLanguage.Translate(
+                    'privacy_policy',
+                    defaultText:
+                        "1.1.1.1'in bir VPN Yapılandırması eklemesine izin verdiğinizde ne olur? 1.1.1.1 uygulaması etkinleştirdiğiniz hizmetlere bağlı olarak şimdi DNS sorgularınıza müdahale edip bunları güvenli kılmamızı ve cihazınızdaki verileri Cloudflare ağı üzerinden aktarmamızı sağlayan bir VPN profili yükleyecek. Cihazınızda uygulamayı etkinleştirdiğinizde yalnızca ağımıza gönderilen kısıtlı DNS sorgu ve trafik verilerini (yük hariç) toplarız. Tüm bilgiler, Gizlilik Politikamıza uygun olarak işlenir.",
+                  ),
                   style: TextStyle(
                     color: const Color(0xFF777777),
                     fontSize: 13,
@@ -69,19 +75,46 @@ class _KeyagreementState extends State<Keyagreement> {
           width: double.infinity,
           decoration: BoxDecoration(color: const Color(0xFFEBEBEB)),
           child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 24.0, vertical: 16.0), // Add vertical padding as well
+            padding: const EdgeInsets.symmetric(
+              horizontal: 24.0,
+              vertical: 16.0,
+            ), // Add vertical padding as well
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               crossAxisAlignment: CrossAxisAlignment.center,
-              mainAxisSize: MainAxisSize.min, // Automatically adjust height based on content
+              mainAxisSize:
+                  MainAxisSize
+                      .min, // Automatically adjust height based on content
               children: [
                 Text.rich(
                   TextSpan(
                     children: [
                       TextSpan(
-                        text:
-                            controller.currentLanguage['accept_by'] ??
-                            'Kobul ederek ',
+                        text: MultiLanguage.Translate(
+                          'accept_by',
+                          defaultText: 'Kobul ederek ',
+                        ),
+                        style: TextStyle(
+                          color: const Color(0xFF636363),
+                          fontSize: 12,
+                          fontWeight: FontWeight.w400,
+                          height: 1.50,
+                        ),
+                      ),
+                      TextSpan(
+                        text: MultiLanguage.Translate(
+                          'our_privacy_comitment',
+                          defaultText: 'Gizlilik Politikası',
+                        ),
+                        style: TextStyle(
+                          color: const Color(0xFF636363),
+                          fontSize: 12,
+                          fontWeight: FontWeight.w700,
+                          height: 1.50,
+                        ),
+                      ),
+                      TextSpan(
+                        text: MultiLanguage.Translate('and' , defaultText: ' ve '),
                         style: TextStyle(
                           color: const Color(0xFF636363),
                           fontSize: 12,
@@ -91,29 +124,7 @@ class _KeyagreementState extends State<Keyagreement> {
                       ),
                       TextSpan(
                         text:
-                            controller
-                                .currentLanguage['our_privacy_comitment'] ??
-                            'Gizlilik Politikası',
-                        style: TextStyle(
-                          color: const Color(0xFF636363),
-                          fontSize: 12,
-                          fontWeight: FontWeight.w700,
-                          height: 1.50,
-                        ),
-                      ),
-                      TextSpan(
-                        text: controller.currentLanguage['and'] ?? ' ve ',
-                        style: TextStyle(
-                          color: const Color(0xFF636363),
-                          fontSize: 12,
-                          fontWeight: FontWeight.w400,
-                          height: 1.50,
-                        ),
-                      ),
-                      TextSpan(
-                        text:
-                            controller.currentLanguage['terms_of_service'] ??
-                            'Hizmet Koşulları ',
+                            MultiLanguage.Translate('terms_of_service' , defaultText: 'Hizmet Koşulları '),
                         style: TextStyle(
                           color: const Color(0xFF636363),
                           fontSize: 12,
@@ -123,8 +134,7 @@ class _KeyagreementState extends State<Keyagreement> {
                       ),
                       TextSpan(
                         text:
-                            controller.currentLanguage['accept_terms'] ??
-                            'metinlerimizi kabul etmiş olursunuz.',
+                            MultiLanguage.Translate('accept_terms' , defaultText: 'metinlerimizi kabul etmiş olursunuz.'),
                         style: TextStyle(
                           color: const Color(0xFF636363),
                           fontSize: 12,
@@ -154,7 +164,7 @@ class _KeyagreementState extends State<Keyagreement> {
                           ),
                         ),
                         child: Text(
-                          controller.currentLanguage['reject'] ?? 'Reddet',
+                          MultiLanguage.Translate('reject' , defaultText: 'Reddet'),
                           textAlign: TextAlign.center,
                           style: TextStyle(
                             color: Colors.white,
@@ -187,7 +197,7 @@ class _KeyagreementState extends State<Keyagreement> {
                           ],
                         ),
                         child: Text(
-                          controller.currentLanguage['Accept'] ?? 'Kabul Et',
+                          MultiLanguage.Translate('Accept' , defaultText: 'Kabul Et'),
                           textAlign: TextAlign.center,
                           style: TextStyle(
                             color: Colors.white,

@@ -5,6 +5,7 @@ import 'package:ton/Screens/Account/pages/key_qr.dart';
 import 'package:ton/theme/theme.dart';
 import 'package:flutter/material.dart';
 import 'package:ton/Screens/controller/homecontroller.dart' show HomeController;
+import 'package:ton/Service/MultiLanauge.dart';
 
 class Accountkey extends StatefulWidget {
   const Accountkey({super.key});
@@ -27,7 +28,7 @@ class _AccountkeyState extends State<Accountkey> {
     return Scaffold(
       body: SafeArea(
         bottom: true,
-        top: true,
+        top: false,
         left: false,
 
         right: false,
@@ -69,7 +70,7 @@ class _AccountkeyState extends State<Accountkey> {
                     ),
                   ),
                   Text(
-                    '${controller.currentLanguage['Account'] ?? 'Account'} ${controller.currentLanguage['Key'] ?? 'Key'}',
+                    '${MultiLanguage.Translate('Account' , defaultText: 'Account')} ${MultiLanguage.Translate('Key' , defaultText: 'Key')}',
                     style: TextStyle(
                       color: AppColors.secondary,
                       fontFamily: 'InterBold',
@@ -153,7 +154,7 @@ class _AccountkeyState extends State<Accountkey> {
                     crossAxisAlignment: CrossAxisAlignment.center,
                     children: [
                       Text(
-                        controller.currentLanguage['Key'] ?? 'Key',
+                        MultiLanguage.Translate('Key' , defaultText: 'Key'),
                         style: TextStyle(
                           fontFamily: 'InterBold',
                           color: AppColors.secondary,
@@ -207,8 +208,7 @@ class _AccountkeyState extends State<Accountkey> {
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 30.0),
               child: Text(
-                controller.currentLanguage['page_layout_description'] ??
-                    'It is a long established fact that a reader will be distracted by the readable content of a page when looking at its layout.',
+                MultiLanguage.Translate('page_layout_description' , defaultText: 'It is a long established fact that a reader will be distracted by the readable content of a page when looking at its layout.'),
 
                 style: TextStyle(
                   color: const Color(0xFF777777),
@@ -249,8 +249,7 @@ class _AccountkeyState extends State<Accountkey> {
                     crossAxisAlignment: CrossAxisAlignment.center,
                     children: [
                       Text(
-                        controller.currentLanguage['Generate New Key'] ??
-                            'Generate New Key',
+                        MultiLanguage.Translate('Generate New Key' , defaultText: 'Generate New Key'),
                         style: TextStyle(
                           fontFamily: 'InterBold',
                           color: AppColors.secondary,

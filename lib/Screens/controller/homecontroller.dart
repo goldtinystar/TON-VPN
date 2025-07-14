@@ -9,7 +9,6 @@ import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 import 'package:dart_ping/dart_ping.dart';
 import 'package:ton/Screens/Models/Languages/languages_model.dart';
-import 'package:ton/Screens/Urls/urls.dart';
 import 'package:fluttertoast/fluttertoast.dart';
 import 'package:ton/Screens/onborading/pages/onborading.dart';
 import 'package:ton/Service/vpn_service.dart';
@@ -18,6 +17,9 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:ton/Screens/Models/Balance/balance_model.dart';
 import 'package:ton/Service/utils.dart';
 import 'package:tray_manager/tray_manager.dart';
+import 'package:path_provider/path_provider.dart';
+import 'package:ton/Service/MultiLanauge.dart';
+import 'package:ton/Service/utils.dart';
 
 class HomeController extends GetxController {
   final RxList<ServerModel> servers =
@@ -46,11 +48,11 @@ class HomeController extends GetxController {
   final RxList dnsL = <dynamic>["1.1.1.1", "8.8.8.8"].obs;
   final RxList dnsL2 = <dynamic>["1.1.1.1", "8.8.8.8"].obs;
   final Rx<VPNType> selectedVpnType = VPNType.shadowsocks.obs;
-  final Rx<Langaugesmodel> languageModel =
-      Langaugesmodel(status: false, language: []).obs;
+  // final Rx<Langaugesmodel> languageModel =
+  //     Langaugesmodel(status: false, language: []).obs;
   final RxString serverprice = "".obs;
   final RxString gb_estimated_remaining_traffic = "".obs;
-  final RxList<Map<String, dynamic>> dnsList = <Map<String, dynamic>>[].obs; 
+  final RxList<Map<String, dynamic>> dnsList = <Map<String, dynamic>>[].obs;
 
   // Add these properties at the top of your HomeController
   final vpnService = Get.put(VpnService());
@@ -69,6 +71,7 @@ class HomeController extends GetxController {
   Future<String> getApiToken() async {
     final prefs = await SharedPreferences.getInstance();
     if (prefs.getString('apiToken') == null) {
+      print("API Token is null");
       return ""; // Fallback to default token
     } else {
       return prefs.getString('apiToken')!;
@@ -84,38 +87,68 @@ class HomeController extends GetxController {
   @override
   void onInit() {
     super.onInit();
+    getApiSecretToken();
     getDNS();
     getVPNType();
     getBalance();
     balanceHistory();
     getNotifications();
-    fetchLanguages();
     fetchAndSetServers();
     getConnectionStage();
     loadFromLocalStorage();
     retrieveServerIPAddresses();
   }
 
+  Future<void> getApiSecretToken() async {
+    final prefs = await SharedPreferences.getInstance();
+    API_SECRET_TOKEN = prefs.getString('apiToken') ?? '';
+    print("API Secret Token: $API_SECRET_TOKEN");
+  }
+
   // Fetch Languages from the API with token
   Future<void> fetchLanguages() async {
     try {
-      final apiToken = await getApiToken(); 
+      final apiToken = await getApiToken();
       final response = await http.post(
-        Uri.parse(BASE_URL + '/languages'),
+        Uri.parse(BASE_URL + '/api/languages'),
         headers: {
           'Content-Type': 'application/json',
           'Accept': 'application/json',
           'X-API-SECRET-TOKEN':
               apiToken.isNotEmpty ? apiToken : API_SECRET_TOKEN,
-        'Language': language.value,
+          'Language': language.value,
         },
       );
       if (response.statusCode == 200) {
         final data = jsonDecode(response.body);
+        print("Data: $data");
         if (data['status'] == true) {
-          languageModel.value = Langaugesmodel.fromJson(data);
-          print("Languages fetched successfully");
-          getCurrentLanguage();
+          var responseData;
+          if (data['data'] != null) {
+            responseData = data['data'];
+          } else {
+            responseData = data;
+          }
+          if (responseData['language'] != null) {
+            MultiLanguage.languages.clear();
+            for (
+              var index = 0;
+              index < responseData['language'].length;
+              index++
+            ) {
+              var language = responseData['language'][index];
+              MultiLanguage.languages.add(
+                new Language(
+                  name: language['name'],
+                  filePath: language['file_path'],
+                  slug: language['slug'],
+                  flag: language['flag'],
+                ),
+              );
+            }
+            return;
+          }
+          print("Error fetching languages: ${data['message']}");
         } else {
           print("Error fetching languages: ${data['message']}");
         }
@@ -131,9 +164,9 @@ class HomeController extends GetxController {
   Future<bool> isBaseUrlWorking() async {
     try {
       // Try to make a simple request to check if the server is reachable
-      log("Checking server connection to: $BASE_URL3");
+      log("Checking server connection to: $BASE_URL");
       final response = await http
-          .get(Uri.parse('$BASE_URL3/api/status'))
+          .get(Uri.parse('$BASE_URL/api/status'))
           .timeout(const Duration(seconds: 5));
 
       // Check if the response is successful (status code 200-299)
@@ -163,140 +196,151 @@ class HomeController extends GetxController {
   }
 
   // Download Specific Language Data and store json in SharedPreferences with jsonEncode
-  Future<void> downloadLanguage(String filePath) async {
-    try {
-      final apiToken = await getApiToken();
-      final key =
-          filePath
-              .split('/')
-              .last
-              .split('.')
-              .first; // Extract key from filePath
-      final response = await http.get(Uri.parse(BASE_URL3 + filePath));
-      if (response.statusCode == 200) {
-        final data = jsonDecode(response.body);
-        log("Downloaded Language Data: $data");
-        final prefs = await SharedPreferences.getInstance();
-        await prefs.setString('language_$key', jsonEncode(data));
-        print("Language $key downloaded successfully");
-      } else {
-        print("Failed to download language: ${response.statusCode}");
-      }
-    } catch (error) {
-      print("Error downloading language: $error");
-    }
-  }
+  // Future<void> downloadLanguage(String filePath) async {
+  //   try {
+  //     final apiToken = await getApiToken();
+  //     final response = await http.get(Uri.parse(BASE_URL + filePath));
+  //     if (response.statusCode == 200) {
+  //       final data = jsonDecode(response.body);
+  //       await saveLanguage(filePath, jsonEncode(data));
+  //     } else {
+  //       print("Failed to download language: ${response.statusCode}");
+  //     }
+  //   } catch (error) {
+  //     print("Error downloading language: $error");
+  //   }
+  // }
 
-  getExistingLanguages() async {
-    for (var language in languageModel.value.language) {
-      log(
-        'Checking language: ${language.filePath.split('/').last.split('.').first}',
-      );
-      if (await isExistLanguage(
-        language.filePath.split('/').last.split('.').first,
-      )) {
-        downloadedLanguages.add(
-          language.filePath.split('/').last.split('.').first,
-        );
-      }
-    }
-    // now get current language
-    SharedPreferences prefs = await SharedPreferences.getInstance();
-    String? currentLanguage = prefs.getString('language');
-    if (currentLanguage != null) {
-      selectedIndex.value = languageModel.value.language.indexWhere(
-        (lang) =>
-            lang.filePath.split('/').last.split('.').first == currentLanguage,
-      );
-    } else {
-      selectedIndex.value = 0; // Default to the first language if none is set
-    }
-  }
+  // getExistingLanguages() async {
+  //   for (var language in languageModel.value.language) {
+  //     if (await isExistLanguage(
+  //       language.filePath,
+  //     )) {
+  //       downloadedLanguages.add(
+  //         language.filePath,
+  //       );
+  //     }
+  //   }
+  //   // now get current language
+  //   SharedPreferences prefs = await SharedPreferences.getInstance();
+  //   String? currentLanguage = prefs.getString('language');
+  //   if (currentLanguage != null) {
+  //     selectedIndex.value = languageModel.value.language.indexWhere(
+  //       (lang) =>
+  //           lang.filePath.split('/').last.split('.').first == currentLanguage,
+  //     );
+  //   } else {
+  //     selectedIndex.value = 0; // Default to the first language if none is set
+  //   }
+  // }
 
   // Check if a specific language file exists in SharedPreferences and set current language
-  Future<bool> isExistLanguage(String key) async {
-    final prefs = await SharedPreferences.getInstance();
-    return prefs.containsKey('language_$key');
-  }
+  // Future<bool> isExistLanguage(String filePath) async {
+  //   final prefs = await getApplicationDocumentsDirectory();
+  //   return File('${prefs.path}$filePath').exists();
+  // }
 
   // Get the language data from SharedPreferences
-  Future<String> getLanguageData(String key) async {
-    final prefs = await SharedPreferences.getInstance();
-    return prefs.getString('language_$key') ?? '';
-  }
+  // Future<String> getLanguageData(String filePath) async {
+  //   final prefs = await getApplicationDocumentsDirectory();
+  //   return File('${prefs.path}$filePath').readAsString();
+  // }
+
+  // Future<void> saveLanguage(String filePath, String data) async {
+  //   final prefs = await getApplicationDocumentsDirectory();
+  //   File('${prefs.path}$filePath').create(recursive: true);
+  //   File('${prefs.path}$filePath').writeAsString(data);
+  // }
 
   // Set the current language by key
-  Future<void> setCurrentLanguage(String key, filePath) async {
-    final prefs = await SharedPreferences.getInstance();
-    if (await isExistLanguage(key)) {
-      final languageDataString = await getLanguageData(key);
-      if (languageDataString.isNotEmpty) {
-        final languageData = jsonDecode(languageDataString);
-        final newLanguage = {};
-        languageData.forEach((key, value) {
-          if (value is String) {
-            newLanguage[key] = utf8.decode(value.codeUnits);
-          } else {
-            newLanguage[key] = value;
-          }
-        });
-        currentLanguage.value = newLanguage;
-        language.value = key;
-        prefs.setString('language', key); // Save current language key
-        getExistingLanguages();
-        getNotifications();
-        print("Current Language Set: $key");
-      } else {
-        await downloadLanguage(filePath);
-        setCurrentLanguage(
-          key,
-          filePath,
-        ); // Retry setting the language after downloading
-        print("Language data is empty for key: $key");
-      }
-    } else {
-      await downloadLanguage(filePath);
-      setCurrentLanguage(
-        key,
-        filePath,
-      ); // Retry setting the language after downloading
-      print("Language file does not exist for key: $key");
-    }
-  }
+  // Future<bool> setCurrentLanguage(String key) async {
+  //   var langaugeData;
+  //   for (var language in languageModel.value.language) {
+  //     if (language.slug == key) {
+  //       langaugeData = language;
+  //       break;
+  //     }
+  //   }
+  //   if (langaugeData == null) {
+  //     return false;
+  //   }
+  //   final prefs = await SharedPreferences.getInstance();
+  //   if (await isExistLanguage(langaugeData.filePath)) {
+  //     final languageDataString = await getLanguageData(langaugeData.filePath);
+  //       print("Language data is empty for key: ${languageDataString.isNotEmpty}");
+  //     if (languageDataString.isNotEmpty) {
+  //       print("Language data is empty for key: $key");
+  //       final languageData = jsonDecode(languageDataString);
+  //       final newLanguage = {};
+  //       languageData.forEach((key, value) {
+  //         if (value is String) {
+  //           newLanguage[key] = utf8.decode(value.codeUnits);
+  //         } else {
+  //           newLanguage[key] = value;
+  //         }
+  //       });
+  //       currentLanguage.value = newLanguage;
+  //       language.value = key;
+  //       await prefs.setString('language', key);
+  //       getExistingLanguages();
+  //       getNotifications();
+  //     } else {
+  //       await downloadLanguage(langaugeData.filePath);
+  //       setCurrentLanguage(
+  //         key
+  //       ); // Retry setting the language after downloading
+  //       print("Language data is empty for key: $key");
+  //     }
+  //   } else {
+  //     var langaugeData;
+  //     for (var language in languageModel.value.language) {
+  //       if (language.slug == key) {
+  //         langaugeData = language;
+  //         break;
+  //       }
+  //     }
+  //     await downloadLanguage(langaugeData.filePath);
+  //     setCurrentLanguage(
+  //       key
+  //     ); // Retry setting the language after downloading
+  //     print("Language file does not exist for key: $key");
+  //   }
+  //   return true;
+  // }
 
   // Get the current language from SharedPreferences and set it
-  Future<void> getCurrentLanguage() async {
-    final prefs = await SharedPreferences.getInstance();
-    String? currentLanguageKey = prefs.getString('language');
-    if (currentLanguageKey != null) {
-      if (await isExistLanguage(currentLanguageKey)) {
-        final languageDataString = await getLanguageData(currentLanguageKey);
-        if (languageDataString.isNotEmpty) {
-          final languageData = jsonDecode(languageDataString);
-          final newLanguage = {};
-          languageData.forEach((key, value) {
-            if (value is String) {
-              newLanguage[key] = utf8.decode(value.codeUnits);
-            } else {
-              newLanguage[key] = value;
-            }
-          });
-          currentLanguage.value = newLanguage;
-          language.value = currentLanguageKey;
-          getNotifications();
-          getExistingLanguages();
+  // Future<void> getCurrentLanguage() async {
+  //   final prefs = await SharedPreferences.getInstance();
+  //   String? currentLanguageKey = prefs.getString('language');
+  //   if (currentLanguageKey != null) {
+  //     if (await isExistLanguage(currentLanguageKey)) {
+  //       final languageDataString = await getLanguageData(currentLanguageKey);
+  //       if (languageDataString.isNotEmpty) {
+  //         final languageData = jsonDecode(languageDataString);
+  //         final newLanguage = {};
+  //         languageData.forEach((key, value) {
+  //           if (value is String) {
+  //             newLanguage[key] = utf8.decode(value.codeUnits);
+  //           } else {
+  //             newLanguage[key] = value;
+  //           }
+  //         });
+  //         currentLanguage.value = newLanguage;
+  //         language.value = currentLanguageKey;
+  //         getNotifications();
+  //         getExistingLanguages();
 
-          print("Current Language Loaded: $currentLanguageKey");
-        } else {
-          print("Language data is empty for key: $currentLanguageKey");
-        }
-      } else {
-        print("Language file does not exist for key: $currentLanguageKey");
-      }
-    } else {
-      print("No current language set in SharedPreferences");
-    }
-  }
+  //         print("Current Language Loaded: $currentLanguageKey");
+  //       } else {
+  //         print("Language data is empty for key: $currentLanguageKey");
+  //       }
+  //     } else {
+  //       print("Language file does not exist for key: $currentLanguageKey");
+  //     }
+  //   } else {
+  //     print("No current language set in SharedPreferences");
+  //   }
+  // }
 
   Future<void> saveToLocalStorage(String price, String remainingTraffic) async {
     SharedPreferences prefs = await SharedPreferences.getInstance();
@@ -407,7 +451,7 @@ class HomeController extends GetxController {
         Center(child: CircularProgressIndicator()),
         barrierDismissible: false,
       );
-      print(BASE_URL + '/create-access-key');
+      print(BASE_URL + '/api/create-access-key');
       final headers = <String, String>{
         'Content-Type': 'application/json',
         'Accept': 'application/json',
@@ -415,7 +459,7 @@ class HomeController extends GetxController {
       };
 
       final response = await http.post(
-        Uri.parse(BASE_URL + '/create-access-key'),
+        Uri.parse(BASE_URL + '/api/create-access-key'),
         headers: headers,
       );
       print("Response: ${response}");
@@ -434,8 +478,8 @@ class HomeController extends GetxController {
           await prefs.setString('supportKey', data['support_pin']);
           await prefs.setString('apiToken', data['secret_token']);
           Get.snackbar(
-            currentLanguage['Success'] ?? "Success",
-            "${currentLanguage['Account and Key Created:'] ?? "Account and Key Created:"} ${data['message'] != null && data['message'].toString().isNotEmpty ? currentLanguage[data['message']] ?? data['message'] : data['message']}",
+            MultiLanguage.Translate('Success', defaultText: "Success"),
+            "${MultiLanguage.Translate('Account and Key Created:', defaultText: "Account and Key Created:")} ${data['message'] != null && data['message'].toString().isNotEmpty ? data['message'] : MultiLanguage.Translate("Account and Key Created", defaultText: "Account and Key Created")}",
             backgroundColor: Colors.green,
             colorText: Colors.white,
             duration: Duration(seconds: 2),
@@ -455,9 +499,8 @@ class HomeController extends GetxController {
   }
 
   Future<void> fetchAndSetServers() async {
-    final url = Uri.parse(GET_SERVERS); // Replace with your actual API URL
+    final url = Uri.parse(BASE_URL + '/api/get-countries');
     final apiToken = await getApiToken();
-    print("API Token: $apiToken");
     try {
       var headers = <String, String>{
         'Content-Type': 'application/json',
@@ -489,12 +532,16 @@ class HomeController extends GetxController {
           servers.assignAll(fetchedServers);
           getCurrentIndex();
         } else {
+          print(
+            "Invalid response format: 'countries' key missing or not a list",
+          );
           Get.to(Onboradingscr());
           throw Exception(
             "Invalid response format: 'countries' key missing or not a list",
           );
         }
       } else {
+        print("Failed to fetch servers: ${response.statusCode}");
         Get.to(Onboradingscr());
         throw Exception("Failed to fetch servers: ${response.statusCode}");
       }
@@ -505,8 +552,9 @@ class HomeController extends GetxController {
   }
 
   Future<void> getBalance() async {
-    final url = Uri.parse(GET_BALANCE); // Replace with your actual API URL
-
+    final url = Uri.parse(
+      BASE_URL + '/api/get-balance',
+    ); 
     try {
       final apiToken = await getApiToken();
       var headers = <String, String>{
@@ -548,7 +596,7 @@ class HomeController extends GetxController {
   Future<bool> differentAccessKey(String apiToken) async {
     print("API Token: $apiToken");
     final response = await http.post(
-      Uri.parse(BASE_URL + '/verify-access-key'),
+      Uri.parse(BASE_URL + '/api/verify-access-key'),
       headers: <String, String>{
         'Content-Type': 'application/json',
         'Accept': 'application/json',
@@ -573,9 +621,11 @@ class HomeController extends GetxController {
       update(); // Notify listeners to update the UI
       // Show success message
       Get.snackbar(
-        currentLanguage['Success'] ?? "Success",
-        currentLanguage['Access Key is valid and added successfully'] ??
-            "Access Key is valid and added successfully",
+        MultiLanguage.Translate('Success', defaultText: "Success"),
+        MultiLanguage.Translate(
+          'Access Key is valid and added successfully',
+          defaultText: "Access Key is valid and added successfully",
+        ),
         backgroundColor: Colors.green,
         colorText: Colors.white,
         duration: Duration(seconds: 2),
@@ -583,7 +633,13 @@ class HomeController extends GetxController {
       return true;
     } else {
       log("Response: ${data}");
-      invalidToeken.value = data['message'] != null && data['message'].toString().isNotEmpty ? currentLanguage[data['message']] ?? data['message'] : "Invalid License Key";
+      invalidToeken.value =
+          data['message'] != null && data['message'].toString().isNotEmpty
+              ? data['message']
+              : MultiLanguage.Translate(
+                'Invalid License Key',
+                defaultText: "Invalid License Key",
+              );
     }
     return false;
   }
@@ -592,28 +648,25 @@ class HomeController extends GetxController {
   Future<void> retrieveServerIPAddresses() async {
     try {
       final apiToken = await getApiToken();
-      log(BASE_URL + '/get-ips');
       final response = await http.get(
-        Uri.parse(BASE_URL + '/get-ips'), // Replace with your actual API URL
+        Uri.parse(
+          BASE_URL + '/api/get-ips',
+        ), // Replace with your actual API URL
         headers: {
           'Content-Type': 'application/json',
           'Accept': 'application/json',
           'X-API-SECRET-TOKEN':
               apiToken.isNotEmpty ? apiToken : API_SECRET_TOKEN,
-        'Language': language.value,
+          'Language': language.value,
         },
       );
       final data = jsonDecode(response.body);
-      log("Response: $data");
       if (data['status'] == true) {
         final List ipAddresses = data['ips'];
-        log("Server IP Addresses: $ipAddresses");
         // Verify ping test
         bool pingTestSuccess = await verifyPingTest();
         if (!pingTestSuccess) {
           await pingIPAddresses(ipAddresses);
-
-          log("Ping Results: $pingResults");
           await pingTest();
         } else {
           print("Ping test already verified, skipping ping operation.");
@@ -631,14 +684,14 @@ class HomeController extends GetxController {
       final apiToken = await getApiToken();
       final response = await http.post(
         Uri.parse(
-          BASE_URL + '/verify-ping-times',
+          BASE_URL + '/api/verify-ping-times',
         ), // Replace with your actual API URL
         headers: {
           'Content-Type': 'application/json',
           'Accept': 'application/json',
           'X-API-SECRET-TOKEN':
               apiToken.isNotEmpty ? apiToken : API_SECRET_TOKEN,
-        'Language': language.value,
+          'Language': language.value,
         },
       );
       final data = jsonDecode(response.body);
@@ -665,13 +718,15 @@ class HomeController extends GetxController {
       log("Formatted Ping Results: $formattedResults");
       final apiToken = await getApiToken();
       final response = await http.post(
-        Uri.parse(BASE_URL + '/ping-times'), // Replace with your actual API URL
+        Uri.parse(
+          BASE_URL + '/api/ping-times',
+        ), // Replace with your actual API URL
         headers: {
           'Content-Type': 'application/json',
           'Accept': 'application/json',
           'X-API-SECRET-TOKEN':
               apiToken.isNotEmpty ? apiToken : API_SECRET_TOKEN,
-        'Language': language.value,
+          'Language': language.value,
         },
         body: jsonEncode(formattedResults),
       );
@@ -714,18 +769,18 @@ class HomeController extends GetxController {
   }
 
   Future<void> generateNewKey() async {
-    print(BASE_URL + '/change-access-key');
+    print(BASE_URL + '/api/change-access-key');
     final apiToken = await getApiToken();
     print(apiToken);
     try {
       final response = await http.post(
-        Uri.parse(BASE_URL + '/change-access-key'),
+        Uri.parse(BASE_URL + '/api/change-access-key'),
         headers: {
           'Content-Type': 'application/json',
           'Accept': 'application/json',
           'X-API-SECRET-TOKEN':
               apiToken.isNotEmpty ? apiToken : API_SECRET_TOKEN,
-        'Language': language.value,
+          'Language': language.value,
         },
       );
       final data = jsonDecode(response.body);
@@ -734,8 +789,8 @@ class HomeController extends GetxController {
         print("New Access Key: ${data['message']}");
         await setApiToken(data['secret_token']);
         Get.snackbar(
-          currentLanguage['Success'] ?? "Success",
-          "${currentLanguage['New Access Key'] ?? "New Access Key"}: ${currentLanguage[data['message']] ?? data['message']}",
+          MultiLanguage.Translate('Success', defaultText: "Success"),
+          "${MultiLanguage.Translate('New Access Key', defaultText: "New Access Key")}: ${data['message'] != null && data['message'].toString().isNotEmpty ? data['message'] : MultiLanguage.Translate('New Access Key', defaultText: "New Access Key")}",
           backgroundColor: Colors.green,
           colorText: Colors.white,
           duration: Duration(seconds: 2),
@@ -744,8 +799,8 @@ class HomeController extends GetxController {
         update(); // Notify listeners to update the UI
       } else {
         Get.snackbar(
-          currentLanguage['Error'] ?? "Error",
-          "${currentLanguage['Failed to generate new key'] ?? 'Failed to generate new key'}: ${currentLanguage[data['message']] ?? data['message']}",
+          MultiLanguage.Translate('Error', defaultText: "Error"),
+          "${MultiLanguage.Translate('Failed to generate new key', defaultText: 'Failed to generate new key')}: ${data['message'] != null && data['message'].toString().isNotEmpty ? data['message'] : MultiLanguage.Translate('Failed to generate new key', defaultText: 'Failed to generate new key')}",
           backgroundColor: Colors.red,
           colorText: Colors.white,
           duration: Duration(seconds: 2),
@@ -761,7 +816,7 @@ class HomeController extends GetxController {
   Future<void> getNotifications() async {
     // try {
     final apiToken = await getApiToken();
-    SharedPreferences prefs = await SharedPreferences.getInstance(); 
+    SharedPreferences prefs = await SharedPreferences.getInstance();
     unreadNotifications.clear();
     readNotifications.clear();
     print("Notifications $apiToken");
@@ -769,11 +824,11 @@ class HomeController extends GetxController {
       'Content-Type': 'application/json',
       'Accept': 'application/json',
       'X-API-SECRET-TOKEN': apiToken.isNotEmpty ? apiToken : API_SECRET_TOKEN,
-        'Language': language.value,
+      'Language': language.value,
     };
-    print(BASE_URL + '/notifications');
+    print(BASE_URL + '/api/notifications');
     final response = await http.post(
-      Uri.parse(BASE_URL + '/notifications'),
+      Uri.parse(BASE_URL + '/api/notifications'),
       headers: headers,
       body: jsonEncode({"language": language.value}),
     );
@@ -829,9 +884,9 @@ class HomeController extends GetxController {
         'X-API-SECRET-TOKEN': apiToken.isNotEmpty ? apiToken : API_SECRET_TOKEN,
         'Language': language.value,
       };
-      print(BASE_URL + '/balance-history');
+      print(BASE_URL + '/api/balance-history');
       final response = await http.post(
-        Uri.parse(BASE_URL + '/balance-history'),
+        Uri.parse(BASE_URL + '/api/balance-history'),
         headers: headers,
       );
       var data = jsonDecode(response.body);
@@ -861,17 +916,21 @@ class HomeController extends GetxController {
         'Language': language.value,
       };
       final response = await http.post(
-        Uri.parse(BASE_URL + '/redeem-code'),
+        Uri.parse(BASE_URL + '/api/redeem-code'),
         headers: headers,
         body: jsonEncode({"redeem_code": redeemCode}),
       );
-      var data = jsonDecode(response.body);  
-      if (data["status"] == true) { 
+      var data = jsonDecode(response.body);
+      if (data["status"] == true) {
         invalidCodeKey.value = "";
         Get.snackbar(
-          currentLanguage['Success'] ?? "Success",
-          data['message'] != null && data['message'].toString().isNotEmpty ? (currentLanguage[data['message']] ?? data['message']) :
-              currentLanguage['Code redeemed successfully'] ?? "Code redeemed successfully",
+          MultiLanguage.Translate('Success', defaultText: "Success"),
+          data['message'] != null && data['message'].toString().isNotEmpty
+              ? (data['message'])
+              : MultiLanguage.Translate(
+                'Code redeemed successfully',
+                defaultText: "Code redeemed successfully",
+              ),
           backgroundColor: Colors.green,
           colorText: Colors.white,
           duration: Duration(seconds: 2),
@@ -879,17 +938,25 @@ class HomeController extends GetxController {
         await getBalance();
         await balanceHistory();
       } else {
-        print("Error: ${data['message']}");
+        print("Redeem Error: ${data}");
         invalidCodeKey.value =
-            data['message'] != null && data['message'].toString().isNotEmpty ? currentLanguage[data['message']] ?? data['message'] :
-            currentLanguage['Invalid Code'] ??
-            "Invalid Code";
+            data['message'] != null && data['message'].toString().isNotEmpty
+                ? MultiLanguage.Translate(
+                  data['message'],
+                  defaultText: data['message'],
+                )
+                : MultiLanguage.Translate(
+                  'Invalid Code',
+                  defaultText: "Invalid Code",
+                );
       }
     } catch (error) {
       Get.snackbar(
-        currentLanguage['Error'] ?? "Error",
-        currentLanguage['An error occurred while redeeming the code'] ??
-            "An error occurred while redeeming the code",
+        MultiLanguage.Translate('Error', defaultText: "Error"),
+        MultiLanguage.Translate(
+          'An error occurred while redeeming the code',
+          defaultText: "An error occurred while redeeming the code",
+        ),
         backgroundColor: Colors.red,
         colorText: Colors.white,
         duration: Duration(seconds: 2),
@@ -1253,7 +1320,8 @@ class HomeController extends GetxController {
           isWebSocket: (selectedVpnType.value == VPNType.websocket),
           isMultiHop: configData.isNotEmpty,
           outBounds: outBounds,
-          serverName: (selectedVpnType.value == VPNType.websocket) ? serverName : null,
+          serverName:
+              (selectedVpnType.value == VPNType.websocket) ? serverName : null,
         );
         isVpnRunning.value = true;
         await Future.delayed(Duration(seconds: 2));
@@ -1267,9 +1335,10 @@ class HomeController extends GetxController {
         } else {
           log("Network Test Failed");
           Fluttertoast.showToast(
-            msg:
-                currentLanguage['Network Connection Failed Retrying to Connect'] ??
-                "Network Connection Failed Retrying to Connect",
+            msg: MultiLanguage.Translate(
+              'Network Connection Failed Retrying to Connect',
+              defaultText: "Network Connection Failed Retrying to Connect",
+            ),
             backgroundColor: Colors.red,
             textColor: Colors.white,
             toastLength: Toast.LENGTH_LONG,
@@ -1412,9 +1481,10 @@ class HomeController extends GetxController {
       log("Network Test Passed");
     } else {
       Fluttertoast.showToast(
-        msg:
-            currentLanguage['Again Network Connection Failed Retrying to Connect'] ??
-            "Again Network Connection Failed Retrying to Connect",
+        msg: MultiLanguage.Translate(
+          'Again Network Connection Failed Retrying to Connect',
+          defaultText: "Again Network Connection Failed Retrying to Connect",
+        ),
         backgroundColor: Colors.red,
         textColor: Colors.white,
         toastLength: Toast.LENGTH_LONG,
@@ -1586,7 +1656,7 @@ class HomeController extends GetxController {
       };
       log("Session ID: $session_id");
       final response = await http.post(
-        Uri.parse(BASE_URL + "/shadowsocks"),
+        Uri.parse(BASE_URL + "/api/shadowsocks"),
         headers: headers,
         body:
             session_id != 0
@@ -1603,9 +1673,15 @@ class HomeController extends GetxController {
         if (data['status'] == false) {
           Fluttertoast.showToast(
             msg:
-                data['message'] != null && data['message'].toString().isNotEmpty ? currentLanguage[data['message']] ?? data['message'] :
-                currentLanguage['Failed to get config from server'] ??
-                "Failed to get config from server",
+                data['message'] != null && data['message'].toString().isNotEmpty
+                    ? MultiLanguage.Translate(
+                      data['message'],
+                      defaultText: data['message'],
+                    )
+                    : MultiLanguage.Translate(
+                      'Failed to get config from server',
+                      defaultText: "Failed to get config from server",
+                    ),
             backgroundColor: Colors.red,
             textColor: Colors.white,
             toastLength: Toast.LENGTH_LONG,
@@ -1632,9 +1708,15 @@ class HomeController extends GetxController {
         } else {
           Fluttertoast.showToast(
             msg:
-                data['message'] != null && data['message'].toString().isNotEmpty ? currentLanguage[data['message']] ?? data['message'] :
-                currentLanguage['Failed to get config from server'] ??
-                "Failed to get config from server",
+                data['message'] != null && data['message'].toString().isNotEmpty
+                    ? MultiLanguage.Translate(
+                      data['message'],
+                      defaultText: data['message'],
+                    )
+                    : MultiLanguage.Translate(
+                      'Failed to get config from server',
+                      defaultText: "Failed to get config from server",
+                    ),
             backgroundColor: Colors.red,
             textColor: Colors.white,
             toastLength: Toast.LENGTH_LONG,
@@ -1647,9 +1729,13 @@ class HomeController extends GetxController {
         print("Error: ${data['message']}");
         Fluttertoast.showToast(
           msg:
-              data['message'] != null && data['message'].toString().isNotEmpty ? currentLanguage[data['message']] ?? data['message'] :
-              currentLanguage['Server is not responding or is down try again later'] ??
-              "Server is not responding or is down try again later",
+              data['message'] != null && data['message'].toString().isNotEmpty
+                  ? data['message']
+                  : MultiLanguage.Translate(
+                    'Server is not responding or is down try again later',
+                    defaultText:
+                        "Server is not responding or is down try again later",
+                  ),
           backgroundColor: Colors.red,
           textColor: Colors.white,
           toastLength: Toast.LENGTH_LONG,
@@ -1660,9 +1746,10 @@ class HomeController extends GetxController {
     } catch (error) {
       log("Error: $error");
       Fluttertoast.showToast(
-        msg:
-            currentLanguage['Server is not responding or is down try again later'] ??
-            "Server is not responding or is down try again later",
+        msg: MultiLanguage.Translate(
+          'Server is not responding or is down try again later',
+          defaultText: "Server is not responding or is down try again later",
+        ),
         backgroundColor: Colors.red,
         textColor: Colors.white,
         toastLength: Toast.LENGTH_LONG,
@@ -1682,7 +1769,7 @@ class HomeController extends GetxController {
         'Language': language.value,
       };
       final response = await http.post(
-        Uri.parse(BASE_URL + '/websocket'),
+        Uri.parse(BASE_URL + '/api/websocket'),
         headers: headers,
         body:
             session_id != 0
@@ -1716,9 +1803,13 @@ class HomeController extends GetxController {
       } else {
         Fluttertoast.showToast(
           msg:
-              data['message'] != null && data['message'].toString().isNotEmpty ? currentLanguage[data['message']] ?? data['message'] :
-              currentLanguage['Server is not responding or is down try again later'] ??
-              "Server is not responding or is down try again later",
+              data['message'] != null && data['message'].toString().isNotEmpty
+                  ? data['message']
+                  : MultiLanguage.Translate(
+                    'Server is not responding or is down try again later',
+                    defaultText:
+                        "Server is not responding or is down try again later",
+                  ),
           backgroundColor: Colors.red,
           textColor: Colors.white,
           toastLength: Toast.LENGTH_LONG,
@@ -1729,9 +1820,10 @@ class HomeController extends GetxController {
       }
     } catch (e) {
       Fluttertoast.showToast(
-        msg:
-            currentLanguage['Server is not responding or is down try again later'] ??
-            "Server is not responding or is down try again later",
+        msg: MultiLanguage.Translate(
+          'Server is not responding or is down try again later',
+          defaultText: "Server is not responding or is down try again later",
+        ),
         backgroundColor: Colors.red,
         textColor: Colors.white,
         toastLength: Toast.LENGTH_LONG,
@@ -1752,7 +1844,7 @@ class HomeController extends GetxController {
         'Language': language.value,
       };
       final response = await http.post(
-        Uri.parse(BASE_URL + '/warp'),
+        Uri.parse(BASE_URL + '/api/warp'),
         headers: headers,
         body:
             session_id != 0
@@ -1782,9 +1874,13 @@ class HomeController extends GetxController {
       } else {
         Fluttertoast.showToast(
           msg:
-              data['message'] != null && data['message'].toString().isNotEmpty ? currentLanguage[data['message']] ?? data['message'] :
-              currentLanguage['Server is not responding or is down try again later'] ??
-              "Server is not responding or is down try again later",
+              data['message'] != null && data['message'].toString().isNotEmpty
+                  ? data['message']
+                  : MultiLanguage.Translate(
+                    'Server is not responding or is down try again later',
+                    defaultText:
+                        "Server is not responding or is down try again later",
+                  ),
           backgroundColor: Colors.red,
           textColor: Colors.white,
           toastLength: Toast.LENGTH_LONG,
@@ -1795,9 +1891,10 @@ class HomeController extends GetxController {
       }
     } catch (e) {
       Fluttertoast.showToast(
-        msg:
-            currentLanguage['Server is not responding or is down try again later'] ??
-            "Server is not responding or is down try again later",
+        msg: MultiLanguage.Translate(
+          'Server is not responding or is down try again later',
+          defaultText: "Server is not responding or is down try again later",
+        ),
         backgroundColor: Colors.red,
         textColor: Colors.white,
         toastLength: Toast.LENGTH_LONG,

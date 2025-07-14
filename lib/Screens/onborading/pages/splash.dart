@@ -2,6 +2,8 @@ import 'dart:async';
 import 'package:get/get.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:ton/Screens/Account/pages/newendpoint.dart';
+import 'package:ton/Service/MultiLanauge.dart';
+import 'package:ton/Service/utils.dart';
 import 'package:ton/theme/theme.dart';
 import 'package:flutter/material.dart';
 import 'package:animate_do/animate_do.dart';
@@ -38,17 +40,34 @@ class _SplashState extends State<Splash> {
     final token = await homeController.getApiToken();
     if (token.isNotEmpty) {
       var prefs = await SharedPreferences.getInstance();
-      homeController.keyValue.value = await prefs.getString('supportKey') ?? '';
-      homeController.keyValue.value = await prefs.getString('apiToken') ?? '';
+      API_SECRET_TOKEN = await prefs.getString('apiToken') ?? '';
       await homeController.fetchAndSetServers();
       await homeController.fetchLanguages();
+      await selectDefaultLanguage(); 
+      await homeController.getNotifications();
       Navigator.of(
         context,
       ).pushReplacement(MaterialPageRoute(builder: (context) => Home()));
-    } else {
+    } else { 
       Navigator.of(context).pushReplacement(
         MaterialPageRoute(builder: (context) => Onboradingscr()),
       );
+    }
+  }
+
+  Future<void> selectDefaultLanguage() async { 
+    var prefs = await SharedPreferences.getInstance();
+    String savedLanguage = await prefs.getString('language') ?? 'us'; 
+    var selectedLanguage = false;
+    for (var i = 0; i < MultiLanguage.languages.length; i++) {
+      if (MultiLanguage.languages[i].slug == savedLanguage) {
+        MultiLanguage.setCurrentLanguage(MultiLanguage.languages[i]);
+        selectedLanguage = true;
+        break;
+      }
+    }
+    if (!selectedLanguage && MultiLanguage.languages.isNotEmpty) {
+      MultiLanguage.setCurrentLanguage(MultiLanguage.languages[0]);
     }
   }
 
@@ -56,7 +75,7 @@ class _SplashState extends State<Splash> {
     return Scaffold(
       body: SafeArea(
         bottom: true,
-        top: true,
+        top: false,
         left: false,
         right: false,
         child: Column(

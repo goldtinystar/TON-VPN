@@ -9,6 +9,7 @@ import 'package:ton/Screens/Account/pages/managedevice.dart';
 import 'package:ton/Screens/Account/pages/radeemcode.dart';
 import 'package:ton/Screens/controller/homecontroller.dart' show HomeController;
 import 'package:ton/Screens/Account/pages/differentkey.dart';
+import 'package:ton/Service/MultiLanauge.dart';
 import 'package:ton/theme/theme.dart'; 
 
 class Account extends StatefulWidget {
@@ -33,7 +34,7 @@ class _AccountState extends State<Account> {
       body: Obx(() {
         return SafeArea(
           bottom: true,
-          top: true,
+          top: false,
           left: false,
           right: false,
           child: SingleChildScrollView(
@@ -74,7 +75,7 @@ class _AccountState extends State<Account> {
                       ),
                     ),
                     Text(
-                      controller.currentLanguage['Account'] ?? 'Account',
+                      MultiLanguage.Translate('Account' , defaultText: 'Account'),
                       style: TextStyle(
                         color: AppColors.secondary,
                         fontFamily: 'InterBold',
@@ -117,7 +118,7 @@ class _AccountState extends State<Account> {
                       crossAxisAlignment: CrossAxisAlignment.center,
                       children: [
                         Text(
-                          controller.currentLanguage['Balance'] ?? 'Balance',
+                          MultiLanguage.Translate('Balance' , defaultText: 'Balance'),
                           style: TextStyle(
                             color: AppColors.secondary,
                             fontSize: 16,
@@ -191,7 +192,7 @@ class _AccountState extends State<Account> {
                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [
                                 Text(
-                                  controller.currentLanguage['Key'] ?? 'Key',
+                                  MultiLanguage.Translate('Key' , defaultText: 'Key'),
                                   style: TextStyle(
                                     color: AppColors.secondary,
                                     fontSize: 16,
@@ -256,8 +257,7 @@ class _AccountState extends State<Account> {
                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [
                                 Text(
-                                  controller.currentLanguage['Manage Device'] ??
-                                      'Manage Device',
+                                  MultiLanguage.Translate('Manage Device' , defaultText: 'Manage Device'),
                                   style: TextStyle(
                                     color: AppColors.secondary,
                                     fontSize: 16,
@@ -317,8 +317,7 @@ class _AccountState extends State<Account> {
                       crossAxisAlignment: CrossAxisAlignment.center,
                       children: [
                         Text(
-                          controller.currentLanguage['use_different_key'] ??
-                              'Use Different Key',
+                          MultiLanguage.Translate('use_different_key' , defaultText: 'Use Different Key'),
                           style: TextStyle(
                             color: AppColors.secondary,
                             fontSize: 16,
@@ -374,8 +373,7 @@ class _AccountState extends State<Account> {
                       crossAxisAlignment: CrossAxisAlignment.center,
                       children: [
                         Text(
-                          controller.currentLanguage['Redeem Code'] ??
-                              'Redeem Code',
+                          MultiLanguage.Translate('Redeem Code' , defaultText: 'Redeem Code'),
                           style: TextStyle(
                             color: AppColors.secondary,
                             fontSize: 16,
@@ -416,8 +414,7 @@ class _AccountState extends State<Account> {
                       crossAxisAlignment: CrossAxisAlignment.center,
                       children: [
                         Text(
-                          controller.currentLanguage['Support Pin'] ??
-                              'Support Pin',
+                          MultiLanguage.Translate('Support Pin' , defaultText: 'Support Pin'),
                           style: TextStyle(
                             color: AppColors.secondary,
                             fontSize: 16,
@@ -498,7 +495,7 @@ class _AccountState extends State<Account> {
                       crossAxisAlignment: CrossAxisAlignment.center,
                       children: [
                         Text(
-                          controller.currentLanguage['language'] ?? 'Language',
+                          MultiLanguage.Translate('language' , defaultText: 'Language'),
                           style: TextStyle(
                             color: AppColors.secondary,
                             fontSize: 16,
@@ -508,11 +505,7 @@ class _AccountState extends State<Account> {
                         Row(
                           children: [
                             Text(
-                              controller
-                                  .languageModel
-                                  .value
-                                  .language[controller.selectedIndex.value]
-                                  .name,
+                              MultiLanguage.getCurrentLanguageName(),
                               style: TextStyle(
                                 color: AppColors.secondary1,
                                 fontSize: 16,
@@ -567,7 +560,7 @@ class _AccountState extends State<Account> {
                       crossAxisAlignment: CrossAxisAlignment.center,
                       children: [
                         Text(
-                          controller.currentLanguage['About'] ?? 'About',
+                          MultiLanguage.Translate('About' , defaultText: 'About'),
                           style: TextStyle(
                             color: AppColors.secondary,
                             fontSize: 16,

@@ -1,6 +1,7 @@
 import 'package:get/get.dart';
-import 'package:ton/Screens/Urls/urls.dart';
+import 'package:ton/Service/utils.dart';
 import 'package:ton/Screens/onborading/pages/splash.dart';
+import 'package:ton/Service/MultiLanauge.dart';
 import 'package:ton/theme/theme.dart';
 import 'package:flutter/material.dart';
 import '../../controller/homecontroller.dart';
@@ -21,8 +22,10 @@ class _NewendpointState extends State<Newendpoint> {
     if (newEndpointController.text.isEmpty) {
       Get.snackbar(
         "Endpoint Error",
-        controller.currentLanguage['enter_valid_endpoint'] ??
-            'Please enter a valid endpoint',
+        MultiLanguage.Translate(
+          'enter_valid_endpoint',
+          defaultText: 'Please enter a valid endpoint',
+        ),
         backgroundColor: Colors.red,
         colorText: Colors.white,
         duration: Duration(seconds: 2),
@@ -52,9 +55,7 @@ class _NewendpointState extends State<Newendpoint> {
     }
 
     // Update the global variables
-    BASE_URL = "$formattedEndpoint/api";
-    BASE_URL2 = "$formattedEndpoint/";
-    BASE_URL3 = formattedEndpoint;
+    BASE_URL = "$formattedEndpoint";
 
     // Navigate to splash screen
     Navigator.of(context).pushAndRemoveUntil(
@@ -68,7 +69,7 @@ class _NewendpointState extends State<Newendpoint> {
     return Scaffold(
       body: SafeArea(
         bottom: true,
-        top: true,
+        top: false,
         left: false,
         right: false,
         child: Column(
@@ -109,8 +110,10 @@ class _NewendpointState extends State<Newendpoint> {
                     ),
                   ),
                   Text(
-                    controller.currentLanguage['new_endpoint'] ??
-                        'New Endpoint',
+                    MultiLanguage.Translate(
+                      'new_endpoint',
+                      defaultText: 'New Endpoint',
+                    ),
                     style: TextStyle(
                       fontFamily: 'InterBold',
                       color: AppColors.secondary,
@@ -150,7 +153,10 @@ class _NewendpointState extends State<Newendpoint> {
                                   ),
                                 )
                                 : Text(
-                                  controller.currentLanguage['Add'] ?? 'Add',
+                                  MultiLanguage.Translate(
+                                    'Add',
+                                    defaultText: 'Add',
+                                  ),
                                   style: TextStyle(
                                     color: Colors.white,
                                     fontSize: 12,
@@ -170,8 +176,10 @@ class _NewendpointState extends State<Newendpoint> {
               child: Row(
                 children: [
                   Text(
-                    controller.currentLanguage['enter_endpoint'] ??
-                        'Please enter new endpoint address',
+                    MultiLanguage.Translate(
+                      'enter_endpoint',
+                      defaultText: 'Please enter new endpoint address',
+                    ),
                     style: TextStyle(
                       color: const Color(0xFF777777),
                       fontSize: 12,
@@ -210,9 +218,10 @@ class _NewendpointState extends State<Newendpoint> {
                       horizontal: 16,
                       vertical: 16,
                     ),
-                    hintText:
-                        controller.currentLanguage['tonocean.com'] ??
-                        'tonocean.com',
+                    hintText: MultiLanguage.Translate(
+                      'tonocean.com',
+                      defaultText: 'tonocean.com',
+                    ),
                     hintStyle: TextStyle(
                       color: const Color(0xFF8D8D8D),
                       fontSize: 16,
@@ -228,8 +237,11 @@ class _NewendpointState extends State<Newendpoint> {
               child: Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 26.0),
                 child: Text(
-                  controller.currentLanguage['endpoint_info'] ??
-                      "You can get new endpoint address from Ton Ocean website.",
+                  MultiLanguage.Translate(
+                    'endpoint_info',
+                    defaultText:
+                        "You can get new endpoint address from Ton Ocean website.",
+                  ),
                   style: TextStyle(
                     color: const Color(0xFF777777),
                     fontSize: 11,

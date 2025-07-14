@@ -5,6 +5,7 @@ import 'package:ton/Screens/controller/barcodeScannerController.dart';
 import 'package:ton/theme/theme.dart';
 import 'package:flutter/material.dart';
 import 'package:ton/Screens/controller/homecontroller.dart';
+import 'package:ton/Service/MultiLanauge.dart';
 
 class Differentkey extends StatefulWidget {
   const Differentkey({super.key});
@@ -64,8 +65,7 @@ class _DifferentkeyState extends State<Differentkey> {
                   ),
                 ),
                 Text(
-                  controller.currentLanguage['Different Key'] ??
-                      'Different Key',
+                  MultiLanguage.Translate('Different Key' , defaultText: 'Different Key'),
                   style: TextStyle(
                     fontFamily: 'InterBold',
                     color: AppColors.secondary,
@@ -78,8 +78,8 @@ class _DifferentkeyState extends State<Differentkey> {
                     if (controller.vpnStatus.value == "Disconnect") {
                       // Show Snackbar to show user to disconnect vpn first
                       Get.snackbar(
-                        controller.currentLanguage['Error'] ?? "Error",
-                        "${controller.currentLanguage['First disconnect VPN to add new key'] ?? "First disconnect VPN to add new key"}",
+                        MultiLanguage.Translate('Error' , defaultText: "Error"),
+                        "${MultiLanguage.Translate('First disconnect VPN to add new key' , defaultText: "First disconnect VPN to add new key")}",
                         backgroundColor: Colors.red,
                         colorText: Colors.white,
                         duration: Duration(seconds: 2),
@@ -91,9 +91,8 @@ class _DifferentkeyState extends State<Differentkey> {
 
                     if (enteredKey.isEmpty) {
                       Get.snackbar(
-                        controller.currentLanguage['Error'] ?? ' Error',
-                        controller.currentLanguage['Please enter a key'] ??
-                            'Please enter a key',
+                        MultiLanguage.Translate('Error' , defaultText: ' Error'),
+                        MultiLanguage.Translate('Please enter a key' , defaultText: 'Please enter a key'),
                         backgroundColor: Colors.red,
                         colorText: Colors.white,
                       );
@@ -127,7 +126,7 @@ class _DifferentkeyState extends State<Differentkey> {
                     ),
                     child: Center(
                       child: Text(
-                        controller.currentLanguage['Add'] ?? 'Add',
+                        MultiLanguage.Translate('Add' , defaultText: 'Add'),
                         style: TextStyle(
                           color: Colors.white,
                           fontSize: 12,
@@ -146,8 +145,7 @@ class _DifferentkeyState extends State<Differentkey> {
             child: Row(
               children: [
                 Text(
-                  controller.currentLanguage['Enter Your Key'] ??
-                      'Enter Your Key',
+                  MultiLanguage.Translate('Enter Your Key' , defaultText: 'Enter Your Key'),
                   style: TextStyle(
                     color: const Color(0xFF777777),
                     fontSize: 12,
@@ -225,10 +223,7 @@ class _DifferentkeyState extends State<Differentkey> {
               child: Row(
                 children: [
                   Text(
-                    controller.currentLanguage[controller
-                            .invalidCodeKey
-                            .value] ??
-                        controller.invalidToeken.value,
+                    MultiLanguage.Translate(controller.invalidCodeKey.value , defaultText: controller.invalidToeken.value),
                     style: TextStyle(
                       color: Colors.red,
                       fontSize: 12,

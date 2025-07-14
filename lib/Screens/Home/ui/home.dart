@@ -7,9 +7,9 @@ import 'package:ton/Screens/Account/pages/Account.dart';
 import 'package:ton/Screens/Account/pages/notification.dart';
 import 'package:ton/Screens/Models/servers_model.dart';
 import 'package:ton/Screens/controller/homecontroller.dart';
+import 'package:ton/Service/MultiLanauge.dart';
 import 'package:ton/Service/vpn_service.dart';
 import 'package:ton/Service/utils.dart';
-
 
 class Home extends StatefulWidget {
   const Home({super.key});
@@ -202,8 +202,10 @@ class _HomeState extends State<Home> {
                                     MainAxisAlignment.spaceEvenly,
                                 children: [
                                   Text(
-                                    controller.currentLanguage['Price'] ??
-                                        'Price',
+                                    MultiLanguage.Translate(
+                                      'Price',
+                                      defaultText: 'Price',
+                                    ),
                                     style: TextStyle(
                                       color: const Color(0xFF0098EA),
                                       fontSize: 14,
@@ -244,10 +246,10 @@ class _HomeState extends State<Home> {
                                             ),
                                           ),
                                           TextSpan(
-                                            text:
-                                                controller
-                                                    .currentLanguage['GB'] ??
-                                                'GB',
+                                            text: MultiLanguage.Translate(
+                                              'GB',
+                                              defaultText: 'GB',
+                                            ),
                                             style: TextStyle(
                                               fontFamily: 'InterBold',
                                               color: const Color(0xFFAAAAAA),
@@ -281,9 +283,10 @@ class _HomeState extends State<Home> {
                                     MainAxisAlignment.spaceEvenly,
                                 children: [
                                   Text(
-                                    controller
-                                            .currentLanguage['Remaining Traffic'] ??
-                                        'Remaining Traffic',
+                                    MultiLanguage.Translate(
+                                      'Remaining Traffic',
+                                      defaultText: 'Remaining Traffic',
+                                    ),
                                     style: TextStyle(
                                       color: const Color(0xFF0098EA),
                                       fontSize: 14,
@@ -397,10 +400,10 @@ class _HomeState extends State<Home> {
                                   SizedBox(height: 9),
                                   Obx(
                                     () => Text(
-                                      controller.currentLanguage[controller
-                                              .vpnStatus
-                                              .value] ??
-                                          controller.vpnStatus.value,
+                                      MultiLanguage.Translate(
+                                        controller.vpnStatus.value,
+                                        defaultText: controller.vpnStatus.value,
+                                      ),
                                       textAlign: TextAlign.center,
                                       style: TextStyle(
                                         fontFamily: 'InterBold',
@@ -643,27 +646,25 @@ class _HomeState extends State<Home> {
                             ),
                             title: Text(
                               controller.servers.isEmpty
-                                  ? "Select Server"
-                                  : controller.currentLanguage[controller
+                                  ? MultiLanguage.Translate('Select Server' , defaultText: 'Select Server')
+                                  : MultiLanguage.Translate(controller
                                           .servers[0]
                                           .countries![controller
                                               .selectedServerIndex
                                               .value]
-                                          .countrySlug!] ??
-                                      controller
+                                          .countrySlug!, 
+                                      defaultText: controller
                                           .servers[0]
                                           .countries![controller
                                               .selectedServerIndex
                                               .value]
-                                          .countryName!,
+                                          .countryName!),
                               style: TextStyle(
                                 fontFamily: 'InterBold',
-                                color: controller
-                                        .vpnStatus
-                                        .value ==
-                                    "Connect"
-                                ? Colors.black
-                                : Color(0xFFAAAAAA),
+                                color:
+                                    controller.vpnStatus.value == "Connect"
+                                        ? Colors.black
+                                        : Color(0xFFAAAAAA),
                                 fontSize: 16,
                               ),
                             ),
@@ -719,8 +720,7 @@ class _HomeState extends State<Home> {
                     Padding(
                       padding: EdgeInsets.symmetric(horizontal: 20),
                       child: Text(
-                        controller.currentLanguage['choose_server'] ??
-                            'Choose server location',
+                        MultiLanguage.Translate('choose_server' , defaultText: 'Choose server location'),
                         style: TextStyle(
                           fontFamily: 'InterBold',
                           color: Colors.black,
@@ -776,9 +776,7 @@ class _HomeState extends State<Home> {
                             decoration: InputDecoration(
                               contentPadding: const EdgeInsets.only(top: 12),
                               hintText:
-                                  controller
-                                      .currentLanguage['search_location'] ??
-                                  'Search location',
+                                  MultiLanguage.Translate('search_location' , defaultText: 'Search location'),
                               hintStyle: TextStyle(
                                 color: Color(0xFFAAAAAA),
                                 fontSize: 18,
@@ -808,7 +806,7 @@ class _HomeState extends State<Home> {
                     Padding(
                       padding: const EdgeInsets.symmetric(horizontal: 16),
                       child: Text(
-                        controller.currentLanguage['locations'] ?? 'LOCATIONS',
+                        MultiLanguage.Translate('locations' , defaultText: 'LOCATIONS'),
                         style: TextStyle(
                           fontFamily: 'InterBold',
                           color: Color(0xFF777777),
@@ -839,9 +837,9 @@ class _HomeState extends State<Home> {
                                     .countries![index]
                                     .countrySlug;
                             return search.isNotEmpty
-                                ? !((controller.currentLanguage[server.countrySlug] == null?server.countryName: controller.currentLanguage[server.countrySlug]) as String).toLowerCase().startsWith(
-                                      search.toLowerCase(),
-                                    )
+                                ? !(MultiLanguage.Translate(server.countrySlug! , defaultText: server.countryName!))
+                                        .toLowerCase()
+                                        .startsWith(search.toLowerCase())
                                     ? Container()
                                     : GestureDetector(
                                       onTap: () {
@@ -896,10 +894,7 @@ class _HomeState extends State<Home> {
                                                 ),
                                                 const SizedBox(width: 14),
                                                 Text(
-                                                  controller
-                                                          .currentLanguage[server
-                                                          .countrySlug] ??
-                                                      server.countryName!,
+                                                  MultiLanguage.Translate(server.countrySlug! , defaultText: server.countryName!),
                                                   style: TextStyle(
                                                     fontFamily: 'InterBold',
                                                     color:
@@ -964,9 +959,7 @@ class _HomeState extends State<Home> {
                                             ),
                                             const SizedBox(width: 14),
                                             Text(
-                                              controller.currentLanguage[server
-                                                      .countrySlug] ??
-                                                  server.countryName!,
+                                              MultiLanguage.Translate(server.countrySlug! , defaultText: server.countryName!),
                                               style: TextStyle(
                                                 fontFamily: 'InterBold',
                                                 color:

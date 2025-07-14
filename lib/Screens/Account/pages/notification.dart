@@ -3,6 +3,7 @@ import 'package:ton/theme/theme.dart';
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:ton/Screens/controller/homecontroller.dart';
+import 'package:ton/Service/MultiLanauge.dart';
 
 class NotificationScr extends StatefulWidget {
   const NotificationScr({super.key});
@@ -41,7 +42,7 @@ class _NotificationScrState extends State<NotificationScr> {
     return Scaffold(
       body: SafeArea(
         bottom: true,
-        top: true,
+        top: false,
         left: false,
         right: false,
         child: Column(
@@ -84,8 +85,7 @@ class _NotificationScrState extends State<NotificationScr> {
                     Expanded(
                       child: Center(
                         child: Text(
-                          controller.currentLanguage['Notification'] ??
-                              'Notification',
+                          MultiLanguage.Translate('Notification' , defaultText: 'Notification'),
                           style: TextStyle(
                             fontFamily: 'InterBold',
                             color: AppColors.secondary,
@@ -119,8 +119,7 @@ class _NotificationScrState extends State<NotificationScr> {
                           ),
                           child: Center(
                             child: Text(
-                              controller.currentLanguage['Read All'] ??
-                                  'Read All',
+                              MultiLanguage.Translate('Read All' , defaultText: 'Read All'),
                               textAlign: TextAlign.center,
                               style: TextStyle(
                                 fontFamily: 'InterBold',

@@ -13,3 +13,6 @@ enum VPNType {
   warp,
   websocket,
 }
+
+String API_SECRET_TOKEN= '';
+String BASE_URL = 'https://naeconot.com';

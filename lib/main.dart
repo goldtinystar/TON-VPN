@@ -105,6 +105,9 @@ class _MyAppState extends State<MyApp> with TrayListener {
     print('Clicked menu item key: ${menuItem.key}');
 
     switch (menuItem.key) {
+      case 'exit':
+        exit(0);
+        break;
       case 'connect':
         // TODO: Implement VPN connection
         print('Connecting to VPN...');

@@ -2,6 +2,7 @@ import 'package:get/get.dart';
 import 'package:ton/theme/theme.dart';
 import 'package:flutter/material.dart';
 import '../../controller/homecontroller.dart';
+import 'package:ton/Service/MultiLanauge.dart';
 
 class Radeemcode extends StatefulWidget {
   const Radeemcode({super.key});
@@ -24,7 +25,7 @@ class _RadeemcodeState extends State<Radeemcode> {
     return Scaffold(
       body: SafeArea(
         bottom: true,
-        top: true,
+        top: false,
         left: false,
 
         right: false,
@@ -66,7 +67,10 @@ class _RadeemcodeState extends State<Radeemcode> {
                     ),
                   ),
                   Text(
-                    controller.currentLanguage['Redeem Code'] ?? 'Redeem Code',
+                    MultiLanguage.Translate(
+                      'Redeem Code',
+                      defaultText: 'Redeem Code',
+                    ),
                     style: TextStyle(
                       fontFamily: 'InterBold',
                       color: AppColors.secondary,
@@ -100,7 +104,10 @@ class _RadeemcodeState extends State<Radeemcode> {
                       ),
                       child: Center(
                         child: Text(
-                          controller.currentLanguage['Redeem'] ?? 'Redeem',
+                          MultiLanguage.Translate(
+                            'Redeem',
+                            defaultText: 'Redeem',
+                          ),
                           textAlign: TextAlign.center,
                           style: TextStyle(
                             color: Colors.white,
@@ -120,8 +127,10 @@ class _RadeemcodeState extends State<Radeemcode> {
               child: Row(
                 children: [
                   Text(
-                    controller.currentLanguage['enter_your_code'] ??
-                        'Enter Your Code',
+                    MultiLanguage.Translate(
+                      'enter_your_code',
+                      defaultText: 'Enter Your Code',
+                    ),
                     style: TextStyle(
                       color: const Color(0xFF777777),
                       fontSize: 12,
@@ -159,9 +168,10 @@ class _RadeemcodeState extends State<Radeemcode> {
                       horizontal: 16,
                       vertical: 16,
                     ),
-                    hintText:
-                        controller.currentLanguage['redeem_your_code'] ??
-                        'Redeem your code',
+                    hintText: MultiLanguage.Translate(
+                      'redeem_your_code',
+                      defaultText: 'Redeem your code',
+                    ),
                     hintStyle: TextStyle(
                       color: const Color(0xFF8D8D8D),
                       fontSize: 16,
@@ -173,16 +183,14 @@ class _RadeemcodeState extends State<Radeemcode> {
             ),
 
             SizedBox(height: 10),
-            Obx(
-              () => Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 24.0),
-                child: Text(
-                  controller.invalidCodeKey.value,
-                  style: TextStyle(
-                    color: Colors.red,
-                    fontSize: 12,
-                    fontWeight: FontWeight.w600,
-                  ),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 24.0),
+              child: Text(
+                controller.invalidCodeKey.value,
+                style: TextStyle(
+                  color: Colors.red,
+                  fontSize: 12,
+                  fontWeight: FontWeight.w600,
                 ),
               ),
             ),

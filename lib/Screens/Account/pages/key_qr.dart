@@ -6,6 +6,7 @@ import 'package:get/get.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:ton/Service/MultiLanauge.dart';
 
 import '../../controller/homecontroller.dart';
 
@@ -23,7 +24,7 @@ class _KeyQrState extends State<KeyQr> {
     return Scaffold(
       body: SafeArea(
         bottom: true,
-        top: true,
+        top: false,
         left: false,
 
         right: false,
@@ -41,7 +42,7 @@ class _KeyQrState extends State<KeyQr> {
             SizedBox(height: 20),
             Center(
               child: Text(
-                controller.currentLanguage['licence_key'] ?? 'Licence Key',
+                MultiLanguage.Translate('licence_key' , defaultText: 'Licence Key'),
                 style: TextStyle(
                   color: Colors.black,
                   fontSize: 25,
@@ -55,8 +56,7 @@ class _KeyQrState extends State<KeyQr> {
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 10),
               child: Text(
-                controller.currentLanguage['ton_warning'] ??
-                    'Send only Toncoin TON and tokens in\nTON network to this address, or you\nmight lose your funds. ',
+                MultiLanguage.Translate('ton_warning' , defaultText: 'Send only Toncoin TON and tokens in\nTON network to this address, or you\nmight lose your funds. '),
                 textAlign: TextAlign.center,
                 style: TextStyle(
                   color: const Color(0xFF777777),
@@ -126,9 +126,7 @@ class _KeyQrState extends State<KeyQr> {
                       ScaffoldMessenger.of(context).showSnackBar(
                         SnackBar(
                           content: Text(
-                            controller
-                                    .currentLanguage['Key copied to clipboard'] ??
-                                'Key copied to clipboard',
+                            MultiLanguage.Translate('Key copied to clipboard' , defaultText: 'Key copied to clipboard'),
                           ),
                         ),
                       );
@@ -170,7 +168,7 @@ class _KeyQrState extends State<KeyQr> {
                         ),
                         SizedBox(width: 12),
                         Text(
-                          controller.currentLanguage['copy'] ?? 'Copy',
+                          MultiLanguage.Translate('copy' , defaultText: 'Copy'),
                           textAlign: TextAlign.center,
                           style: TextStyle(
                             color: Colors.white,
