@@ -235,7 +235,7 @@ class _BalanceState extends State<Balance> {
                     print("No transactions found");
                     return Center(
                       child: Text(
-                        "No transactions found!",
+                        controller.currentLanguage['no_transactions_found'] ?? 'No transactions found!',
                         style: TextStyle(fontSize: 14, color: Colors.black),
                       ),
                     );
