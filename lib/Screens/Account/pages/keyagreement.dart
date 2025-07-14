@@ -67,13 +67,13 @@ class _KeyagreementState extends State<Keyagreement> {
         ),
         bottomNavigationBar: Container(
           width: double.infinity,
-          height: 104,
           decoration: BoxDecoration(color: const Color(0xFFEBEBEB)),
           child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 24.0),
+            padding: const EdgeInsets.symmetric(horizontal: 24.0, vertical: 16.0), // Add vertical padding as well
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               crossAxisAlignment: CrossAxisAlignment.center,
+              mainAxisSize: MainAxisSize.min, // Automatically adjust height based on content
               children: [
                 Text.rich(
                   TextSpan(

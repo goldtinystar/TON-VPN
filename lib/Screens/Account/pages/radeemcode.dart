@@ -101,6 +101,7 @@ class _RadeemcodeState extends State<Radeemcode> {
                       child: Center(
                         child: Text(
                           controller.currentLanguage['Redeem'] ?? 'Redeem',
+                          textAlign: TextAlign.center,
                           style: TextStyle(
                             color: Colors.white,
                             fontSize: 12,

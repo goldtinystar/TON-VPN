@@ -41,7 +41,7 @@ class AppTheme {
       bodySmall: TextStyle(color: AppColors.secondary1),
     ),
 
-    cardTheme: CardTheme(color: AppColors.surface, elevation: 0),
+    cardTheme: CardThemeData(color: AppColors.surface, elevation: 0),
     iconTheme: const IconThemeData(color: AppColors.white),
 
     elevatedButtonTheme: ElevatedButtonThemeData(
