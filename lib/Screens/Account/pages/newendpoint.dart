@@ -23,8 +23,8 @@ class _NewendpointState extends State<Newendpoint> {
       Get.snackbar(
         "Endpoint Error",
         MultiLanguage.Translate(
-          'enter_valid_endpoint',
-          defaultText: 'Please enter a valid endpoint',
+          "enter_valid_endpoint",
+          defaultText: "Please enter a valid endpoint",
         ),
         backgroundColor: Colors.red,
         colorText: Colors.white,
@@ -111,8 +111,8 @@ class _NewendpointState extends State<Newendpoint> {
                   ),
                   Text(
                     MultiLanguage.Translate(
-                      'new_endpoint',
-                      defaultText: 'New Endpoint',
+                      "new_endpoint",
+                      defaultText: "New Endpoint",
                     ),
                     style: TextStyle(
                       fontFamily: 'InterBold',
@@ -154,8 +154,8 @@ class _NewendpointState extends State<Newendpoint> {
                                 )
                                 : Text(
                                   MultiLanguage.Translate(
-                                    'Add',
-                                    defaultText: 'Add',
+                                    "Add",
+                                    defaultText: "Add",
                                   ),
                                   style: TextStyle(
                                     color: Colors.white,
@@ -177,8 +177,8 @@ class _NewendpointState extends State<Newendpoint> {
                 children: [
                   Text(
                     MultiLanguage.Translate(
-                      'enter_endpoint',
-                      defaultText: 'Please enter new endpoint address',
+                      "enter_endpoint",
+                      defaultText: "Please enter new endpoint address",
                     ),
                     style: TextStyle(
                       color: const Color(0xFF777777),
@@ -219,8 +219,8 @@ class _NewendpointState extends State<Newendpoint> {
                       vertical: 16,
                     ),
                     hintText: MultiLanguage.Translate(
-                      'tonocean.com',
-                      defaultText: 'tonocean.com',
+                      "tonocean.com",
+                      defaultText: "tonocean.com",
                     ),
                     hintStyle: TextStyle(
                       color: const Color(0xFF8D8D8D),
@@ -238,7 +238,7 @@ class _NewendpointState extends State<Newendpoint> {
                 padding: const EdgeInsets.symmetric(horizontal: 26.0),
                 child: Text(
                   MultiLanguage.Translate(
-                    'endpoint_info',
+                    "endpoint_info",
                     defaultText:
                         "You can get new endpoint address from Ton Ocean website.",
                   ),

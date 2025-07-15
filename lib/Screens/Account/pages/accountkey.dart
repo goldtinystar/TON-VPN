@@ -71,7 +71,7 @@ class _AccountkeyState extends State<Accountkey> {
                     ),
                   ),
                   Text(
-                    '${MultiLanguage.Translate('Account' , defaultText: 'Account')} ${MultiLanguage.Translate('Key' , defaultText: 'Key')}',
+                    '${MultiLanguage.Translate("Account" , defaultText: "Account")} ${MultiLanguage.Translate("Key" , defaultText: "Key")}',
                     style: TextStyle(
                       color: AppColors.secondary,
                       fontFamily: 'InterBold',
@@ -155,7 +155,7 @@ class _AccountkeyState extends State<Accountkey> {
                     crossAxisAlignment: CrossAxisAlignment.center,
                     children: [
                       Text(
-                        MultiLanguage.Translate('Key' , defaultText: 'Key'),
+                        MultiLanguage.Translate("Key" , defaultText: "Key"),
                         style: TextStyle(
                           fontFamily: 'InterBold',
                           color: AppColors.secondary,
@@ -187,7 +187,7 @@ class _AccountkeyState extends State<Accountkey> {
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 30.0),
               child: Text(
-                MultiLanguage.Translate('page_layout_description' , defaultText: 'It is a long established fact that a reader will be distracted by the readable content of a page when looking at its layout.'),
+                MultiLanguage.Translate("page_layout_description" , defaultText: "It is a long established fact that a reader will be distracted by the readable content of a page when looking at its layout."),
 
                 style: TextStyle(
                   color: const Color(0xFF777777),
@@ -228,7 +228,7 @@ class _AccountkeyState extends State<Accountkey> {
                     crossAxisAlignment: CrossAxisAlignment.center,
                     children: [
                       Text(
-                        MultiLanguage.Translate('Generate New Key' , defaultText: 'Generate New Key'),
+                        MultiLanguage.Translate("Generate New Key" , defaultText: "Generate New Key"),
                         style: TextStyle(
                           fontFamily: 'InterBold',
                           color: AppColors.secondary,

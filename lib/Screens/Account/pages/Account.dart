@@ -75,7 +75,7 @@ class _AccountState extends State<Account> {
                       ),
                     ),
                     Text(
-                      MultiLanguage.Translate('Account' , defaultText: 'Account'),
+                      MultiLanguage.Translate("Account" , defaultText: "Account"),
                       style: TextStyle(
                         color: AppColors.secondary,
                         fontFamily: 'InterBold',
@@ -118,7 +118,7 @@ class _AccountState extends State<Account> {
                       crossAxisAlignment: CrossAxisAlignment.center,
                       children: [
                         Text(
-                          MultiLanguage.Translate('Balance' , defaultText: 'Balance'),
+                          MultiLanguage.Translate("Balance" , defaultText: "Balance"),
                           style: TextStyle(
                             color: AppColors.secondary,
                             fontSize: 16,
@@ -192,7 +192,7 @@ class _AccountState extends State<Account> {
                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [
                                 Text(
-                                  MultiLanguage.Translate('Key' , defaultText: 'Key'),
+                                  MultiLanguage.Translate( "Key", defaultText: "Key"),
                                   style: TextStyle(
                                     color: AppColors.secondary,
                                     fontSize: 16,
@@ -257,7 +257,7 @@ class _AccountState extends State<Account> {
                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [
                                 Text(
-                                  MultiLanguage.Translate('Manage Device' , defaultText: 'Manage Device'),
+                                  MultiLanguage.Translate("Manage Device" , defaultText: "Manage Device"),
                                   style: TextStyle(
                                     color: AppColors.secondary,
                                     fontSize: 16,
@@ -317,7 +317,7 @@ class _AccountState extends State<Account> {
                       crossAxisAlignment: CrossAxisAlignment.center,
                       children: [
                         Text(
-                          MultiLanguage.Translate('use_different_key' , defaultText: 'Use Different Key'),
+                          MultiLanguage.Translate("use_different_key" , defaultText: "Use Different Key"),
                           style: TextStyle(
                             color: AppColors.secondary,
                             fontSize: 16,
@@ -373,7 +373,7 @@ class _AccountState extends State<Account> {
                       crossAxisAlignment: CrossAxisAlignment.center,
                       children: [
                         Text(
-                          MultiLanguage.Translate('Redeem Code' , defaultText: 'Redeem Code'),
+                          MultiLanguage.Translate("Redeem Code" , defaultText: "Redeem Code"),
                           style: TextStyle(
                             color: AppColors.secondary,
                             fontSize: 16,
@@ -414,7 +414,7 @@ class _AccountState extends State<Account> {
                       crossAxisAlignment: CrossAxisAlignment.center,
                       children: [
                         Text(
-                          MultiLanguage.Translate('Support Pin' , defaultText: 'Support Pin'),
+                          MultiLanguage.Translate("Support Pin" , defaultText: "Support Pin"),
                           style: TextStyle(
                             color: AppColors.secondary,
                             fontSize: 16,
@@ -495,7 +495,7 @@ class _AccountState extends State<Account> {
                       crossAxisAlignment: CrossAxisAlignment.center,
                       children: [
                         Text(
-                          MultiLanguage.Translate('language' , defaultText: 'Language'),
+                          MultiLanguage.Translate("language" , defaultText: "Language"),
                           style: TextStyle(
                             color: AppColors.secondary,
                             fontSize: 16,
@@ -560,7 +560,7 @@ class _AccountState extends State<Account> {
                       crossAxisAlignment: CrossAxisAlignment.center,
                       children: [
                         Text(
-                          MultiLanguage.Translate('About' , defaultText: 'About'),
+                          MultiLanguage.Translate("About" , defaultText: "About"),
                           style: TextStyle(
                             color: AppColors.secondary,
                             fontSize: 16,

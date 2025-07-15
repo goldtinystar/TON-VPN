@@ -39,8 +39,8 @@ class _KeyagreementState extends State<Keyagreement> {
                 padding: const EdgeInsets.symmetric(horizontal: 24.0),
                 child: Text(
                   MultiLanguage.Translate(
-                    'Privacy Policy',
-                    defaultText: 'Gizlilik Taahhüdüdümüz.',
+                    "Privacy Policy",
+                    defaultText: "Privacy Policy",
                   ),
                   style: TextStyle(
                     color: Colors.black,
@@ -55,9 +55,9 @@ class _KeyagreementState extends State<Keyagreement> {
                 padding: const EdgeInsets.symmetric(horizontal: 24.0),
                 child: Text(
                   MultiLanguage.Translate(
-                    'privacy_policy',
+                    "privacy_policy",
                     defaultText:
-                        "1.1.1.1'in bir VPN Yapılandırması eklemesine izin verdiğinizde ne olur? 1.1.1.1 uygulaması etkinleştirdiğiniz hizmetlere bağlı olarak şimdi DNS sorgularınıza müdahale edip bunları güvenli kılmamızı ve cihazınızdaki verileri Cloudflare ağı üzerinden aktarmamızı sağlayan bir VPN profili yükleyecek. Cihazınızda uygulamayı etkinleştirdiğinizde yalnızca ağımıza gönderilen kısıtlı DNS sorgu ve trafik verilerini (yük hariç) toplarız. Tüm bilgiler, Gizlilik Politikamıza uygun olarak işlenir.",
+                        "What happens when you allow 1.1.1.1 to add a VPN Configuration?\n\nDepending on the services you have enabled, the 1.1.1.1 app will now install a VPN profile that allows us to intercept and secure your DNS queries and transfer data from your device over the Cloudflare network. When you enable the app on your device, we only collect limited DNS query and traffic data (excluding payload) sent to our network. All information is processed in accordance with our Privacy Policy.",
                   ),
                   style: TextStyle(
                     color: const Color(0xFF777777),
@@ -91,8 +91,8 @@ class _KeyagreementState extends State<Keyagreement> {
                     children: [
                       TextSpan(
                         text: MultiLanguage.Translate(
-                          'accept_by',
-                          defaultText: 'Kobul ederek ',
+                          "accept_by",
+                          defaultText: "By accepting",
                         ),
                         style: TextStyle(
                           color: const Color(0xFF636363),
@@ -103,8 +103,8 @@ class _KeyagreementState extends State<Keyagreement> {
                       ),
                       TextSpan(
                         text: MultiLanguage.Translate(
-                          'our_privacy_comitment',
-                          defaultText: 'Gizlilik Politikası',
+                          "our_privacy_comitment",
+                          defaultText: "Our Privacy Commitment",
                         ),
                         style: TextStyle(
                           color: const Color(0xFF636363),
@@ -114,7 +114,7 @@ class _KeyagreementState extends State<Keyagreement> {
                         ),
                       ),
                       TextSpan(
-                        text: MultiLanguage.Translate('and' , defaultText: ' ve '),
+                        text: MultiLanguage.Translate("and" , defaultText: "and"),
                         style: TextStyle(
                           color: const Color(0xFF636363),
                           fontSize: 12,
@@ -124,7 +124,7 @@ class _KeyagreementState extends State<Keyagreement> {
                       ),
                       TextSpan(
                         text:
-                            MultiLanguage.Translate('terms_of_service' , defaultText: 'Hizmet Koşulları '),
+                            MultiLanguage.Translate("terms_of_service" , defaultText: "Terms of Service"),
                         style: TextStyle(
                           color: const Color(0xFF636363),
                           fontSize: 12,
@@ -134,7 +134,7 @@ class _KeyagreementState extends State<Keyagreement> {
                       ),
                       TextSpan(
                         text:
-                            MultiLanguage.Translate('accept_terms' , defaultText: 'metinlerimizi kabul etmiş olursunuz.'),
+                            MultiLanguage.Translate("accept_terms" , defaultText: "By accepting, you agree to our terms."),
                         style: TextStyle(
                           color: const Color(0xFF636363),
                           fontSize: 12,
@@ -164,7 +164,7 @@ class _KeyagreementState extends State<Keyagreement> {
                           ),
                         ),
                         child: Text(
-                          MultiLanguage.Translate('reject' , defaultText: 'Reddet'),
+                          MultiLanguage.Translate("reject" , defaultText: "Reject"),
                           textAlign: TextAlign.center,
                           style: TextStyle(
                             color: Colors.white,
@@ -197,7 +197,7 @@ class _KeyagreementState extends State<Keyagreement> {
                           ],
                         ),
                         child: Text(
-                          MultiLanguage.Translate('Accept' , defaultText: 'Kabul Et'),
+                          MultiLanguage.Translate("Accept" , defaultText: "Accept"),
                           textAlign: TextAlign.center,
                           style: TextStyle(
                             color: Colors.white,

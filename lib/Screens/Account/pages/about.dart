@@ -60,7 +60,7 @@ class _AboutState extends State<About> {
                       ),
                     ),
                     Text(
-                      MultiLanguage.Translate('About Us' , defaultText: 'About Us'),
+                      MultiLanguage.Translate("About Us" , defaultText: "About Us"),
                       style: TextStyle(
                         color: AppColors.secondary,
                         fontFamily: 'InterBold',
@@ -98,7 +98,7 @@ class _AboutState extends State<About> {
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 24.0),
                 child: Text(
-                  MultiLanguage.Translate('description' , defaultText: "1.1.1.1'in bir VPN Yapılandırması eklemesine izin verdiğinizde ne olur?\n\n1.1.1.1 uygulaması etkinleştirdiğiniz hizmetlere bağlı olarak şimdi DNS sorgularınıza müdahale edip bunları güvenli kılmamızı ve cihazınızdaki verileri Cloudflare ağı üzerinden\naktarmamızı sağlayan bir VPN profili yükleyecek. Cihazınızda uygulamayı etkinleştirdiğinizde yalnızca ağımıza gönderilen kısıtlı DNS sorgu ve trafik verilerini (yük hariç) toplarız. Tüm bilgiler, Gizlilik Politikamıza uygun olarak işlenir."),
+                  MultiLanguage.Translate("description" , defaultText: "1.1.1.1'in bir VPN Yapılandırması eklemesine izin verdiğinizde ne olur?\n\n1.1.1.1 uygulaması etkinleştirdiğiniz hizmetlere bağlı olarak şimdi DNS sorgularınıza müdahale edip bunları güvenli kılmamızı ve cihazınızdaki verileri Cloudflare ağı üzerinden\naktarmamızı sağlayan bir VPN profili yükleyecek. Cihazınızda uygulamayı etkinleştirdiğinizde yalnızca ağımıza gönderilen kısıtlı DNS sorgu ve trafik verilerini (yük hariç) toplarız. Tüm bilgiler, Gizlilik Politikamıza uygun olarak işlenir."),
                   textAlign: TextAlign.center,
                   style: TextStyle(
                     color: const Color(0xFF777777),

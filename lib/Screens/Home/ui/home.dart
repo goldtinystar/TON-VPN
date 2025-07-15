@@ -201,8 +201,8 @@ class _HomeState extends State<Home> {
                                 children: [
                                   Text(
                                     MultiLanguage.Translate(
-                                      'Price',
-                                      defaultText: 'Price',
+                                      "Price",
+                                      defaultText: "Price",
                                     ),
                                     style: TextStyle(
                                       color: const Color(0xFF0098EA),
@@ -245,8 +245,8 @@ class _HomeState extends State<Home> {
                                           ),
                                           TextSpan(
                                             text: MultiLanguage.Translate(
-                                              'GB',
-                                              defaultText: 'GB',
+                                              "GB",
+                                              defaultText: "GB",
                                             ),
                                             style: TextStyle(
                                               fontFamily: 'InterBold',
@@ -282,8 +282,8 @@ class _HomeState extends State<Home> {
                                 children: [
                                   Text(
                                     MultiLanguage.Translate(
-                                      'Remaining Traffic',
-                                      defaultText: 'Remaining Traffic',
+                                      "Remaining Traffic",
+                                      defaultText: "Remaining Traffic",
                                     ),
                                     style: TextStyle(
                                       color: const Color(0xFF0098EA),
@@ -644,7 +644,7 @@ class _HomeState extends State<Home> {
                             ),
                             title: Text(
                               controller.servers.isEmpty
-                                  ? MultiLanguage.Translate('Select Server' , defaultText: 'Select Server')
+                                  ? MultiLanguage.Translate("Select Server" , defaultText: "Select Server")
                                   : MultiLanguage.Translate(controller
                                           .servers[0]
                                           .countries![controller
@@ -718,7 +718,7 @@ class _HomeState extends State<Home> {
                     Padding(
                       padding: EdgeInsets.symmetric(horizontal: 20),
                       child: Text(
-                        MultiLanguage.Translate('choose_server' , defaultText: 'Choose server location'),
+                        MultiLanguage.Translate("choose_server" , defaultText: "Choose server location"),
                         style: TextStyle(
                           fontFamily: 'InterBold',
                           color: Colors.black,
@@ -774,7 +774,7 @@ class _HomeState extends State<Home> {
                             decoration: InputDecoration(
                               contentPadding: const EdgeInsets.only(top: 12),
                               hintText:
-                                  MultiLanguage.Translate('search_location' , defaultText: 'Search location'),
+                                  MultiLanguage.Translate("search_location" , defaultText: "Search location"),
                               hintStyle: TextStyle(
                                 color: Color(0xFFAAAAAA),
                                 fontSize: 18,
@@ -804,7 +804,7 @@ class _HomeState extends State<Home> {
                     Padding(
                       padding: const EdgeInsets.symmetric(horizontal: 16),
                       child: Text(
-                        MultiLanguage.Translate('locations' , defaultText: 'LOCATIONS'),
+                        MultiLanguage.Translate("locations" , defaultText: "LOCATIONS"),
                         style: TextStyle(
                           fontFamily: 'InterBold',
                           color: Color(0xFF777777),
