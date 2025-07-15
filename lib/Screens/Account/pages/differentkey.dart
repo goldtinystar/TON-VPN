@@ -158,6 +158,7 @@ class _DifferentkeyState extends State<Differentkey> {
           SizedBox(height: 12),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 24.0),
+            
             child: Container(
               width: double.infinity,
               height: 56,
@@ -177,6 +178,7 @@ class _DifferentkeyState extends State<Differentkey> {
               ),
               child: TextField(
                 controller: barcodeController.accessKeyController,
+                // textAlignVertical: TextAlignVertical.center,
                 inputFormatters: [
                   FilteringTextInputFormatter.allow(RegExp(r'[0-9A-Fa-f-]')),
                   LengthLimitingTextInputFormatter(36),
@@ -186,9 +188,10 @@ class _DifferentkeyState extends State<Differentkey> {
                   border: InputBorder.none,
                   contentPadding: EdgeInsets.symmetric(
                     horizontal: 20,
-                    vertical: 20,
+                    vertical: 15,
                   ),
-                  hintText: '3fe09203-...-5123fef',
+
+                  hintText: "3fe09203-...-5123fef",
                   hintStyle: TextStyle(
                     color: const Color(0xFF8D8D8D),
                     fontSize: 16,
@@ -211,8 +214,9 @@ class _DifferentkeyState extends State<Differentkey> {
                 style: TextStyle(
                   color: AppColors.secondary1,
                   fontSize: 16,
-                  fontWeight: FontWeight.w600,
+                  fontWeight: FontWeight.bold, // Set text to bold
                 ),
+                
               ),
             ),
           ),

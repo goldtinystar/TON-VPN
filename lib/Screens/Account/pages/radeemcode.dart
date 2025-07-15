@@ -178,6 +178,11 @@ class _RadeemcodeState extends State<Radeemcode> {
                       fontWeight: FontWeight.w600,
                     ),
                   ),
+                  style: TextStyle(
+                    color: AppColors.secondary1,
+                    fontSize: 16,
+                    fontWeight: FontWeight.bold, // Set text to bold
+                  ),
                 ),
               ),
             ),
