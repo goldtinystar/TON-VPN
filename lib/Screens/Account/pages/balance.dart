@@ -77,7 +77,7 @@ class _BalanceState extends State<Balance> {
                         ),
                       ),
                       Text(
-                        MultiLanguage.Translate('Balance' , defaultText: 'Balance'),
+                        MultiLanguage.Translate("Balance" , defaultText: "Balance"),
                         style: TextStyle(
                           fontFamily: 'InterBold',
                           color: AppColors.secondary,
@@ -187,7 +187,7 @@ class _BalanceState extends State<Balance> {
                                             ),
                                           ),
                                           Text(
-                                            MultiLanguage.Translate('Deposit' , defaultText: 'Deposit'),
+                                            MultiLanguage.Translate("Deposit" , defaultText: "Deposit"),
                                             textAlign: TextAlign.center,
                                             style: TextStyle(
                                               fontFamily: 'InterBold',
@@ -212,7 +212,7 @@ class _BalanceState extends State<Balance> {
                             ),
                           ),
                           Text(
-                            MultiLanguage.Translate('page_layout_description' , defaultText: 'It is a long established fact that a reader will be distracted by the readable content of a page when looking at its layout.'),
+                            MultiLanguage.Translate("page_layout_description" , defaultText: "It is a long established fact that a reader will be distracted by the readable content of a page when looking at its layout."),
                             textAlign: TextAlign.center,
                             style: TextStyle(
                               color: const Color(0xFF777777),
@@ -233,7 +233,7 @@ class _BalanceState extends State<Balance> {
                     print("No transactions found");
                     return Center(
                       child: Text(
-                        MultiLanguage.Translate('no_transactions_found' , defaultText: 'No transactions found!'),
+                        MultiLanguage.Translate("no_transactions_found" , defaultText: "No transactions found!"),
                         style: TextStyle(fontSize: 14, color: Colors.black),
                       ),
                     );
@@ -291,7 +291,7 @@ class _BalanceState extends State<Balance> {
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 24.0),
               child: Text(
-                MultiLanguage.Translate('cryptomus_description' , defaultText: "At Cryptomus, we're committed to making trading more profitable and newcomer friendly. That's why we offer 0% maker and 0% taker fees on spot trading."),
+                MultiLanguage.Translate("cryptomus_description" , defaultText: "At Cryptomus, we're committed to making trading more profitable and newcomer friendly. That's why we offer 0% maker and 0% taker fees on spot trading."),
                 textAlign: TextAlign.center,
                 style: TextStyle(
                   color: const Color(0xFF777777),
@@ -372,8 +372,8 @@ class _BalanceState extends State<Balance> {
                             : type == 2
                             ? MultiLanguage.Translate("Promo Code" , defaultText: "Promo Code")
                             : type == 5
-                            ? MultiLanguage.Translate("Usage Fee" , defaultText: "Usage Fee")
-                            : MultiLanguage.Translate("Unknown" , defaultText: "Unknown"),
+                            ? MultiLanguage.Translate("usage_fee" , defaultText: "Usage Fee")
+                            : MultiLanguage.Translate("unknown" , defaultText: "Unknown"),
                         textAlign: TextAlign.left,
                         style: TextStyle(
                           fontFamily: 'InterBold',

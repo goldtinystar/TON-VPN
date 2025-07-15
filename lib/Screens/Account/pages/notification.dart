@@ -87,7 +87,7 @@ class _NotificationScrState extends State<NotificationScr> {
                     Expanded(
                       child: Center(
                         child: Text(
-                          MultiLanguage.Translate('Notification' , defaultText: 'Notification'),
+                          MultiLanguage.Translate("Notification" , defaultText: "Notification"),
                           style: TextStyle(
                             fontFamily: 'InterBold',
                             color: AppColors.secondary,
@@ -121,7 +121,7 @@ class _NotificationScrState extends State<NotificationScr> {
                           ),
                           child: Center(
                             child: Text(
-                              MultiLanguage.Translate('Read All' , defaultText: 'Read All'),
+                              MultiLanguage.Translate("Read All" , defaultText: "Read All"),
                               textAlign: TextAlign.center,
                               style: TextStyle(
                                 fontFamily: 'InterBold',

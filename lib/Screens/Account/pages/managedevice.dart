@@ -61,7 +61,7 @@ class _ManagedeviceState extends State<Managedevice> {
                     ),
                   ),
                   Text(
-                    MultiLanguage.Translate('Manage Device' , defaultText: 'Manage Device'),
+                    MultiLanguage.Translate("Manage Device" , defaultText: "Manage Device"),
 
                     style: TextStyle(
                       color: AppColors.secondary,
@@ -79,7 +79,7 @@ class _ManagedeviceState extends State<Managedevice> {
                 Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 24.0),
                   child: Text(
-                    MultiLanguage.Translate('DEVICES' , defaultText: 'DEVICES'),
+                    MultiLanguage.Translate("DEVICES" , defaultText: "DEVICES"),
                     style: TextStyle(
                       color: const Color(0xFF777777),
                       fontSize: 12,
@@ -164,7 +164,7 @@ class _ManagedeviceState extends State<Managedevice> {
                 Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 24.0),
                   child: Text(
-                    MultiLanguage.Translate('BAĞLI CİHAZLAR' , defaultText: 'BAĞLI CİHAZLAR'),
+                    MultiLanguage.Translate("CONNECTED DEVICES" , defaultText: "CONNECTED DEVICES"),
                     style: TextStyle(
                       color: const Color(0xFF777777),
                       fontSize: 12,

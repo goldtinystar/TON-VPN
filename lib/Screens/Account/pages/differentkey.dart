@@ -65,7 +65,7 @@ class _DifferentkeyState extends State<Differentkey> {
                   ),
                 ),
                 Text(
-                  MultiLanguage.Translate('Different Key' , defaultText: 'Different Key'),
+                  MultiLanguage.Translate("Different Key" , defaultText: "Different Key"),
                   style: TextStyle(
                     fontFamily: 'InterBold',
                     color: AppColors.secondary,
@@ -78,8 +78,8 @@ class _DifferentkeyState extends State<Differentkey> {
                     if (controller.vpnStatus.value == "Disconnect") {
                       // Show Snackbar to show user to disconnect vpn first
                       Get.snackbar(
-                        MultiLanguage.Translate('Error' , defaultText: "Error"),
-                        "${MultiLanguage.Translate('First disconnect VPN to add new key' , defaultText: "First disconnect VPN to add new key")}",
+                        MultiLanguage.Translate("Error" , defaultText: "Error"),
+                        "${MultiLanguage.Translate("First disconnect VPN to add new key" , defaultText: "First disconnect VPN to add new key")}",
                         backgroundColor: Colors.red,
                         colorText: Colors.white,
                         duration: Duration(seconds: 2),
@@ -91,8 +91,8 @@ class _DifferentkeyState extends State<Differentkey> {
 
                     if (enteredKey.isEmpty) {
                       Get.snackbar(
-                        MultiLanguage.Translate('Error' , defaultText: ' Error'),
-                        MultiLanguage.Translate('Please enter a key' , defaultText: 'Please enter a key'),
+                        MultiLanguage.Translate("Error" , defaultText: "Error"),
+                        MultiLanguage.Translate("Please enter a key" , defaultText: "Please enter a key"),
                         backgroundColor: Colors.red,
                         colorText: Colors.white,
                       );
@@ -126,7 +126,7 @@ class _DifferentkeyState extends State<Differentkey> {
                     ),
                     child: Center(
                       child: Text(
-                        MultiLanguage.Translate('Add' , defaultText: 'Add'),
+                        MultiLanguage.Translate("Add" , defaultText: "Add"),
                         style: TextStyle(
                           color: Colors.white,
                           fontSize: 12,
@@ -145,7 +145,7 @@ class _DifferentkeyState extends State<Differentkey> {
             child: Row(
               children: [
                 Text(
-                  MultiLanguage.Translate('Enter Your Key' , defaultText: 'Enter Your Key'),
+                  MultiLanguage.Translate("Enter Your Key" , defaultText: "Enter Your Key"),
                   style: TextStyle(
                     color: const Color(0xFF777777),
                     fontSize: 12,

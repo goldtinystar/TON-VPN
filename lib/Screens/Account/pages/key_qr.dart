@@ -41,7 +41,7 @@ class _KeyQrState extends State<KeyQr> {
             SizedBox(height: 20),
             Center(
               child: Text(
-                MultiLanguage.Translate('licence_key' , defaultText: 'Licence Key'),
+                MultiLanguage.Translate("licence_key" , defaultText: "Licence Key"),
                 style: TextStyle(
                   color: Colors.black,
                   fontSize: 25,
@@ -55,7 +55,7 @@ class _KeyQrState extends State<KeyQr> {
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 10),
               child: Text(
-                MultiLanguage.Translate('ton_warning' , defaultText: 'Send only Toncoin TON and tokens in\nTON network to this address, or you\nmight lose your funds. '),
+                MultiLanguage.Translate("ton_warning" , defaultText: "Send only Toncoin TON and tokens in\nTON network to this address, or you\nmight lose your funds. "),
                 textAlign: TextAlign.center,
                 style: TextStyle(
                   color: const Color(0xFF777777),
@@ -125,7 +125,7 @@ class _KeyQrState extends State<KeyQr> {
                       ScaffoldMessenger.of(context).showSnackBar(
                         SnackBar(
                           content: Text(
-                            MultiLanguage.Translate('Key copied to clipboard' , defaultText: 'Key copied to clipboard'),
+                            MultiLanguage.Translate("Key copied to clipboard" , defaultText: "Key copied to clipboard"),
                           ),
                         ),
                       );
@@ -167,7 +167,7 @@ class _KeyQrState extends State<KeyQr> {
                         ),
                         SizedBox(width: 12),
                         Text(
-                          MultiLanguage.Translate('copy' , defaultText: 'Copy'),
+                          MultiLanguage.Translate("copy" , defaultText: "Copy"),
                           textAlign: TextAlign.center,
                           style: TextStyle(
                             color: Colors.white,

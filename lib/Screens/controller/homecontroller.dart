@@ -331,8 +331,8 @@ class HomeController extends GetxController {
           await prefs.setString('apiToken', data['secret_token']);
           await reloadPage();
           Get.snackbar(
-            MultiLanguage.Translate('Success', defaultText: "Success"),
-            "${MultiLanguage.Translate('Account and Key Created:', defaultText: "Account and Key Created:")} ${data['message'] != null && data['message'].toString().isNotEmpty ? data['message'] : MultiLanguage.Translate("Account and Key Created", defaultText: "Account and Key Created")}",
+            MultiLanguage.Translate("Success", defaultText: "Success"),
+            "${MultiLanguage.Translate("Account and Key Created:", defaultText: "Account and Key Created:")} ${data['message'] != null && data['message'].toString().isNotEmpty ? data['message'] : MultiLanguage.Translate("Account and Key Created", defaultText: "Account and Key Created")}",
             backgroundColor: Colors.green,
             colorText: Colors.white,
             duration: Duration(seconds: 2),
@@ -377,8 +377,8 @@ class HomeController extends GetxController {
     Timer.periodic(Duration(milliseconds: 10000), (timer) async {
       if (!await checkAPIToken()) {
         Get.snackbar(
-          MultiLanguage.Translate('Error', defaultText: "Error"),
-          MultiLanguage.Translate('API Token is invalid', defaultText: "API Token is invalid"),
+          MultiLanguage.Translate("Error", defaultText: "Error"),
+          MultiLanguage.Translate("API Token is invalid", defaultText: "API Token is invalid"),
           backgroundColor: Colors.red,
           colorText: Colors.white,
           duration: Duration(seconds: 2),
@@ -534,9 +534,9 @@ class HomeController extends GetxController {
       update();
       // Show success message
       Get.snackbar(
-        MultiLanguage.Translate('Success', defaultText: "Success"),
+        MultiLanguage.Translate("Success", defaultText: "Success"),
         MultiLanguage.Translate(
-          'Access Key is valid and added successfully',
+          "Access Key is valid and added successfully",
           defaultText: "Access Key is valid and added successfully",
         ),
         backgroundColor: Colors.green,
@@ -550,7 +550,7 @@ class HomeController extends GetxController {
           data['message'] != null && data['message'].toString().isNotEmpty
               ? data['message']
               : MultiLanguage.Translate(
-                'Invalid License Key',
+                "Invalid License Key",
                 defaultText: "Invalid License Key",
               );
     }
@@ -698,8 +698,8 @@ class HomeController extends GetxController {
         print("New Access Key: ${data['message']}");
         await setApiToken(data['secret_token']);
         Get.snackbar(
-          MultiLanguage.Translate('Success', defaultText: "Success"),
-          "${MultiLanguage.Translate('New Access Key', defaultText: "New Access Key")}: ${data['message'] != null && data['message'].toString().isNotEmpty ? data['message'] : MultiLanguage.Translate('New Access Key', defaultText: "New Access Key")}",
+          MultiLanguage.Translate("Success", defaultText: "Success"),
+          "${MultiLanguage.Translate("New Access Key", defaultText: "New Access Key")}: ${data['message'] != null && data['message'].toString().isNotEmpty ? data['message'] : MultiLanguage.Translate("New Access Key", defaultText: "New Access Key")}",
           backgroundColor: Colors.green,
           colorText: Colors.white,
           duration: Duration(seconds: 2),
@@ -708,8 +708,8 @@ class HomeController extends GetxController {
         update(); // Notify listeners to update the UI
       } else {
         Get.snackbar(
-          MultiLanguage.Translate('Error', defaultText: "Error"),
-          "${MultiLanguage.Translate('Failed to generate new key', defaultText: 'Failed to generate new key')}: ${data['message'] != null && data['message'].toString().isNotEmpty ? data['message'] : MultiLanguage.Translate('Failed to generate new key', defaultText: 'Failed to generate new key')}",
+          MultiLanguage.Translate("Error", defaultText: "Error"),
+          "${MultiLanguage.Translate("Failed to generate new key", defaultText: "Failed to generate new key")}: ${data['message'] != null && data['message'].toString().isNotEmpty ? data['message'] : MultiLanguage.Translate("Failed to generate new key", defaultText: "Failed to generate new key")}",
           backgroundColor: Colors.red,
           colorText: Colors.white,
           duration: Duration(seconds: 2),
@@ -778,11 +778,11 @@ class HomeController extends GetxController {
       if (data["status"] == true) {
         invalidCodeKey.value = "";
         Get.snackbar(
-          MultiLanguage.Translate('Success', defaultText: "Success"),
+          MultiLanguage.Translate("Success", defaultText: "Success"),
           data['message'] != null && data['message'].toString().isNotEmpty
               ? (data['message'])
               : MultiLanguage.Translate(
-                'Code redeemed successfully',
+                "Code redeemed successfully",
                 defaultText: "Code redeemed successfully",
               ),
           backgroundColor: Colors.green,
@@ -800,15 +800,15 @@ class HomeController extends GetxController {
                   defaultText: data['message'],
                 )
                 : MultiLanguage.Translate(
-                  'Invalid Code',
+                  "Invalid Code",
                   defaultText: "Invalid Code",
                 );
       }
     } catch (error) {
       Get.snackbar(
-        MultiLanguage.Translate('Error', defaultText: "Error"),
+        MultiLanguage.Translate("Error", defaultText: "Error"),
         MultiLanguage.Translate(
-          'An error occurred while redeeming the code',
+          "An error occurred while redeeming the code",
           defaultText: "An error occurred while redeeming the code",
         ),
         backgroundColor: Colors.red,
@@ -1190,7 +1190,7 @@ class HomeController extends GetxController {
           log("Network Test Failed");
           Fluttertoast.showToast(
             msg: MultiLanguage.Translate(
-              'Network Connection Failed Retrying to Connect',
+              "Network Connection Failed Retrying to Connect",
               defaultText: "Network Connection Failed Retrying to Connect",
             ),
             backgroundColor: Colors.red,
@@ -1336,7 +1336,7 @@ class HomeController extends GetxController {
     } else {
       Fluttertoast.showToast(
         msg: MultiLanguage.Translate(
-          'Again Network Connection Failed Retrying to Connect',
+          "Again Network Connection Failed Retrying to Connect",
           defaultText: "Again Network Connection Failed Retrying to Connect",
         ),
         backgroundColor: Colors.red,
@@ -1533,7 +1533,7 @@ class HomeController extends GetxController {
                       defaultText: data['message'],
                     )
                     : MultiLanguage.Translate(
-                      'Failed to get config from server',
+                      "Failed to get config from server",
                       defaultText: "Failed to get config from server",
                     ),
             backgroundColor: Colors.red,
@@ -1568,7 +1568,7 @@ class HomeController extends GetxController {
                       defaultText: data['message'],
                     )
                     : MultiLanguage.Translate(
-                      'Failed to get config from server',
+                      "Failed to get config from server",
                       defaultText: "Failed to get config from server",
                     ),
             backgroundColor: Colors.red,
@@ -1586,7 +1586,7 @@ class HomeController extends GetxController {
               data['message'] != null && data['message'].toString().isNotEmpty
                   ? data['message']
                   : MultiLanguage.Translate(
-                    'Server is not responding or is down try again later',
+                    "Server is not responding or is down try again later",
                     defaultText:
                         "Server is not responding or is down try again later",
                   ),
@@ -1601,7 +1601,7 @@ class HomeController extends GetxController {
       log("Error: $error");
       Fluttertoast.showToast(
         msg: MultiLanguage.Translate(
-          'Server is not responding or is down try again later',
+          "Server is not responding or is down try again later",
           defaultText: "Server is not responding or is down try again later",
         ),
         backgroundColor: Colors.red,
@@ -1660,7 +1660,7 @@ class HomeController extends GetxController {
               data['message'] != null && data['message'].toString().isNotEmpty
                   ? data['message']
                   : MultiLanguage.Translate(
-                    'Server is not responding or is down try again later',
+                    "Server is not responding or is down try again later",
                     defaultText:
                         "Server is not responding or is down try again later",
                   ),
@@ -1675,7 +1675,7 @@ class HomeController extends GetxController {
     } catch (e) {
       Fluttertoast.showToast(
         msg: MultiLanguage.Translate(
-          'Server is not responding or is down try again later',
+          "Server is not responding or is down try again later",
           defaultText: "Server is not responding or is down try again later",
         ),
         backgroundColor: Colors.red,
@@ -1731,7 +1731,7 @@ class HomeController extends GetxController {
               data['message'] != null && data['message'].toString().isNotEmpty
                   ? data['message']
                   : MultiLanguage.Translate(
-                    'Server is not responding or is down try again later',
+                    "Server is not responding or is down try again later",
                     defaultText:
                         "Server is not responding or is down try again later",
                   ),
@@ -1746,7 +1746,7 @@ class HomeController extends GetxController {
     } catch (e) {
       Fluttertoast.showToast(
         msg: MultiLanguage.Translate(
-          'Server is not responding or is down try again later',
+          "Server is not responding or is down try again later",
           defaultText: "Server is not responding or is down try again later",
         ),
         backgroundColor: Colors.red,

@@ -68,8 +68,8 @@ class _RadeemcodeState extends State<Radeemcode> {
                   ),
                   Text(
                     MultiLanguage.Translate(
-                      'Redeem Code',
-                      defaultText: 'Redeem Code',
+                      "Redeem Code",
+                      defaultText: "Redeem Code",
                     ),
                     style: TextStyle(
                       fontFamily: 'InterBold',
@@ -105,8 +105,8 @@ class _RadeemcodeState extends State<Radeemcode> {
                       child: Center(
                         child: Text(
                           MultiLanguage.Translate(
-                            'Redeem',
-                            defaultText: 'Redeem',
+                            "Redeem",
+                            defaultText: "Redeem",
                           ),
                           textAlign: TextAlign.center,
                           style: TextStyle(
@@ -128,8 +128,8 @@ class _RadeemcodeState extends State<Radeemcode> {
                 children: [
                   Text(
                     MultiLanguage.Translate(
-                      'enter_your_code',
-                      defaultText: 'Enter Your Code',
+                      "enter_your_code",
+                      defaultText: "Enter Your Code",
                     ),
                     style: TextStyle(
                       color: const Color(0xFF777777),
@@ -169,8 +169,8 @@ class _RadeemcodeState extends State<Radeemcode> {
                       vertical: 16,
                     ),
                     hintText: MultiLanguage.Translate(
-                      'redeem_your_code',
-                      defaultText: 'Redeem your code',
+                      "redeem_your_code",
+                      defaultText: "Redeem your code",
                     ),
                     hintStyle: TextStyle(
                       color: const Color(0xFF8D8D8D),
