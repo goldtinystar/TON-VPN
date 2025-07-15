@@ -20,6 +20,7 @@ import 'package:tray_manager/tray_manager.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:ton/Service/MultiLanaugeService.dart';
 import 'package:ton/Service/utils.dart';
+import 'package:ton/Service/NotificationService.dart';
 
 class HomeController extends GetxController {
   final RxList<ServerModel> servers =
@@ -36,7 +37,6 @@ class HomeController extends GetxController {
 
   final RxString selectedServer = "".obs;
   final RxString selectedCountry = "".obs;
-  final RxList<dynamic> notifications = <dynamic>[].obs;
   final RxList<dynamic> balanceHistoryList = <dynamic>[].obs;
   final RxBool noTransactions = false.obs;
   final RxList pingResults = <dynamic>[].obs;
@@ -93,7 +93,6 @@ class HomeController extends GetxController {
     getVPNType();
     getBalance();
     balanceHistory();
-    getNotifications();
     fetchAndSetServers();
     getConnectionStage();
     loadFromLocalStorage();
@@ -102,8 +101,7 @@ class HomeController extends GetxController {
 
   Future<void> getApiSecretToken() async {
     final prefs = await SharedPreferences.getInstance();
-    API_SECRET_TOKEN.value = prefs.getString('apiToken') ?? '';
-    print("API Secret Token: ${API_SECRET_TOKEN.value}");
+    API_SECRET_TOKEN.value = prefs.getString('apiToken') ?? ''; 
   }
 
   // Fetch Languages from the API with token
@@ -194,153 +192,6 @@ class HomeController extends GetxController {
       return false;
     }
   }
-
-  // Download Specific Language Data and store json in SharedPreferences with jsonEncode
-  // Future<void> downloadLanguage(String filePath) async {
-  //   try {
-  //     final apiToken = await getApiToken();
-  //     final response = await http.get(Uri.parse(BASE_URL + filePath));
-  //     if (response.statusCode == 200) {
-  //       final data = jsonDecode(response.body);
-  //       await saveLanguage(filePath, jsonEncode(data));
-  //     } else {
-  //       print("Failed to download language: ${response.statusCode}");
-  //     }
-  //   } catch (error) {
-  //     print("Error downloading language: $error");
-  //   }
-  // }
-
-  // getExistingLanguages() async {
-  //   for (var language in languageModel.value.language) {
-  //     if (await isExistLanguage(
-  //       language.filePath,
-  //     )) {
-  //       downloadedLanguages.add(
-  //         language.filePath,
-  //       );
-  //     }
-  //   }
-  //   // now get current language
-  //   SharedPreferences prefs = await SharedPreferences.getInstance();
-  //   String? currentLanguage = prefs.getString('language');
-  //   if (currentLanguage != null) {
-  //     selectedIndex.value = languageModel.value.language.indexWhere(
-  //       (lang) =>
-  //           lang.filePath.split('/').last.split('.').first == currentLanguage,
-  //     );
-  //   } else {
-  //     selectedIndex.value = 0; // Default to the first language if none is set
-  //   }
-  // }
-
-  // Check if a specific language file exists in SharedPreferences and set current language
-  // Future<bool> isExistLanguage(String filePath) async {
-  //   final prefs = await getApplicationDocumentsDirectory();
-  //   return File('${prefs.path}$filePath').exists();
-  // }
-
-  // Get the language data from SharedPreferences
-  // Future<String> getLanguageData(String filePath) async {
-  //   final prefs = await getApplicationDocumentsDirectory();
-  //   return File('${prefs.path}$filePath').readAsString();
-  // }
-
-  // Future<void> saveLanguage(String filePath, String data) async {
-  //   final prefs = await getApplicationDocumentsDirectory();
-  //   File('${prefs.path}$filePath').create(recursive: true);
-  //   File('${prefs.path}$filePath').writeAsString(data);
-  // }
-
-  // Set the current language by key
-  // Future<bool> setCurrentLanguage(String key) async {
-  //   var langaugeData;
-  //   for (var language in languageModel.value.language) {
-  //     if (language.slug == key) {
-  //       langaugeData = language;
-  //       break;
-  //     }
-  //   }
-  //   if (langaugeData == null) {
-  //     return false;
-  //   }
-  //   final prefs = await SharedPreferences.getInstance();
-  //   if (await isExistLanguage(langaugeData.filePath)) {
-  //     final languageDataString = await getLanguageData(langaugeData.filePath);
-  //       print("Language data is empty for key: ${languageDataString.isNotEmpty}");
-  //     if (languageDataString.isNotEmpty) {
-  //       print("Language data is empty for key: $key");
-  //       final languageData = jsonDecode(languageDataString);
-  //       final newLanguage = {};
-  //       languageData.forEach((key, value) {
-  //         if (value is String) {
-  //           newLanguage[key] = utf8.decode(value.codeUnits);
-  //         } else {
-  //           newLanguage[key] = value;
-  //         }
-  //       });
-  //       currentLanguage.value = newLanguage;
-  //       language.value = key;
-  //       await prefs.setString('language', key);
-  //       getExistingLanguages();
-  //       getNotifications();
-  //     } else {
-  //       await downloadLanguage(langaugeData.filePath);
-  //       setCurrentLanguage(
-  //         key
-  //       ); // Retry setting the language after downloading
-  //       print("Language data is empty for key: $key");
-  //     }
-  //   } else {
-  //     var langaugeData;
-  //     for (var language in languageModel.value.language) {
-  //       if (language.slug == key) {
-  //         langaugeData = language;
-  //         break;
-  //       }
-  //     }
-  //     await downloadLanguage(langaugeData.filePath);
-  //     setCurrentLanguage(
-  //       key
-  //     ); // Retry setting the language after downloading
-  //     print("Language file does not exist for key: $key");
-  //   }
-  //   return true;
-  // }
-
-  // Get the current language from SharedPreferences and set it
-  // Future<void> getCurrentLanguage() async {
-  //   final prefs = await SharedPreferences.getInstance();
-  //   String? currentLanguageKey = prefs.getString('language');
-  //   if (currentLanguageKey != null) {
-  //     if (await isExistLanguage(currentLanguageKey)) {
-  //       final languageDataString = await getLanguageData(currentLanguageKey);
-  //       if (languageDataString.isNotEmpty) {
-  //         final languageData = jsonDecode(languageDataString);
-  //         final newLanguage = {};
-  //         languageData.forEach((key, value) {
-  //           if (value is String) {
-  //             newLanguage[key] = utf8.decode(value.codeUnits);
-  //           } else {
-  //             newLanguage[key] = value;
-  //           }
-  //         });
-  //         currentLanguage.value = newLanguage;
-  //         language.value = currentLanguageKey;
-  //         getNotifications();
-  //         getExistingLanguages();
-
-  //         print("Current Language Loaded: $currentLanguageKey");
-  //       } else {
-  //         print("Language data is empty for key: $currentLanguageKey");
-  //       }
-  //     } else {
-  //       print("Language file does not exist for key: $currentLanguageKey");
-  //     }
-  //   } else {
-  //     print("No current language set in SharedPreferences");
-  //   }
-  // }
 
   Future<void> saveToLocalStorage(String price, String remainingTraffic) async {
     SharedPreferences prefs = await SharedPreferences.getInstance();
@@ -470,6 +321,7 @@ class HomeController extends GetxController {
           await setApiToken(data['secret_token']);
           supportKey.value = data['support_pin'];
           keyValue.value = data['secret_token']; // Update the observable
+          API_SECRET_TOKEN.value = data['secret_token'];
 
           // Persist both keys in SharedPreferences
 
@@ -477,6 +329,7 @@ class HomeController extends GetxController {
           await prefs.remove('apiToken'); // Clear previous token
           await prefs.setString('supportKey', data['support_pin']);
           await prefs.setString('apiToken', data['secret_token']);
+          await reloadPage();
           Get.snackbar(
             MultiLanguage.Translate('Success', defaultText: "Success"),
             "${MultiLanguage.Translate('Account and Key Created:', defaultText: "Account and Key Created:")} ${data['message'] != null && data['message'].toString().isNotEmpty ? data['message'] : MultiLanguage.Translate("Account and Key Created", defaultText: "Account and Key Created")}",
@@ -496,6 +349,45 @@ class HomeController extends GetxController {
     } finally {
       Get.back(); // Close the loading dialog
     }
+  }
+
+  Future<bool> checkAPIToken() async {
+    var headers = <String, String>{
+      'Content-Type': 'application/json',
+      'Accept': 'application/json',
+      'X-API-SECRET-TOKEN': API_SECRET_TOKEN.value,
+      'Language': language.value,
+    };
+    final url = Uri.parse(BASE_URL + '/api/verify-access-key');
+    final response = await http.get(url, headers: headers);
+    print("Response: ${response.body}");
+    if (response.statusCode == 200) {
+      final data = jsonDecode(response.body);
+      if (data['status'] == true) {
+        return true;
+      } else {
+        return false;
+      }
+    } else {
+      return false;
+    }
+  }
+
+  Future<void> checkingAPIToken() async {
+    Timer.periodic(Duration(milliseconds: 10000), (timer) async {
+      if (!await checkAPIToken()) {
+        Get.snackbar(
+          MultiLanguage.Translate('Error', defaultText: "Error"),
+          MultiLanguage.Translate('API Token is invalid', defaultText: "API Token is invalid"),
+          backgroundColor: Colors.red,
+          colorText: Colors.white,
+          duration: Duration(seconds: 2),
+        );
+        Get.to(Onboradingscr());
+        timer.cancel();
+      } 
+      print("Checking API Token...");
+    });
   }
 
   Future<void> fetchAndSetServers() async {
@@ -534,15 +426,13 @@ class HomeController extends GetxController {
         } else {
           print(
             "Invalid response format: 'countries' key missing or not a list",
-          );
-          Get.to(Onboradingscr());
+          ); 
           throw Exception(
             "Invalid response format: 'countries' key missing or not a list",
           );
         }
       } else {
-        print("Failed to fetch servers: ${response.statusCode}");
-        Get.to(Onboradingscr());
+        print("Failed to fetch servers: ${response.statusCode}"); 
         throw Exception("Failed to fetch servers: ${response.statusCode}");
       }
     } catch (e) {
@@ -591,6 +481,29 @@ class HomeController extends GetxController {
     }
   }
 
+  Future<void> reloadPage() async { 
+    await fetchAndSetServers();
+    await fetchLanguages();
+    await NotificationService.getReadNotificationData();
+    await selectDefaultLanguage();
+  }
+
+  Future<void> selectDefaultLanguage() async {
+    var prefs = await SharedPreferences.getInstance();
+    String savedLanguage = await prefs.getString('language') ?? 'en';
+    var selectedLanguage = false;
+    for (var i = 0; i < MultiLanguage.languages.length; i++) {
+      if (MultiLanguage.languages[i].slug == savedLanguage) {
+        await MultiLanguage.setCurrentLanguage(MultiLanguage.languages[i]);
+        selectedLanguage = true;
+        break;
+      }
+    }
+    if (!selectedLanguage && MultiLanguage.languages.isNotEmpty) {
+      await MultiLanguage.setCurrentLanguage(MultiLanguage.languages[0]);
+    }
+  }
+
   Future<bool> differentAccessKey(String apiToken) async {
     print("API Token: $apiToken");
     final response = await http.post(
@@ -614,9 +527,11 @@ class HomeController extends GetxController {
       await prefs.setString('supportKey', data['support_pin']);
       supportKey.value = data['support_pin'];
       invalidToeken.value = "";
+      API_SECRET_TOKEN.value = apiToken;
       await getBalance();
       await balanceHistory();
-      update(); // Notify listeners to update the UI
+      await reloadPage();
+      update();
       // Show success message
       Get.snackbar(
         MultiLanguage.Translate('Success', defaultText: "Success"),
@@ -653,8 +568,7 @@ class HomeController extends GetxController {
         headers: {
           'Content-Type': 'application/json',
           'Accept': 'application/json',
-          'X-API-SECRET-TOKEN':
-              API_SECRET_TOKEN.value,
+          'X-API-SECRET-TOKEN': API_SECRET_TOKEN.value,
           'Language': language.value,
         },
       );
@@ -687,8 +601,7 @@ class HomeController extends GetxController {
         headers: {
           'Content-Type': 'application/json',
           'Accept': 'application/json',
-          'X-API-SECRET-TOKEN':
-                API_SECRET_TOKEN.value,
+          'X-API-SECRET-TOKEN': API_SECRET_TOKEN.value,
           'Language': language.value,
         },
       );
@@ -722,8 +635,7 @@ class HomeController extends GetxController {
         headers: {
           'Content-Type': 'application/json',
           'Accept': 'application/json',
-          'X-API-SECRET-TOKEN':
-              API_SECRET_TOKEN.value,
+          'X-API-SECRET-TOKEN': API_SECRET_TOKEN.value,
           'Language': language.value,
         },
         body: jsonEncode(formattedResults),
@@ -808,43 +720,6 @@ class HomeController extends GetxController {
     }
   }
 
-  // Observable list to hold notifications
-
-  Future<void> getNotifications() async {
-    // try {
-    final apiToken = await getApiToken();
-    SharedPreferences prefs = await SharedPreferences.getInstance();
-    unreadNotifications.clear();
-    readNotifications.clear();
-    print("Notifications $apiToken");
-    var headers = <String, String>{
-      'Content-Type': 'application/json',
-      'Accept': 'application/json',
-      'X-API-SECRET-TOKEN': API_SECRET_TOKEN.value,
-      'Language': language.value,
-    };
-    print(BASE_URL + '/api/notifications');
-    final response = await http.post(
-      Uri.parse(BASE_URL + '/api/notifications'),
-      headers: headers,
-      body: jsonEncode({"language": language.value}),
-    );
-    print("Response: ${response.body}");
-    var data = jsonDecode(response.body);
-    print("Notifications: $data");
-    if (data["status"] == true) {
-      print("Notifications: ${data['data']}");
-      notifications.assignAll(data['notifications'] ?? []);
-      for (var i = 0; i < data['notifications'].length; i++) {
-        unreadNotifications.add(data['notifications'][i]['date'].toString());
-        log("Unread Notification: ${data['notifications'][i]['date']}");
-      }
-      checkNotifications();
-    } else {
-      print("Error: ${data['message']}");
-    }
-  }
-
   readAllNotifications() async {
     for (var i = 0; i < unreadNotifications.length; i++) {
       readNotifications.add(unreadNotifications[i]);
@@ -852,25 +727,7 @@ class HomeController extends GetxController {
     unreadNotifications.clear();
     SharedPreferences prefs = await SharedPreferences.getInstance();
     prefs.setStringList('readNotifications', readNotifications);
-  }
-
-  checkNotifications() async {
-    SharedPreferences prefs = await SharedPreferences.getInstance();
-    List<String>? readNotificationsList = prefs.getStringList(
-      'readNotifications',
-    );
-    if (readNotificationsList != null) {
-      for (var i = 0; i < readNotificationsList.length; i++) {
-        readNotifications.add(readNotificationsList[i]);
-      }
-    }
-    for (var i = 0; i < readNotifications.length; i++) {
-      if (unreadNotifications.contains(readNotifications[i])) {
-        unreadNotifications.remove(readNotifications[i]);
-        log("Removed Read Notification: ${readNotifications[i]}");
-      }
-    }
-  }
+  } 
 
   Future<void> balanceHistory() async {
     try {

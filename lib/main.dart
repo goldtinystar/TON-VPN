@@ -1,5 +1,8 @@
 import 'dart:io';
+import 'dart:async';
+import 'package:http/http.dart' as http;
 import 'package:get/get.dart';
+import 'package:ton/Service/utils.dart';
 import 'package:ton/theme/theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -73,13 +76,14 @@ Future<void> setTrayIcon( ) async {
     await trayManager.setToolTip('Ton Ocean');
   }
 }
+
 void main() async { 
   await WidgetsFlutterBinding.ensureInitialized();
   // Lock orientation to portrait only
   await SystemChrome.setPreferredOrientations([
     DeviceOrientation.portraitUp,
     DeviceOrientation.portraitDown,
-  ]);
+  ]); 
   runApp(const MyApp());
 }
 

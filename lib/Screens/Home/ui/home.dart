@@ -108,7 +108,7 @@ class _HomeState extends State<Home> {
                                               width: 24,
                                               height: 24,
                                               color:
-                                                  NotificationService.getUnreadNotificationsCount() >
+                                                  NotificationService.unreadNotificationsCount.value >
                                                           0
                                                       ? Color(0xFF0098EA)
                                                       : Colors.grey,
@@ -117,7 +117,7 @@ class _HomeState extends State<Home> {
                                         ),
                                       ),
                                     ),
-                                    if (NotificationService.getUnreadNotificationsCount() >
+                                    if (NotificationService.unreadNotificationsCount.value >
                                         0)
                                       Positioned(
                                         top: 0,
@@ -131,7 +131,7 @@ class _HomeState extends State<Home> {
                                           ),
                                           child: Center(
                                             child: Text(
-                                              NotificationService.getUnreadNotificationsCount()
+                                              NotificationService.unreadNotificationsCount.value
                                                   .toString(),
                                               style: TextStyle(
                                                 color: Colors.white,

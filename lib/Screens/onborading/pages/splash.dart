@@ -3,13 +3,14 @@ import 'package:get/get.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:ton/Screens/Account/pages/newendpoint.dart';
 import 'package:ton/Service/MultiLanaugeService.dart';
+import 'package:ton/Service/NotificationService.dart';
 import 'package:ton/Service/utils.dart';
 import 'package:ton/theme/theme.dart';
 import 'package:flutter/material.dart';
 import 'package:animate_do/animate_do.dart';
 import 'package:ton/Screens/Home/ui/home.dart';
 import 'package:ton/Screens/controller/homecontroller.dart';
-import 'package:ton/Screens/onborading/pages/onborading.dart'; 
+import 'package:ton/Screens/onborading/pages/onborading.dart';
 
 class Splash extends StatefulWidget {
   const Splash({super.key});
@@ -37,36 +38,25 @@ class _SplashState extends State<Splash> {
       ).pushReplacement(MaterialPageRoute(builder: (context) => Newendpoint()));
       return;
     }
-    final token = await homeController.getApiToken();
-    if (token.isNotEmpty) {
-      var prefs = await SharedPreferences.getInstance();
-      API_SECRET_TOKEN.value = await prefs.getString('apiToken') ?? '';
-      await homeController.fetchAndSetServers();
-      await homeController.fetchLanguages();
-      await selectDefaultLanguage();
+    var prefs = await SharedPreferences.getInstance();
+    API_SECRET_TOKEN.value = await prefs.getString('apiToken') ?? '';
+    if (API_SECRET_TOKEN.value.isNotEmpty) {
+      final isAPITokenValid = await homeController.checkAPIToken();
+      if (!isAPITokenValid) {
+        Navigator.of(context).pushReplacement(
+          MaterialPageRoute(builder: (context) => Onboradingscr()),
+        );
+        return;
+      }
+      homeController.checkingAPIToken();
+      await homeController.reloadPage();
       Navigator.of(
         context,
       ).pushReplacement(MaterialPageRoute(builder: (context) => Home()));
-    } else { 
+    } else {
       Navigator.of(context).pushReplacement(
         MaterialPageRoute(builder: (context) => Onboradingscr()),
       );
-    }
-  }
-
-  Future<void> selectDefaultLanguage() async { 
-    var prefs = await SharedPreferences.getInstance();
-    String savedLanguage = await prefs.getString('language') ?? 'us'; 
-    var selectedLanguage = false;
-    for (var i = 0; i < MultiLanguage.languages.length; i++) {
-      if (MultiLanguage.languages[i].slug == savedLanguage) {
-        MultiLanguage.setCurrentLanguage(MultiLanguage.languages[i]);
-        selectedLanguage = true;
-        break;
-      }
-    }
-    if (!selectedLanguage && MultiLanguage.languages.isNotEmpty) {
-      MultiLanguage.setCurrentLanguage(MultiLanguage.languages[0]);
     }
   }
 

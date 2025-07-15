@@ -158,8 +158,7 @@ class _OnboradingscrState extends State<Onboradingscr> {
                   onTap: () async {
                     final prefs = await SharedPreferences.getInstance();
                     await prefs.setBool('onboard', true);
-                    await controller.createAccountAndKey();
-                    await controller.fetchLanguages();
+                    await controller.createAccountAndKey(); 
                     Get.to(
                       Home(),
                       transition: Transition.fadeIn,

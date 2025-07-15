@@ -20,39 +20,40 @@ class Notification {
 class NotificationService {
   static RxList<Notification> notifications = <Notification>[].obs;
   static RxInt unreadNotificationsCount = 0.obs;
-  static RxMap<String, Map<int, bool>> readNotificationData = <String, Map<int, bool>>{}.obs;
+  static RxList<int> readNotificationData = <int>[].obs;  
 
-  static void addNotification(Notification notification) {
-    if (!notification.read) {
-      unreadNotificationsCount.value++;
-    }
-    notifications.add(notification);
+
+  static Future<void> getReadNotificationData() async {
+    var prefs = await SharedPreferences.getInstance();  
+    readNotificationData.value = List<int>.from(jsonDecode(prefs.getString('readAllNotifications') ?? '[]'));
+    print("Read Notification Data: ${readNotificationData.value}");
   }
 
-  static void removeNotification(Notification notification) {
-    if (!notification.read) {
-      unreadNotificationsCount.value--;
-    }
-    notifications.remove(notification);
-  }
-
-  static void clearNotifications() {
+  static Future<void> clearNotifications() async {
     notifications.clear();
     unreadNotificationsCount.value = 0;
   }
 
-  static void markAsRead(Notification notification) {
+  static Future<void> markAsRead(Notification notification) async {
     if (!notification.read) {
       notification.read = true;
       unreadNotificationsCount.value--;
+      readNotificationData.add(notification.id);
+      var prefs = await SharedPreferences.getInstance();
+      prefs.setString('readAllNotifications', readNotificationData.toJson().toString());
     }
   }
 
-  static void markAsReadAll() {
-    notifications.forEach((notification) {
-      notification.read = true;
-    });
-    unreadNotificationsCount.value = 0;
+  static Future<void> markAsReadAll() async {
+    for (int i = 0; i < notifications.length; i++) {
+      if (!notifications[i].read) { 
+        readNotificationData.add(notifications[i].id);
+        notifications[i].read = true;
+      }
+    } 
+    unreadNotificationsCount.value = 0; 
+    var prefs = await SharedPreferences.getInstance();
+    prefs.setString('readAllNotifications', readNotificationData.toJson().toString());
   } 
 
   static Future<void> getNotifications() async {   
@@ -65,25 +66,22 @@ class NotificationService {
     }; 
     final response = await http.post(
       Uri.parse(BASE_URL + '/api/notifications'),
-      headers: headers,
-      body: jsonEncode({"language": currentLanguage}),
+      headers: headers
     ); 
     var data = jsonDecode(response.body); 
     if (data["status"] == true) {  
       notifications.clear(); 
       unreadNotificationsCount.value = 0;
-      print("Notifications: ${data['notifications']}");
       for (int i = 0; i < data['notifications'].length; i++) {
-        bool read = readNotificationData[currentLanguage]?[data['notifications'][i]['id']] ?? false;
+        bool read = readNotificationData.value.contains(data['notifications'][i]['id']);
         if (!read) {
           unreadNotificationsCount.value++;
-        }
-        print("Read: $read");
+        } 
         notifications.add(Notification(
-          id: i,
+          id: data['notifications'][i]['id'],
           title: data['notifications'][i]['title'] ?? '',
           message: data['notifications'][i]['body'] ?? '',
-          createdAt: DateTime.parse(data['notifications'][i]['date'].toString()), 
+          createdAt: DateTime.fromMillisecondsSinceEpoch(data['notifications'][i]['date']), 
           read: read,
           buttonText: data['notifications'][i]['button']?['name'] ?? '',
           buttonUrl: data['notifications'][i]['button']?['url'] ?? '',
@@ -92,8 +90,5 @@ class NotificationService {
     } else {
       print("Error: ${data['message']}");
     }
-  } 
-  static int getUnreadNotificationsCount() { 
-    return unreadNotificationsCount.value;
-  }  
+  }
 }

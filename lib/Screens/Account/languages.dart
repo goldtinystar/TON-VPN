@@ -113,7 +113,6 @@ class _LanguagesState extends State<Languages> {
                           loadingLan = languageSlug;
                         });
                         await MultiLanguage.setCurrentLanguage(language);
-                        await homeController.getNotifications();
                         setState(() {
                           loadingLan = '';
                         });

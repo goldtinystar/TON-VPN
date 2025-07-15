@@ -4,6 +4,8 @@ import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:ton/Screens/controller/homecontroller.dart';
 import 'package:ton/Service/MultiLanaugeService.dart';
+import 'package:ton/Service/NotificationService.dart';
+import 'package:intl/intl.dart';
 
 class NotificationScr extends StatefulWidget {
   const NotificationScr({super.key});
@@ -39,7 +41,7 @@ class _NotificationScrState extends State<NotificationScr> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
+    return Obx(() => Scaffold(
       body: SafeArea(
         bottom: true,
         top: false,
@@ -95,10 +97,10 @@ class _NotificationScrState extends State<NotificationScr> {
                         ),
                       ),
                     ),
-                    if (controller.unreadNotifications.isNotEmpty)
+                    if (NotificationService.unreadNotificationsCount.value > 0)
                       GestureDetector(
                         onTap: () {
-                          controller.readAllNotifications();
+                          NotificationService.markAsReadAll();
                         },
                         child: Container(
                           height: 45,
@@ -146,33 +148,19 @@ class _NotificationScrState extends State<NotificationScr> {
                 padding: EdgeInsets.zero,
                 physics:
                     const AlwaysScrollableScrollPhysics(), // Enable scrolling
-                itemCount: controller.notifications.length,
+                itemCount: NotificationService.notifications.length,
                 itemBuilder: (context, index) {
-                  var notification = controller.notifications[index];
+                  var notification = NotificationService.notifications[index];
                   return NotificationItem(
                     date:
-                        (() {
-                          var dateValue = notification['date'];
-                          DateTime? dateTime;
-                          if (dateValue is String &&
-                              DateTime.tryParse(dateValue) != null) {
-                            dateTime = DateTime.parse(dateValue);
-                          } else if (dateValue is int) {
-                            dateTime = DateTime.fromMillisecondsSinceEpoch(
-                              dateValue * 1000,
-                            ); // Multiply by 1000 if timestamp is in seconds
-                          } else if (dateValue is DateTime) {
-                            dateTime = dateValue;
-                          }
-                          if (dateTime != null) {
-                            return "${dateTime.day.toString().padLeft(2, '0')}.${dateTime.month.toString().padLeft(2, '0')}.${dateTime.year}";
-                          }
-                          return dateValue?.toString() ?? '';
+                        (() { 
+                          DateTime? dateTime = notification.createdAt;  
+                          return DateFormat('dd MMM yyyy HH:mm').format(dateTime ?? DateTime.now());
                         })(),
-                    title: notification['title'] ?? '',
-                    message: notification['body'] ?? '',
-                    button:
-                        notification['button'], // Pass button data if available
+                    title: notification.title,
+                    message: notification.message,
+                    button: notification.buttonText, // Pass button data if available
+                    url: notification.buttonUrl,
                     isGray: index % 2 == 0,
                   );
                 },
@@ -180,9 +168,9 @@ class _NotificationScrState extends State<NotificationScr> {
             ),
             // Repeat similar pattern for other notifications
           ],
+          ),
         ),
-      ),
-    );
+      ));
   }
 }
 
@@ -193,7 +181,8 @@ class NotificationItem extends StatelessWidget {
   final String message;
   final bool isGray;
   final bool showExtraPadding;
-  final Map<String, dynamic>? button; // Add button parameter
+  final String? button; // Add button parameter
+  final String? url;
 
   const NotificationItem({
     required this.date,
@@ -202,6 +191,7 @@ class NotificationItem extends StatelessWidget {
     this.isGray = false,
     this.showExtraPadding = false,
     this.button, // Optional button parameter
+    this.url,
   });
 
   @override
@@ -250,13 +240,13 @@ class NotificationItem extends StatelessWidget {
                 ),
 
                 // Only show button if available in the API response
-                if (button != null)
+                if (button != null && url != null && url!.isNotEmpty && button!.isNotEmpty)
                   Padding(
                     padding: const EdgeInsets.only(top: 12.0),
                     child: GestureDetector(
                       onTap: () {
                         // Open URL when tapped
-                        String? url = button!['url'];
+                        String? url = this.url;
                         if (url != null && url.isNotEmpty) {
                           // Launch URL (need to import url_launcher package)
                           launchUrl(Uri.parse(url));
@@ -280,7 +270,7 @@ class NotificationItem extends StatelessWidget {
                         ),
                         child: Center(
                           child: Text(
-                            button!['name'] ?? 'More Info',
+                            button ?? 'More Info',
                             style: TextStyle(
                               fontFamily: 'InterBold',
                               color: Colors.white,
