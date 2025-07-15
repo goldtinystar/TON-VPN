@@ -7,9 +7,11 @@ import 'package:ton/Screens/Account/pages/Account.dart';
 import 'package:ton/Screens/Account/pages/notification.dart';
 import 'package:ton/Screens/Models/servers_model.dart';
 import 'package:ton/Screens/controller/homecontroller.dart';
-import 'package:ton/Service/MultiLanauge.dart';
+import 'package:ton/Service/MultiLanaugeService.dart';
+import 'package:ton/Service/NotificationService.dart';
 import 'package:ton/Service/vpn_service.dart';
 import 'package:ton/Service/utils.dart';
+
 
 class Home extends StatefulWidget {
   const Home({super.key});
@@ -106,9 +108,7 @@ class _HomeState extends State<Home> {
                                               width: 24,
                                               height: 24,
                                               color:
-                                                  controller
-                                                              .unreadNotifications
-                                                              .length >
+                                                  NotificationService.getUnreadNotificationsCount() >
                                                           0
                                                       ? Color(0xFF0098EA)
                                                       : Colors.grey,
@@ -117,7 +117,7 @@ class _HomeState extends State<Home> {
                                         ),
                                       ),
                                     ),
-                                    if (controller.unreadNotifications.length >
+                                    if (NotificationService.getUnreadNotificationsCount() >
                                         0)
                                       Positioned(
                                         top: 0,
@@ -131,9 +131,7 @@ class _HomeState extends State<Home> {
                                           ),
                                           child: Center(
                                             child: Text(
-                                              controller
-                                                  .unreadNotifications
-                                                  .length
+                                              NotificationService.getUnreadNotificationsCount()
                                                   .toString(),
                                               style: TextStyle(
                                                 color: Colors.white,

@@ -1,5 +1,7 @@
 
 
+import 'package:get/get.dart';
+
 enum VPNConnectionStatus {
   disconnected,
   connecting,
@@ -14,5 +16,5 @@ enum VPNType {
   websocket,
 }
 
-String API_SECRET_TOKEN= '';
+RxString API_SECRET_TOKEN= ''.obs;
 String BASE_URL = 'https://naeconot.com';

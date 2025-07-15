@@ -2,7 +2,7 @@ import 'package:get/get.dart';
 import 'package:ton/theme/theme.dart';
 import 'package:flutter/material.dart';
 import '../../controller/homecontroller.dart';
-import 'package:ton/Service/MultiLanauge.dart';
+import 'package:ton/Service/MultiLanaugeService.dart';
 
 class Radeemcode extends StatefulWidget {
   const Radeemcode({super.key});

@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:ton/Screens/Account/pages/accountkey.dart';
 import 'package:ton/Screens/controller/homecontroller.dart';
-import 'package:ton/Service/MultiLanauge.dart';
+import 'package:ton/Service/MultiLanaugeService.dart';
 
 class Keyagreement extends StatefulWidget {
   const Keyagreement({super.key});

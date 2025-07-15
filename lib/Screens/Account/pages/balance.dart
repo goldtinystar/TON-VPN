@@ -3,7 +3,7 @@ import 'dart:developer';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:ton/Screens/controller/homecontroller.dart';
-import 'package:ton/Service/MultiLanauge.dart';
+import 'package:ton/Service/MultiLanaugeService.dart';
 import 'package:ton/theme/theme.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:shared_preferences/shared_preferences.dart';

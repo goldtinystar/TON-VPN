@@ -1,7 +1,7 @@
 import 'package:get/get.dart';
 import 'package:ton/Service/utils.dart';
 import 'package:ton/Screens/onborading/pages/splash.dart';
-import 'package:ton/Service/MultiLanauge.dart';
+import 'package:ton/Service/MultiLanaugeService.dart';
 import 'package:ton/theme/theme.dart';
 import 'package:flutter/material.dart';
 import '../../controller/homecontroller.dart';

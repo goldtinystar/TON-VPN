@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
 import 'package:ton/Screens/controller/homecontroller.dart';
-import 'package:ton/Service/MultiLanauge.dart';
+import 'package:ton/Service/MultiLanaugeService.dart';
 import 'package:ton/theme/theme.dart';
 
 class Managedevice extends StatefulWidget {

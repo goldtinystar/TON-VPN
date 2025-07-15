@@ -13,7 +13,7 @@ import 'package:ton/Screens/Models/Languages/languages_model.dart';
 import 'package:ton/Service/utils.dart';
 import 'package:ton/Screens/controller/homecontroller.dart';
 import 'package:ton/theme/theme.dart';
-import 'package:ton/Service/MultiLanauge.dart';
+import 'package:ton/Service/MultiLanaugeService.dart';
 
 class Languages extends StatefulWidget {
   const Languages({super.key});

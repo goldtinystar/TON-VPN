@@ -18,7 +18,7 @@ import 'package:ton/Screens/Models/Balance/balance_model.dart';
 import 'package:ton/Service/utils.dart';
 import 'package:tray_manager/tray_manager.dart';
 import 'package:path_provider/path_provider.dart';
-import 'package:ton/Service/MultiLanauge.dart';
+import 'package:ton/Service/MultiLanaugeService.dart';
 import 'package:ton/Service/utils.dart';
 
 class HomeController extends GetxController {
@@ -82,6 +82,7 @@ class HomeController extends GetxController {
   Future<void> setApiToken(String token) async {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString('apiToken', token);
+    API_SECRET_TOKEN.value = token;
   }
 
   @override
@@ -101,8 +102,8 @@ class HomeController extends GetxController {
 
   Future<void> getApiSecretToken() async {
     final prefs = await SharedPreferences.getInstance();
-    API_SECRET_TOKEN = prefs.getString('apiToken') ?? '';
-    print("API Secret Token: $API_SECRET_TOKEN");
+    API_SECRET_TOKEN.value = prefs.getString('apiToken') ?? '';
+    print("API Secret Token: ${API_SECRET_TOKEN.value}");
   }
 
   // Fetch Languages from the API with token
@@ -114,8 +115,7 @@ class HomeController extends GetxController {
         headers: {
           'Content-Type': 'application/json',
           'Accept': 'application/json',
-          'X-API-SECRET-TOKEN':
-              apiToken.isNotEmpty ? apiToken : API_SECRET_TOKEN,
+          'X-API-SECRET-TOKEN': API_SECRET_TOKEN.value,
           'Language': language.value,
         },
       );
@@ -505,7 +505,7 @@ class HomeController extends GetxController {
       var headers = <String, String>{
         'Content-Type': 'application/json',
         'Accept': 'application/json',
-        'X-API-SECRET-TOKEN': apiToken.isNotEmpty ? apiToken : API_SECRET_TOKEN,
+        'X-API-SECRET-TOKEN': API_SECRET_TOKEN.value,
         'Language': language.value,
       };
 
@@ -552,15 +552,13 @@ class HomeController extends GetxController {
   }
 
   Future<void> getBalance() async {
-    final url = Uri.parse(
-      BASE_URL + '/api/get-balance',
-    ); 
+    final url = Uri.parse(BASE_URL + '/api/get-balance');
     try {
       final apiToken = await getApiToken();
       var headers = <String, String>{
         'Content-Type': 'application/json',
         'Accept': 'application/json',
-        'X-API-SECRET-TOKEN': apiToken.isNotEmpty ? apiToken : API_SECRET_TOKEN,
+        'X-API-SECRET-TOKEN': API_SECRET_TOKEN.value,
         'Language': language.value,
       };
 
@@ -656,7 +654,7 @@ class HomeController extends GetxController {
           'Content-Type': 'application/json',
           'Accept': 'application/json',
           'X-API-SECRET-TOKEN':
-              apiToken.isNotEmpty ? apiToken : API_SECRET_TOKEN,
+              API_SECRET_TOKEN.value,
           'Language': language.value,
         },
       );
@@ -690,7 +688,7 @@ class HomeController extends GetxController {
           'Content-Type': 'application/json',
           'Accept': 'application/json',
           'X-API-SECRET-TOKEN':
-              apiToken.isNotEmpty ? apiToken : API_SECRET_TOKEN,
+                API_SECRET_TOKEN.value,
           'Language': language.value,
         },
       );
@@ -725,7 +723,7 @@ class HomeController extends GetxController {
           'Content-Type': 'application/json',
           'Accept': 'application/json',
           'X-API-SECRET-TOKEN':
-              apiToken.isNotEmpty ? apiToken : API_SECRET_TOKEN,
+              API_SECRET_TOKEN.value,
           'Language': language.value,
         },
         body: jsonEncode(formattedResults),
@@ -778,8 +776,7 @@ class HomeController extends GetxController {
         headers: {
           'Content-Type': 'application/json',
           'Accept': 'application/json',
-          'X-API-SECRET-TOKEN':
-              apiToken.isNotEmpty ? apiToken : API_SECRET_TOKEN,
+          'X-API-SECRET-TOKEN': API_SECRET_TOKEN.value,
           'Language': language.value,
         },
       );
@@ -823,7 +820,7 @@ class HomeController extends GetxController {
     var headers = <String, String>{
       'Content-Type': 'application/json',
       'Accept': 'application/json',
-      'X-API-SECRET-TOKEN': apiToken.isNotEmpty ? apiToken : API_SECRET_TOKEN,
+      'X-API-SECRET-TOKEN': API_SECRET_TOKEN.value,
       'Language': language.value,
     };
     print(BASE_URL + '/api/notifications');
@@ -881,7 +878,7 @@ class HomeController extends GetxController {
       var headers = <String, String>{
         'Content-Type': 'application/json',
         'Accept': 'application/json',
-        'X-API-SECRET-TOKEN': apiToken.isNotEmpty ? apiToken : API_SECRET_TOKEN,
+        'X-API-SECRET-TOKEN': API_SECRET_TOKEN.value,
         'Language': language.value,
       };
       print(BASE_URL + '/api/balance-history');
@@ -912,7 +909,7 @@ class HomeController extends GetxController {
       var headers = <String, String>{
         'Content-Type': 'application/json',
         'Accept': 'application/json',
-        'X-API-SECRET-TOKEN': apiToken.isNotEmpty ? apiToken : API_SECRET_TOKEN,
+        'X-API-SECRET-TOKEN': API_SECRET_TOKEN.value,
         'Language': language.value,
       };
       final response = await http.post(
@@ -972,7 +969,7 @@ class HomeController extends GetxController {
       var headers = <String, String>{
         'Content-Type': 'application/json',
         'Accept': 'application/json',
-        'X-API-SECRET-TOKEN': apiToken.isNotEmpty ? apiToken : API_SECRET_TOKEN,
+        'X-API-SECRET-TOKEN': API_SECRET_TOKEN.value,
         'Language': language.value,
       };
       final response = await http.post(
@@ -1651,7 +1648,7 @@ class HomeController extends GetxController {
       var headers = <String, String>{
         'Content-Type': 'application/json',
         'Accept': 'application/json',
-        'X-API-SECRET-TOKEN': apiToken.isNotEmpty ? apiToken : API_SECRET_TOKEN,
+        'X-API-SECRET-TOKEN': API_SECRET_TOKEN.value,
         'Language': language.value,
       };
       log("Session ID: $session_id");
@@ -1765,7 +1762,7 @@ class HomeController extends GetxController {
       var headers = <String, String>{
         'Content-Type': 'application/json',
         'Accept': 'application/json',
-        'X-API-SECRET-TOKEN': apiToken.isNotEmpty ? apiToken : API_SECRET_TOKEN,
+        'X-API-SECRET-TOKEN': API_SECRET_TOKEN.value,
         'Language': language.value,
       };
       final response = await http.post(
@@ -1840,7 +1837,7 @@ class HomeController extends GetxController {
       var headers = <String, String>{
         'Content-Type': 'application/json',
         'Accept': 'application/json',
-        'X-API-SECRET-TOKEN': apiToken.isNotEmpty ? apiToken : API_SECRET_TOKEN,
+        'X-API-SECRET-TOKEN': API_SECRET_TOKEN.value,
         'Language': language.value,
       };
       final response = await http.post(

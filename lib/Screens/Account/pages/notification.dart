@@ -3,7 +3,7 @@ import 'package:ton/theme/theme.dart';
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:ton/Screens/controller/homecontroller.dart';
-import 'package:ton/Service/MultiLanauge.dart';
+import 'package:ton/Service/MultiLanaugeService.dart';
 
 class NotificationScr extends StatefulWidget {
   const NotificationScr({super.key});

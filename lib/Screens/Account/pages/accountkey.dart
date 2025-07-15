@@ -2,10 +2,11 @@
 import 'package:get/get.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:ton/Screens/Account/pages/key_qr.dart';
+import 'package:ton/Service/utils.dart';
 import 'package:ton/theme/theme.dart';
 import 'package:flutter/material.dart';
 import 'package:ton/Screens/controller/homecontroller.dart' show HomeController;
-import 'package:ton/Service/MultiLanauge.dart';
+import 'package:ton/Service/MultiLanaugeService.dart';
 
 class Accountkey extends StatefulWidget {
   const Accountkey({super.key});
@@ -165,37 +166,15 @@ class _AccountkeyState extends State<Accountkey> {
                       Obx(
                         () => Row(
                           children: [
-                            controller.keyValue.value == ""
-                                ? Text(
-                                  getShortKey(
-                                    SharedPreferences.getInstance().then((
-                                      prefs,
-                                    ) {
-                                      return prefs.getString("apiToken") ?? "";
-                                    }).toString(),
-                                  ),
-                                  style: TextStyle(
-                                    color: Colors.grey[700],
-                                    fontSize: 10,
-                                    fontWeight: FontWeight.w600,
-                                  ),
-                                )
-                                : Obx(
-                                  () => SizedBox(
-                                    child: Text(
-                                      getShortKey(
-                                        controller.keyValue.value.toString(),
-                                      ),
-                                      style: TextStyle(
-                                        color: Colors.grey[700],
-                                        fontSize: 16,
-                                        fontWeight: FontWeight.w600,
-                                      ),
-                                      overflow: TextOverflow.ellipsis,
-                                      maxLines: 1,
-                                    ),
-                                  ),
-                                ),
+                            Text(
+                              getShortKey(API_SECRET_TOKEN.value),
+                              style: TextStyle(
+                                fontFamily: 'InterBold',
+                                color: AppColors.secondary,
+                                fontSize: 16,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
                           ],
                         ),
                       ),

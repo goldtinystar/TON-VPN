@@ -9,7 +9,7 @@ import 'package:ton/Screens/Account/pages/managedevice.dart';
 import 'package:ton/Screens/Account/pages/radeemcode.dart';
 import 'package:ton/Screens/controller/homecontroller.dart' show HomeController;
 import 'package:ton/Screens/Account/pages/differentkey.dart';
-import 'package:ton/Service/MultiLanauge.dart';
+import 'package:ton/Service/MultiLanaugeService.dart';
 import 'package:ton/theme/theme.dart'; 
 
 class Account extends StatefulWidget {

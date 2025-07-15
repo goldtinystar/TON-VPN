@@ -2,14 +2,14 @@ import 'dart:async';
 import 'package:get/get.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:ton/Screens/Account/pages/newendpoint.dart';
-import 'package:ton/Service/MultiLanauge.dart';
+import 'package:ton/Service/MultiLanaugeService.dart';
 import 'package:ton/Service/utils.dart';
 import 'package:ton/theme/theme.dart';
 import 'package:flutter/material.dart';
 import 'package:animate_do/animate_do.dart';
 import 'package:ton/Screens/Home/ui/home.dart';
 import 'package:ton/Screens/controller/homecontroller.dart';
-import 'package:ton/Screens/onborading/pages/onborading.dart';
+import 'package:ton/Screens/onborading/pages/onborading.dart'; 
 
 class Splash extends StatefulWidget {
   const Splash({super.key});
@@ -40,11 +40,10 @@ class _SplashState extends State<Splash> {
     final token = await homeController.getApiToken();
     if (token.isNotEmpty) {
       var prefs = await SharedPreferences.getInstance();
-      API_SECRET_TOKEN = await prefs.getString('apiToken') ?? '';
+      API_SECRET_TOKEN.value = await prefs.getString('apiToken') ?? '';
       await homeController.fetchAndSetServers();
       await homeController.fetchLanguages();
-      await selectDefaultLanguage(); 
-      await homeController.getNotifications();
+      await selectDefaultLanguage();
       Navigator.of(
         context,
       ).pushReplacement(MaterialPageRoute(builder: (context) => Home()));

@@ -2,13 +2,13 @@ import 'dart:developer';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:get/get.dart';
-import 'package:qr_flutter/qr_flutter.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:ton/Service/MultiLanauge.dart';
-
-import '../../controller/homecontroller.dart';
+import 'package:ton/Service/MultiLanaugeService.dart';
+import 'package:ton/Service/utils.dart';
+import 'dart:io';
+import 'package:http/http.dart' as http;
+import 'package:path_provider/path_provider.dart'; 
 
 class KeyQr extends StatefulWidget {
   const KeyQr({super.key});
@@ -18,7 +18,6 @@ class KeyQr extends StatefulWidget {
 }
 
 class _KeyQrState extends State<KeyQr> {
-  final HomeController controller = Get.put(HomeController());
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -90,7 +89,7 @@ class _KeyQrState extends State<KeyQr> {
                 children: [
                   Center(
                     child: Image.network(
-                      'https://quickchart.io/qr?text=${controller.keyValue.value}&size=200&centerImageUrl=https%3A%2F%2Fnaeconot.com%2Fbrand-assets%2Fton-symbol.png',
+                      'https://quickchart.io/qr?text=${API_SECRET_TOKEN.value}&size=200&centerImageUrl=https%3A%2F%2Fnaeconot.com%2Fbrand-assets%2Fton-symbol-qr.png',
                       width: 200,
                       height: 200,
                       fit: BoxFit.cover,
@@ -100,7 +99,7 @@ class _KeyQrState extends State<KeyQr> {
                   Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 15),
                     child: Text(
-                      controller.keyValue.value,
+                      API_SECRET_TOKEN.value,
                       textAlign: TextAlign.center,
                       style: TextStyle(
                         color: Colors.black,
@@ -121,7 +120,7 @@ class _KeyQrState extends State<KeyQr> {
                 GestureDetector(
                   onTap: () {
                     Clipboard.setData(
-                      ClipboardData(text: controller.keyValue.value),
+                      ClipboardData(text: API_SECRET_TOKEN.value),
                     ).then((_) {
                       ScaffoldMessenger.of(context).showSnackBar(
                         SnackBar(
@@ -184,17 +183,11 @@ class _KeyQrState extends State<KeyQr> {
                 ),
                 SizedBox(width: 20),
                 GestureDetector(
-                  onTap: () {
-                    // Add your action here
-                    var key =
-                        controller.keyValue.value == ""
-                            ? SharedPreferences.getInstance().then((prefs) {
-                              return prefs.getString("apiToken") ?? "";
-                            })
-                            : controller.keyValue.value;
-                    log(key.toString());
-                    SharePlus.instance.share(
-                      ShareParams(text: key.toString(), subject: 'Account Key'),
+                  onTap: () { 
+                    shareImageWithText(
+                      'https://quickchart.io/qr?text=${API_SECRET_TOKEN.value}&size=200&centerImageUrl=https%3A%2F%2Fnaeconot.com%2Fbrand-assets%2Fton-symbol-qr.png',
+                      API_SECRET_TOKEN.value,
+                      'Account Key',
                     );
                   },
                   child: Container(
@@ -243,6 +236,21 @@ class _KeyQrState extends State<KeyQr> {
           ],
         ),
       ),
+    );
+  }
+}
+
+Future<void> shareImageWithText(String imageUrl, String text, String subject) async {
+  final response = await http.get(Uri.parse(imageUrl));
+  if (response.statusCode == 200) {
+    final tempDir = await getTemporaryDirectory();
+    final file = await File('${tempDir.path}/shared_image.png').create();
+    await file.writeAsBytes(response.bodyBytes);
+
+    await Share.shareXFiles(
+      [XFile(file.path)],
+      text: text,
+      subject: subject,
     );
   }
 }

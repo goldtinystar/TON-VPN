@@ -6,6 +6,7 @@ import 'package:path_provider/path_provider.dart';
 import 'package:get/get.dart';
 import 'package:http/http.dart' as http;
 import 'package:ton/Service/utils.dart';
+import 'package:ton/Service/NotificationService.dart';
 
 class Language {
   final String name;
@@ -93,6 +94,7 @@ class MultiLanguage {
       await language.getLanguageData();
     } 
     currentLanguage.value = language;
+    NotificationService.getNotifications();
   }
 
   static String Translate(String key, {String defaultText = ''}) {
