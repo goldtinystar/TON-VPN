@@ -21,7 +21,7 @@ class _BalanceState extends State<Balance> {
 
   Future<void> _refreshData() async {
     await controller.getBalance();
-    await controller.balanceHistory(); 
+    await controller.balanceHistory();
   }
 
   @override
@@ -36,242 +36,263 @@ class _BalanceState extends State<Balance> {
         child: RefreshIndicator(
           color: Colors.white,
           onRefresh: _refreshData,
-          child: SingleChildScrollView(
-            physics:
-                AlwaysScrollableScrollPhysics(), // Enable scrolling even when content is small
-            child: Column(
-              children: [
-                SizedBox(height: 60),
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 24),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      // Back button
-                      GestureDetector(
-                        onTap: () => Navigator.pop(context),
-                        child: Container(
-                          width: 42,
-                          height: 42,
-                          decoration: ShapeDecoration(
-                            color: Colors.white,
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(10),
-                            ),
-                            shadows: [
-                              BoxShadow(
-                                color: Color(0x0C000000),
-                                blurRadius: 12,
-                                offset: Offset(0, 8),
-                                spreadRadius: 0,
-                              ),
-                            ],
+          child: Column(
+            children: [
+              SizedBox(height: 60),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 24),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    // Back button
+                    GestureDetector(
+                      onTap: () => Navigator.pop(context),
+                      child: Container(
+                        width: 42,
+                        height: 42,
+                        decoration: ShapeDecoration(
+                          color: Colors.white,
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(10),
                           ),
-                          child: Center(
-                            child: Image.asset(
-                              "assets/nrk_back.png",
-                              width: 24,
-                              height: 24,
+                          shadows: [
+                            BoxShadow(
+                              color: Color(0x0C000000),
+                              blurRadius: 12,
+                              offset: Offset(0, 8),
+                              spreadRadius: 0,
                             ),
+                          ],
+                        ),
+                        child: Center(
+                          child: Image.asset(
+                            "assets/nrk_back.png",
+                            width: 24,
+                            height: 24,
                           ),
                         ),
                       ),
-                      Text(
-                        MultiLanguage.Translate("Balance" , defaultText: "Balance"),
-                        style: TextStyle(
-                          fontFamily: 'InterBold',
-                          color: AppColors.secondary,
-                          fontSize: 20,
-                          fontWeight: FontWeight.bold,
-                        ),
+                    ),
+                    Text(
+                      MultiLanguage.Translate(
+                        "Balance",
+                        defaultText: "Balance",
                       ),
-                      Container(width: 30, height: 10),
+                      style: TextStyle(
+                        fontFamily: 'InterBold',
+                        color: AppColors.secondary,
+                        fontSize: 20,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                    Container(width: 30, height: 10),
+                  ],
+                ),
+              ),
+              SizedBox(height: 28),
+
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 24),
+                child: Container(
+                  width: double.infinity,
+                  height: 150,
+                  decoration: ShapeDecoration(
+                    color: Colors.white,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(16),
+                    ),
+                    shadows: [
+                      BoxShadow(
+                        color: Color(0x0C000000),
+                        blurRadius: 12,
+                        offset: Offset(0, 8),
+                        spreadRadius: 0,
+                      ),
                     ],
                   ),
-                ),
-                SizedBox(height: 28),
-                // Balance Container
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 24),
-                  child: Container(
-                    width: double.infinity,
-                    height: 150,
-                    decoration: ShapeDecoration(
-                      color: Colors.white,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(16),
-                      ),
-                      shadows: [
-                        BoxShadow(
-                          color: Color(0x0C000000),
-                          blurRadius: 12,
-                          offset: Offset(0, 8),
-                          spreadRadius: 0,
-                        ),
-                      ],
-                    ),
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 20.0),
-                      child: Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        spacing: 10,
-                        children: [
-                          Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            children: [
-                              Row(
-                                spacing: 10,
-                                children: [
-                                  Container(
-                                    width: 30,
-                                    height: 30,
-                                    clipBehavior: Clip.antiAlias,
-                                    decoration: BoxDecoration(),
-                                    child: Image.asset(
-                                      'assets/bxs_badge-dollar.png',
-                                    ),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 20.0),
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      spacing: 10,
+                      children: [
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Row(
+                              spacing: 10,
+                              children: [
+                                Container(
+                                  width: 30,
+                                  height: 30,
+                                  clipBehavior: Clip.antiAlias,
+                                  decoration: BoxDecoration(),
+                                  child: Image.asset(
+                                    'assets/bxs_badge-dollar.png',
                                   ),
-                                  Text(
-                                    "\$ ${double.parse(controller.balance.value!.balance.toString()).toStringAsFixed(2)}",
-                                    textAlign: TextAlign.center,
-                                    style: TextStyle(
-                                      fontFamily: 'InterBold',
-                                      color: Colors.black,
-                                      fontSize: 22,
-                                      fontWeight: FontWeight.w800,
-                                    ),
+                                ),
+                                Text(
+                                  "\$ ${double.parse(controller.balance.value!.balance.toString()).toStringAsFixed(2)}",
+                                  textAlign: TextAlign.center,
+                                  style: TextStyle(
+                                    fontFamily: 'InterBold',
+                                    color: Colors.black,
+                                    fontSize: 22,
+                                    fontWeight: FontWeight.w800,
                                   ),
-                                ],
-                              ),
-                              FutureBuilder<SharedPreferences>(
-                                  future: SharedPreferences.getInstance(),
-                                  builder: (context, snapshot) {
-                                    String supportKey = "";
-                                    if (snapshot.connectionState ==
-                                            ConnectionState.done &&
-                                        snapshot.hasData) {
-                                      supportKey =
-                                          snapshot.data!.getString(
-                                            "supportKey",
-                                          ) ??
-                                          "";
-                                    }
-                                    return GestureDetector(
-                                    onTap:
+                                ),
+                              ],
+                            ),
+                            FutureBuilder<SharedPreferences>(
+                              future: SharedPreferences.getInstance(),
+                              builder: (context, snapshot) {
+                                String supportKey = "";
+                                if (snapshot.connectionState ==
+                                        ConnectionState.done &&
+                                    snapshot.hasData) {
+                                  supportKey =
+                                      snapshot.data!.getString("supportKey") ??
+                                      "";
+                                }
+                                return GestureDetector(
+                                  onTap:
                                       () => launchUrl(
                                         Uri.parse(
                                           'https://pay.tonocean.com/${supportKey}',
                                         ),
                                       ),
-                                    child: Container(
-                                      padding: const EdgeInsets.symmetric(
-                                        horizontal: 10,
-                                        vertical: 7,
-                                      ),
-                                      decoration: ShapeDecoration(
-                                        color: const Color(0xFF0098EA),
-                                        shape: RoundedRectangleBorder(
-                                          borderRadius: BorderRadius.circular(10),
-                                        ),
-                                      ),
-                                      child: Row(
-                                        spacing: 7,
-                                        children: [
-                                          Container(
-                                            width: 18,
-                                            height: 18,
-                                            clipBehavior: Clip.antiAlias,
-                                            decoration: BoxDecoration(),
-                                            child: Image.asset(
-                                              'assets/ph_hand-deposit-fill.png',
-                                            ),
-                                          ),
-                                          Text(
-                                            MultiLanguage.Translate("Deposit" , defaultText: "Deposit"),
-                                            textAlign: TextAlign.center,
-                                            style: TextStyle(
-                                              fontFamily: 'InterBold',
-                                              color: Colors.white,
-                                              fontSize: 10,
-                                              fontWeight: FontWeight.bold,
-                                            ),
-                                          ),
-                                        ],
+                                  child: Container(
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 10,
+                                      vertical: 7,
+                                    ),
+                                    decoration: ShapeDecoration(
+                                      color: const Color(0xFF0098EA),
+                                      shape: RoundedRectangleBorder(
+                                        borderRadius: BorderRadius.circular(10),
                                       ),
                                     ),
-                                  );
-                                },
-                              ),
-                            ],
-                          ),
-                          Container(
-                            width: double.infinity,
-                            height: 1,
-                            decoration: BoxDecoration(
-                              color: const Color(0xFFE7E7E7),
+                                    child: Row(
+                                      spacing: 7,
+                                      children: [
+                                        Container(
+                                          width: 18,
+                                          height: 18,
+                                          clipBehavior: Clip.antiAlias,
+                                          decoration: BoxDecoration(),
+                                          child: Image.asset(
+                                            'assets/ph_hand-deposit-fill.png',
+                                          ),
+                                        ),
+                                        Text(
+                                          MultiLanguage.Translate(
+                                            "Deposit",
+                                            defaultText: "Deposit",
+                                          ),
+                                          textAlign: TextAlign.center,
+                                          style: TextStyle(
+                                            fontFamily: 'InterBold',
+                                            color: Colors.white,
+                                            fontSize: 10,
+                                            fontWeight: FontWeight.bold,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                );
+                              },
                             ),
+                          ],
+                        ),
+                        Container(
+                          width: double.infinity,
+                          height: 1,
+                          decoration: BoxDecoration(
+                            color: const Color(0xFFE7E7E7),
                           ),
-                          Text(
-                            MultiLanguage.Translate("page_layout_description" , defaultText: "It is a long established fact that a reader will be distracted by the readable content of a page when looking at its layout."),
-                            textAlign: TextAlign.center,
-                            style: TextStyle(
-                              color: const Color(0xFF777777),
-                              fontSize: 10.50,
-                              fontWeight: FontWeight.w400,
-                              height: 1.52,
-                            ),
+                        ),
+                        Text(
+                          MultiLanguage.Translate(
+                            "page_layout_description",
+                            defaultText:
+                                "It is a long established fact that a reader will be distracted by the readable content of a page when looking at its layout.",
                           ),
-                        ],
-                      ),
+                          textAlign: TextAlign.center,
+                          style: TextStyle(
+                            color: const Color(0xFF777777),
+                            fontSize: 10.50,
+                            fontWeight: FontWeight.w400,
+                            height: 1.52,
+                          ),
+                        ),
+                      ],
                     ),
                   ),
                 ),
-                SizedBox(height: 10),
-                // Transaction List Items
-                Obx(() {
-                  if (controller.noTransactions.value) {
-                    print("No transactions found");
-                    return Center(
-                      child: Text(
-                        MultiLanguage.Translate("no_transactions_found" , defaultText: "No transactions found!"),
-                        style: TextStyle(fontSize: 14, color: Colors.black),
-                      ),
-                    );
-                  } else {
-                    return ListView.builder(
-                      shrinkWrap: true,
-                      padding: EdgeInsets.zero,
-                      physics: ClampingScrollPhysics(),
-                      itemCount: controller.balanceHistoryList.length,
-                      itemBuilder: (context, index) {
-                        final transaction =
-                            controller.balanceHistoryList[index];
-                        return _buildTransactionItem(
-                          icon: "assets/bxs_badge-dollar.png",
-                          date:
-                              transaction["date"] != null
-                                  ? (() {
-                                    log(transaction["date"].toString());
-                                    DateTime? parsedDate =
-                                        DateTime.fromMillisecondsSinceEpoch(
-                                          int.parse(
-                                                transaction["date"].toString(),
-                                              ) *
-                                              1000,
-                                        );
-                                    return "${parsedDate.day.toString().padLeft(2, '0')}/${parsedDate.month.toString().padLeft(2, '0')}/${parsedDate.year}";
-                                    return transaction["date"].toString();
-                                  })()
-                                  : "Unknown Date",
-                          amount: transaction["amount"].toString(),
-                          type: transaction["type"],
-                        );
-                      },
-                    );
-                  }
-                }),
-              ],
-            ),
+              ),
+              SizedBox(height: 10),
+
+              // Balance Container
+              Expanded(
+                child: SingleChildScrollView(
+                  child: Column(
+                    children: [
+                      // Transaction List Items
+                      Obx(() {
+                        if (controller.noTransactions.value) {
+                          print("No transactions found");
+                          return Center(
+                            child: Text(
+                              MultiLanguage.Translate(
+                                "no_transactions_found",
+                                defaultText: "No transactions found!",
+                              ),
+                              style: TextStyle(
+                                fontSize: 14,
+                                color: Colors.black,
+                              ),
+                            ),
+                          );
+                        } else {
+                          return ListView.builder(
+                            shrinkWrap: true,
+                            padding: EdgeInsets.zero,
+                            physics: ClampingScrollPhysics(),
+                            itemCount: controller.balanceHistoryList.length,
+                            itemBuilder: (context, index) {
+                              final transaction =
+                                  controller.balanceHistoryList[index];
+                              return _buildTransactionItem(
+                                icon: "assets/bxs_badge-dollar.png",
+                                date:
+                                    transaction["date"] != null
+                                        ? (() {
+                                          log(transaction["date"].toString());
+                                          DateTime? parsedDate =
+                                              DateTime.fromMillisecondsSinceEpoch(
+                                                int.parse(
+                                                      transaction["date"]
+                                                          .toString(),
+                                                    ) *
+                                                    1000,
+                                              );
+                                          return "${parsedDate.day.toString().padLeft(2, '0')}/${parsedDate.month.toString().padLeft(2, '0')}/${parsedDate.year}";
+                                          return transaction["date"].toString();
+                                        })()
+                                        : "Unknown Date",
+                                amount: transaction["amount"].toString(),
+                                type: transaction["type"],
+                              );
+                            },
+                          );
+                        }
+                      }),
+                    ],
+                  ),
+                ),
+              ),
+            ],
           ),
         ),
       ),
@@ -291,7 +312,11 @@ class _BalanceState extends State<Balance> {
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 24.0),
               child: Text(
-                MultiLanguage.Translate("cryptomus_description" , defaultText: "At Cryptomus, we're committed to making trading more profitable and newcomer friendly. That's why we offer 0% maker and 0% taker fees on spot trading."),
+                MultiLanguage.Translate(
+                  "cryptomus_description",
+                  defaultText:
+                      "At Cryptomus, we're committed to making trading more profitable and newcomer friendly. That's why we offer 0% maker and 0% taker fees on spot trading.",
+                ),
                 textAlign: TextAlign.center,
                 style: TextStyle(
                   color: const Color(0xFF777777),
@@ -364,16 +389,34 @@ class _BalanceState extends State<Balance> {
                     children: [
                       Text(
                         type == 1
-                            ? MultiLanguage.Translate("Account Created" , defaultText: "Account Created")
+                            ? MultiLanguage.Translate(
+                              "Account Created",
+                              defaultText: "Account Created",
+                            )
                             : type == 3
-                            ? MultiLanguage.Translate("key_changed" , defaultText: "key_changed") 
+                            ? MultiLanguage.Translate(
+                              "key_changed",
+                              defaultText: "key_changed",
+                            )
                             : type == 4
-                            ? MultiLanguage.Translate("Deposit" , defaultText: "Deposit")
+                            ? MultiLanguage.Translate(
+                              "Deposit",
+                              defaultText: "Deposit",
+                            )
                             : type == 2
-                            ? MultiLanguage.Translate("Promo Code" , defaultText: "Promo Code")
+                            ? MultiLanguage.Translate(
+                              "Promo Code",
+                              defaultText: "Promo Code",
+                            )
                             : type == 5
-                            ? MultiLanguage.Translate("usage_fee" , defaultText: "Usage Fee")
-                            : MultiLanguage.Translate("unknown" , defaultText: "Unknown"),
+                            ? MultiLanguage.Translate(
+                              "usage_fee",
+                              defaultText: "Usage Fee",
+                            )
+                            : MultiLanguage.Translate(
+                              "unknown",
+                              defaultText: "Unknown",
+                            ),
                         textAlign: TextAlign.left,
                         style: TextStyle(
                           fontFamily: 'InterBold',
