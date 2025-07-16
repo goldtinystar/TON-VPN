@@ -9,9 +9,7 @@ import 'package:ton/Screens/Models/servers_model.dart';
 import 'package:ton/Screens/controller/homecontroller.dart';
 import 'package:ton/Service/MultiLanaugeService.dart';
 import 'package:ton/Service/NotificationService.dart';
-import 'package:ton/Service/vpn_service.dart';
-import 'package:ton/Service/utils.dart';
-
+import 'package:ton/Service/VPNService.dart';
 
 class Home extends StatefulWidget {
   const Home({super.key});
@@ -22,7 +20,6 @@ class Home extends StatefulWidget {
 
 class _HomeState extends State<Home> {
   var controller = Get.put(HomeController());
-  var vpnController = Get.put(VpnService());
   String selectedServer = "Germany";
   bool isConnected = false; // Track connection status
   @override
@@ -108,7 +105,9 @@ class _HomeState extends State<Home> {
                                               width: 24,
                                               height: 24,
                                               color:
-                                                  NotificationService.unreadNotificationsCount.value >
+                                                  NotificationService
+                                                              .unreadNotificationsCount
+                                                              .value >
                                                           0
                                                       ? Color(0xFF0098EA)
                                                       : Colors.grey,
@@ -117,7 +116,9 @@ class _HomeState extends State<Home> {
                                         ),
                                       ),
                                     ),
-                                    if (NotificationService.unreadNotificationsCount.value >
+                                    if (NotificationService
+                                            .unreadNotificationsCount
+                                            .value >
                                         0)
                                       Positioned(
                                         top: 0,
@@ -131,7 +132,9 @@ class _HomeState extends State<Home> {
                                           ),
                                           child: Center(
                                             child: Text(
-                                              NotificationService.unreadNotificationsCount.value
+                                              NotificationService
+                                                  .unreadNotificationsCount
+                                                  .value
                                                   .toString(),
                                               style: TextStyle(
                                                 color: Colors.white,
@@ -216,16 +219,13 @@ class _HomeState extends State<Home> {
                                         children: [
                                           TextSpan(
                                             text:
-                                                controller.vpnStatus.value ==
-                                                        'Disconnect'
-                                                    ? controller
-                                                                .serverprice
-                                                                .value ==
-                                                            ""
-                                                        ? '--.--'
-                                                        : controller
-                                                            .serverprice
-                                                            .value
+                                                VPNConnectionService
+                                                            .status
+                                                            .value ==
+                                                        VPNStatus.connected
+                                                    ? VPNConnectionService
+                                                        .price
+                                                        .value
                                                     : '--.--',
                                             style: TextStyle(
                                               fontFamily: 'InterBold',
@@ -297,22 +297,26 @@ class _HomeState extends State<Home> {
                                         children: [
                                           TextSpan(
                                             text:
-                                                controller.vpnStatus.value ==
-                                                        'Disconnect'
-                                                    ? controller
-                                                                .gb_estimated_remaining_traffic
-                                                                .value ==
-                                                            ""
-                                                        ? '--.--\n'
-                                                        : controller
-                                                                .gb_estimated_remaining_traffic
-                                                                .value +
-                                                            '\n'
-                                                    : '--.--\n',
+                                                VPNConnectionService
+                                                            .status
+                                                            .value ==
+                                                        VPNStatus.connected
+                                                    ? VPNConnectionService
+                                                        .estimated_remaining_traffic
+                                                        .value
+                                                    : '--.--',
                                             style: TextStyle(
                                               color: const Color(0xFF5E5E5A),
                                               fontSize: 24,
                                               fontFamily: 'InterBold',
+                                              fontWeight: FontWeight.w600,
+                                            ),
+                                          ),
+                                          TextSpan(
+                                            text: ' \n',
+                                            style: TextStyle(
+                                              color: const Color(0xFF5E5E5A),
+                                              fontSize: 16,
                                               fontWeight: FontWeight.w600,
                                             ),
                                           ),
@@ -342,11 +346,11 @@ class _HomeState extends State<Home> {
                       ),
                       GestureDetector(
                         onTap: () {
-                          if (controller.isConnecting.value == false) {
-                            controller.toggleConnection();
+                          if (VPNConnectionService.status.value ==
+                              VPNStatus.disconnected) {
+                            controller.connectVPN();
                           } else {
-                            controller.isConnecting.value = false;
-                            controller.vpnStatus.value = "Connect";
+                            controller.disconnectVPN();
                           }
                         },
                         child: Container(
@@ -399,8 +403,35 @@ class _HomeState extends State<Home> {
                                   Obx(
                                     () => Text(
                                       MultiLanguage.Translate(
-                                        controller.vpnStatus.value,
-                                        defaultText: controller.vpnStatus.value,
+                                        VPNConnectionService.status.value ==
+                                                VPNStatus.connected
+                                            ? "Disconnect"
+                                            : VPNConnectionService
+                                                    .status
+                                                    .value ==
+                                                VPNStatus.connecting
+                                            ? "Connecting"
+                                            : VPNConnectionService
+                                                    .status
+                                                    .value ==
+                                                VPNStatus.error
+                                            ? "Error"
+                                            : "Connect",
+                                        defaultText:
+                                            VPNConnectionService.status.value ==
+                                                    VPNStatus.connected
+                                                ? "Disconnect"
+                                                : VPNConnectionService
+                                                        .status
+                                                        .value ==
+                                                    VPNStatus.connecting
+                                                ? "Connecting"
+                                                : VPNConnectionService
+                                                        .status
+                                                        .value ==
+                                                    VPNStatus.error
+                                                ? "Error"
+                                                : "Connect",
                                       ),
                                       textAlign: TextAlign.center,
                                       style: TextStyle(
@@ -453,17 +484,15 @@ class _HomeState extends State<Home> {
                                 children: [
                                   GestureDetector(
                                     onTap: () {
-                                      if (controller.vpnStatus.value !=
-                                          "Disconnect") {
-                                        if (controller.selectedVpnType.value ==
+                                      if (VPNConnectionService.status.value ==
+                                          VPNStatus.disconnected) {
+                                        if (VPNConnectionService.type.value !=
                                             VPNType.warp) {
-                                          controller.switchVPNType(
-                                            VPNType.shadowsocks,
-                                          );
+                                          VPNConnectionService.type.value =
+                                              VPNType.warp;
                                         } else {
-                                          controller.switchVPNType(
-                                            VPNType.warp,
-                                          );
+                                          VPNConnectionService.type.value =
+                                              VPNType.shadowsocks;
                                         }
                                       }
                                     },
@@ -479,15 +508,15 @@ class _HomeState extends State<Home> {
                                           style: TextStyle(
                                             fontFamily: 'InterBold',
                                             color:
-                                                controller
-                                                            .selectedVpnType
+                                                VPNConnectionService
+                                                            .type
                                                             .value ==
                                                         VPNType.warp
                                                     ? Color(0xFF0098EA)
-                                                    : controller
-                                                            .vpnStatus
+                                                    : VPNConnectionService
+                                                            .status
                                                             .value ==
-                                                        "Connect"
+                                                        VPNStatus.disconnected
                                                     ? Colors.black
                                                     : Color(0xFFAAAAAA),
                                             fontSize: 11,
@@ -506,17 +535,15 @@ class _HomeState extends State<Home> {
                                   ),
                                   GestureDetector(
                                     onTap: () {
-                                      if (controller.vpnStatus.value !=
-                                          "Disconnect") {
-                                        if (controller.selectedVpnType.value ==
+                                      if (VPNConnectionService.status.value ==
+                                          VPNStatus.disconnected) {
+                                        if (VPNConnectionService.type.value !=
                                             VPNType.websocket) {
-                                          controller.switchVPNType(
-                                            VPNType.shadowsocks,
-                                          );
+                                          VPNConnectionService.type.value =
+                                              VPNType.websocket;
                                         } else {
-                                          controller.switchVPNType(
-                                            VPNType.websocket,
-                                          );
+                                          VPNConnectionService.type.value =
+                                              VPNType.shadowsocks;
                                         }
                                       }
                                     },
@@ -532,15 +559,15 @@ class _HomeState extends State<Home> {
                                           style: TextStyle(
                                             fontFamily: 'InterBold',
                                             color:
-                                                controller
-                                                            .selectedVpnType
+                                                VPNConnectionService
+                                                            .type
                                                             .value ==
                                                         VPNType.websocket
                                                     ? Color(0xFF0098EA)
-                                                    : controller
-                                                            .vpnStatus
+                                                    : VPNConnectionService
+                                                            .status
                                                             .value ==
-                                                        "Connect"
+                                                        VPNStatus.disconnected
                                                     ? Colors.black
                                                     : Color(0xFFAAAAAA),
                                             fontSize: 11,
@@ -559,10 +586,10 @@ class _HomeState extends State<Home> {
                                   ),
                                   GestureDetector(
                                     onTap: () {
-                                      if (controller.vpnStatus.value !=
-                                          "Disconnect") {
-                                        controller.isAdBlock.value =
-                                            !controller.isAdBlock.value;
+                                      if (VPNConnectionService.status.value ==
+                                          VPNStatus.disconnected) {
+                                        VPNConnectionService.adblock.value =
+                                            !VPNConnectionService.adblock.value;
                                       }
                                     },
                                     child: Container(
@@ -577,12 +604,14 @@ class _HomeState extends State<Home> {
                                           style: TextStyle(
                                             fontFamily: 'InterBold',
                                             color:
-                                                controller.isAdBlock.value
+                                                VPNConnectionService
+                                                        .adblock
+                                                        .value
                                                     ? Color(0xFF0098EA)
-                                                    : controller
-                                                            .vpnStatus
+                                                    : VPNConnectionService
+                                                            .status
                                                             .value ==
-                                                        "Connect"
+                                                        VPNStatus.disconnected
                                                     ? Colors.black
                                                     : Color(0xFFAAAAAA),
                                             fontSize: 11,
@@ -604,7 +633,8 @@ class _HomeState extends State<Home> {
                           padding: const EdgeInsets.symmetric(horizontal: 5),
                           child: ListTile(
                             onTap: () {
-                              if (controller.vpnStatus.value == "Connect") {
+                              if (VPNConnectionService.status.value ==
+                                  VPNStatus.disconnected) {
                                 _showServerSelector();
                               }
                             },
@@ -644,23 +674,30 @@ class _HomeState extends State<Home> {
                             ),
                             title: Text(
                               controller.servers.isEmpty
-                                  ? MultiLanguage.Translate("Select Server" , defaultText: "Select Server")
-                                  : MultiLanguage.Translate(controller
-                                          .servers[0]
-                                          .countries![controller
-                                              .selectedServerIndex
-                                              .value]
-                                          .countrySlug!, 
-                                      defaultText: controller
-                                          .servers[0]
-                                          .countries![controller
-                                              .selectedServerIndex
-                                              .value]
-                                          .countryName!),
+                                  ? MultiLanguage.Translate(
+                                    "Select Server",
+                                    defaultText: "Select Server",
+                                  )
+                                  : MultiLanguage.Translate(
+                                    controller
+                                        .servers[0]
+                                        .countries![controller
+                                            .selectedServerIndex
+                                            .value]
+                                        .countrySlug!,
+                                    defaultText:
+                                        controller
+                                            .servers[0]
+                                            .countries![controller
+                                                .selectedServerIndex
+                                                .value]
+                                            .countryName!,
+                                  ),
                               style: TextStyle(
                                 fontFamily: 'InterBold',
                                 color:
-                                    controller.vpnStatus.value == "Connect"
+                                    VPNConnectionService.status.value ==
+                                            VPNStatus.disconnected
                                         ? Colors.black
                                         : Color(0xFFAAAAAA),
                                 fontSize: 16,
@@ -718,7 +755,10 @@ class _HomeState extends State<Home> {
                     Padding(
                       padding: EdgeInsets.symmetric(horizontal: 20),
                       child: Text(
-                        MultiLanguage.Translate("choose_server" , defaultText: "Choose server location"),
+                        MultiLanguage.Translate(
+                          "choose_server",
+                          defaultText: "Choose server location",
+                        ),
                         style: TextStyle(
                           fontFamily: 'InterBold',
                           color: Colors.black,
@@ -773,8 +813,10 @@ class _HomeState extends State<Home> {
                             },
                             decoration: InputDecoration(
                               contentPadding: const EdgeInsets.only(top: 12),
-                              hintText:
-                                  MultiLanguage.Translate("search_location" , defaultText: "Search location"),
+                              hintText: MultiLanguage.Translate(
+                                "search_location",
+                                defaultText: "Search location",
+                              ),
                               hintStyle: TextStyle(
                                 color: Color(0xFFAAAAAA),
                                 fontSize: 18,
@@ -804,7 +846,10 @@ class _HomeState extends State<Home> {
                     Padding(
                       padding: const EdgeInsets.symmetric(horizontal: 16),
                       child: Text(
-                        MultiLanguage.Translate("locations" , defaultText: "LOCATIONS"),
+                        MultiLanguage.Translate(
+                          "locations",
+                          defaultText: "LOCATIONS",
+                        ),
                         style: TextStyle(
                           fontFamily: 'InterBold',
                           color: Color(0xFF777777),
@@ -835,9 +880,12 @@ class _HomeState extends State<Home> {
                                     .countries![index]
                                     .countrySlug;
                             return search.isNotEmpty
-                                ? !(MultiLanguage.Translate(server.countrySlug! , defaultText: server.countryName!))
-                                        .toLowerCase()
-                                        .startsWith(search.toLowerCase())
+                                ? !(MultiLanguage.Translate(
+                                      server.countrySlug!,
+                                      defaultText: server.countryName!,
+                                    )).toLowerCase().startsWith(
+                                      search.toLowerCase(),
+                                    )
                                     ? Container()
                                     : GestureDetector(
                                       onTap: () {
@@ -892,7 +940,11 @@ class _HomeState extends State<Home> {
                                                 ),
                                                 const SizedBox(width: 14),
                                                 Text(
-                                                  MultiLanguage.Translate(server.countrySlug! , defaultText: server.countryName!),
+                                                  MultiLanguage.Translate(
+                                                    server.countrySlug!,
+                                                    defaultText:
+                                                        server.countryName!,
+                                                  ),
                                                   style: TextStyle(
                                                     fontFamily: 'InterBold',
                                                     color:
@@ -957,7 +1009,11 @@ class _HomeState extends State<Home> {
                                             ),
                                             const SizedBox(width: 14),
                                             Text(
-                                              MultiLanguage.Translate(server.countrySlug! , defaultText: server.countryName!),
+                                              MultiLanguage.Translate(
+                                                server.countrySlug!,
+                                                defaultText:
+                                                    server.countryName!,
+                                              ),
                                               style: TextStyle(
                                                 fontFamily: 'InterBold',
                                                 color:

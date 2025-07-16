@@ -2,13 +2,13 @@ import 'dart:io';
 import 'package:get/get.dart';
 import 'package:ton/Service/vpn_android_service.dart';
 import 'package:ton/Service/vpn_windows_service.dart';
-import 'package:ton/Service/utils.dart';
+import 'package:ton/Service/VPNService.dart';
 
 class VpnService extends GetxController {
   late final dynamic _platformService;
-  final isRunning = false.obs;
+  // final isRunning = false.obs;
   final currentConfig = Rx<Map<String, dynamic>?>(null);
-  final connectionStatus = VPNConnectionStatus.disconnected.obs;
+  // final connectionStatus = VPNConnectionStatus.disconnected.obs;
   final configList = <Map<String, dynamic>>[].obs;
 
   @override
@@ -38,11 +38,10 @@ class VpnService extends GetxController {
     bool isWebSocket = false,
     bool isMultiHop = false,
     List? outBounds,
-    String? serverName,
-    String? prefix,
+    String? serverName, 
     String remark = 'default',
   }) async {
-    connectionStatus.value = VPNConnectionStatus.connecting;
+    VPNConnectionService.status.value = VPNStatus.connecting;
     
     try {
       if (Platform.isAndroid) {
@@ -56,7 +55,6 @@ class VpnService extends GetxController {
           isMultiHop: isMultiHop,
           outBounds: outBounds,
           serverName: serverName,
-          prefix: prefix,
           remark: remark,
         );
       } else if (Platform.isWindows) {
@@ -72,12 +70,12 @@ class VpnService extends GetxController {
       
       // Update status based on platform service
       // _updateStatusFromPlatform();
-      connectionStatus.value = VPNConnectionStatus.connected;
-      isRunning.value = true;
+      VPNConnectionService.status.value = VPNStatus.connected;
+      // isRunning.value = true;
 
     } catch (e) {
-      connectionStatus.value = VPNConnectionStatus.error;
-      isRunning.value = false;
+      VPNConnectionService.status.value = VPNStatus.error;
+      // isRunning.value = false;
       rethrow;
     }
   }
@@ -90,11 +88,11 @@ class VpnService extends GetxController {
         await _platformService.disconnectMihomo();
       }
       
-      isRunning.value = false;
-      connectionStatus.value = VPNConnectionStatus.disconnected;
+      // isRunning.value = false;
+      VPNConnectionService.status.value = VPNStatus.disconnected;
       currentConfig.value = null;
     } catch (e) {
-      connectionStatus.value = VPNConnectionStatus.error;
+      VPNConnectionService.status.value = VPNStatus.error;
       rethrow;
     }
   }

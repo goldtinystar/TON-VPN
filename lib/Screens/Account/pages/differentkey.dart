@@ -6,6 +6,7 @@ import 'package:ton/theme/theme.dart';
 import 'package:flutter/material.dart';
 import 'package:ton/Screens/controller/homecontroller.dart';
 import 'package:ton/Service/MultiLanaugeService.dart';
+import 'package:ton/Service/VPNService.dart';
 
 class Differentkey extends StatefulWidget {
   const Differentkey({super.key});
@@ -75,7 +76,7 @@ class _DifferentkeyState extends State<Differentkey> {
                 ),
                 GestureDetector(
                   onTap: () async {
-                    if (controller.vpnStatus.value == "Disconnect") {
+                    if (VPNConnectionService.status.value != VPNStatus.connected) {
                       // Show Snackbar to show user to disconnect vpn first
                       Get.snackbar(
                         MultiLanguage.Translate("Error" , defaultText: "Error"),

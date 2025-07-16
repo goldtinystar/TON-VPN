@@ -19,8 +19,8 @@ import 'package:ton/Service/utils.dart';
 import 'package:tray_manager/tray_manager.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:ton/Service/MultiLanaugeService.dart';
-import 'package:ton/Service/utils.dart';
 import 'package:ton/Service/NotificationService.dart';
+import 'package:ton/Service/VPNService.dart';
 
 class HomeController extends GetxController {
   final RxList<ServerModel> servers =
@@ -202,12 +202,7 @@ class HomeController extends GetxController {
     await prefs.remove('remaining_traffic');
   }
 
-  Future<void> loadFromLocalStorage() async {
-    SharedPreferences prefs = await SharedPreferences.getInstance();
-    serverprice.value = prefs.getString('server_price') ?? '';
-    gb_estimated_remaining_traffic.value =
-        prefs.getString('remaining_traffic') ?? '';
-  }
+  Future<void> loadFromLocalStorage() async {}
 
   selectCurrentIndex(int index) async {
     selectedServerIndex.value = index;
@@ -1055,164 +1050,153 @@ class HomeController extends GetxController {
     return outbounds;
   }
 
-  toggleConnection({int session_ids = 0}) async {
+  connectVPN({int session_ids = 0}) async {
     try {
-      log("Toggling VPN connection");
-      if (vpnStatus.value == "Disconnect" ||
-          vpnStatus.value == "Connecting" ||
-          isConnecting.value) {
-        log("Disconnecting VPN");
+      var chiper, chipher1 = "";
+      var endpoint, endpoint1 = "";
+      var secret, secret1 = "";
+      var port, port1 = 443;
+      var serverName, serverName1 = "";
+      Map<String, dynamic> configData = {};
+      var session_id = 0;
+      VPNConnectionService.status.value = VPNStatus.connecting;
+      if (session_ids != 0) {
+        session_id = session_ids;
+        log("Using provided session ID: $session_id");
+      }
+      if (VPNConnectionService.type.value == VPNType.shadowsocks) {
+        log(
+          " Current Country ${servers[0].countries![selectedServerIndex.value].countrySlug!}",
+        );
+        var data = await getShadowSocksConfig(
+          servers[0].countries![selectedServerIndex.value].countrySlug!,
+          session_id: session_id,
+        );
+        if (data != null) {
+          chiper = data['exit']['cipher'];
+          endpoint = data['exit']['endpoint'].toString().split(":")[0];
+          port = int.parse(data['exit']['endpoint'].toString().split(":")[1]);
+          secret = data['exit']['secret'];
+          session_id = data['session']['id'] ?? 0;
+          if (data['entry'] != null) {
+            configData = data as Map<String, dynamic>;
+          }
+        } else {
+          VPNConnectionService.status.value = VPNStatus.disconnected;
+          log("Error: Shadowsocks data is null");
+          vpnService.disconnect();
+          return;
+        }
+      } else if (VPNConnectionService.type.value == VPNType.websocket) {
+        var data = await getWebSocket(
+          servers[0].countries![selectedServerIndex.value].countrySlug!,
+          session_id: session_id,
+        );
+        if (data != null) {
+          chiper = data['exit']['cipher'];
+          serverName = data['exit']['url'].toString().split("//")[1];
+          log("Server Name: $serverName");
+          endpoint = data['exit']['endpoint'].toString().split(":")[0];
+          port = int.parse(data['exit']['endpoint'].toString().split(":")[1]);
+          secret = data['exit']['secret'];
+          session_id = data['session']['id'] ?? 0;
+
+          if (data['entry'] != null) {
+            chipher1 = data['entry']['cipher'];
+            endpoint1 = data['entry']['endpoint'].toString().split(":")[0];
+            port1 = int.parse(
+              data['entry']['endpoint'].toString().split(":")[1],
+            );
+            secret1 = data['entry']['secret'];
+          }
+        } else {
+          VPNConnectionService.status.value = VPNStatus.disconnected;
+          log("Error: WebSocket data is null");
+          vpnService.disconnect();
+          return;
+        }
+      } else if (VPNConnectionService.type.value == VPNType.warp) {
+        var data = await getWrap(
+          servers[0].countries![selectedServerIndex.value].countrySlug!,
+          session_id: session_id,
+        );
+        if (data != null) {
+          chiper = data['exit']['cipher'];
+          endpoint = data['exit']['endpoint'].toString().split(":")[0];
+          port = int.parse(data['exit']['endpoint'].toString().split(":")[1]);
+          secret = data['exit']['secret'];
+          session_id = data['session']['id'] ?? 0;
+          if (data['entry'] != null) {
+            configData = data as Map<String, dynamic>;
+          }
+        } else {
+          VPNConnectionService.status.value = VPNStatus.disconnected;
+          log("Error: Warp data is null");
+          vpnService.disconnect();
+          return;
+        }
+      }
+
+      var outBounds = [];
+
+      if (configData.isNotEmpty) {
+        // If configData is not empty, extract entry node details
+        outBounds =
+            VPNConnectionService.type.value == VPNType.websocket
+                ? buildOutboundsWebSocket(configData)
+                : buildOutbounds(configData);
+        log("Outbounds: $outBounds");
+      }
+
+      vpnService.connect(
+        method: chiper,
+        server: endpoint,
+        password: secret,
+        port: port,
+        dns: isAdBlock.value ? dnsL2.cast<String>() : dnsL.cast<String>(),
+        isWebSocket: (VPNConnectionService.type.value == VPNType.websocket),
+        isMultiHop: configData.isNotEmpty,
+        outBounds: outBounds,
+        serverName:
+            (VPNConnectionService.type.value == VPNType.websocket)
+                ? serverName
+                : null,
+      );
+      isVpnRunning.value = true;
+      await Future.delayed(Duration(seconds: 2));
+      log("VPN Status: ${VPNConnectionService.status.value}");
+      var networkTestResult = await networkTest();
+      var isMultiHop =
+          configData.isNotEmpty; // Check if configData has entry nodes
+      if (networkTestResult || isMultiHop) {
+        VPNConnectionService.status.value = VPNStatus.connected;
+        log("Network Test Passed");
+      } else {
+        log("Network Test Failed");
+        Fluttertoast.showToast(
+          msg: MultiLanguage.Translate(
+            "Network Connection Failed Retrying to Connect",
+            defaultText: "Network Connection Failed Retrying to Connect",
+          ),
+          backgroundColor: Colors.red,
+          textColor: Colors.white,
+          toastLength: Toast.LENGTH_LONG,
+          gravity: ToastGravity.BOTTOM,
+        );
         vpnService.disconnect();
         isVpnRunning.value = false;
-        isConnecting.value = false;
-        removeFromLocalStorage();
-        serverprice.value = "";
-        gb_estimated_remaining_traffic.value = "";
-        vpnStatus.value = "Connect";
-      } else {
-        var chiper, chipher1 = "";
-        var endpoint, endpoint1 = "";
-        var secret, secret1 = "";
-        var port, port1 = 443;
-        var serverName, serverName1 = "";
-        Map<String, dynamic> configData = {};
-        var session_id = 0;
-        vpnStatus.value = "Connecting";
-        isConnecting.value = true;
-        if (session_ids != 0) {
-          session_id = session_ids;
-          log("Using provided session ID: $session_id");
-        }
-        if (selectedVpnType.value == VPNType.shadowsocks) {
-          log(
-            " Current Country ${servers[0].countries![selectedServerIndex.value].countrySlug!}",
-          );
-          var data = await getShadowSocksConfig(
-            servers[0].countries![selectedServerIndex.value].countrySlug!,
-            session_id: session_id,
-          );
-          if (data != null) {
-            chiper = data['exit']['cipher'];
-            endpoint = data['exit']['endpoint'].toString().split(":")[0];
-            port = int.parse(data['exit']['endpoint'].toString().split(":")[1]);
-            secret = data['exit']['secret'];
-            session_id = data['session']['id'] ?? 0;
-            if (data['entry'] != null) {
-              configData = data as Map<String, dynamic>;
-            }
-          } else {
-            isConnecting.value = false;
-            vpnStatus.value = "Disconnected";
-            log("Error: Shadowsocks data is null");
-            vpnService.disconnect();
-            return;
-          }
-        } else if (selectedVpnType.value == VPNType.websocket) {
-          var data = await getWebSocket(
-            servers[0].countries![selectedServerIndex.value].countrySlug!,
-            session_id: session_id,
-          );
-          if (data != null) {
-            chiper = data['exit']['cipher'];
-            serverName = data['exit']['url'].toString().split("//")[1];
-            log("Server Name: $serverName");
-            endpoint = data['exit']['endpoint'].toString().split(":")[0];
-            port = int.parse(data['exit']['endpoint'].toString().split(":")[1]);
-            secret = data['exit']['secret'];
-            session_id = data['session']['id'] ?? 0;
-
-            if (data['entry'] != null) {
-              chipher1 = data['entry']['cipher'];
-              endpoint1 = data['entry']['endpoint'].toString().split(":")[0];
-              port1 = int.parse(
-                data['entry']['endpoint'].toString().split(":")[1],
-              );
-              secret1 = data['entry']['secret'];
-            }
-          } else {
-            isConnecting.value = false;
-            vpnStatus.value = "Connect";
-            log("Error: WebSocket data is null");
-            vpnService.disconnect();
-            return;
-          }
-        } else if (selectedVpnType.value == VPNType.warp) {
-          var data = await getWrap(
-            servers[0].countries![selectedServerIndex.value].countrySlug!,
-            session_id: session_id,
-          );
-          if (data != null) {
-            chiper = data['exit']['cipher'];
-            endpoint = data['exit']['endpoint'].toString().split(":")[0];
-            port = int.parse(data['exit']['endpoint'].toString().split(":")[1]);
-            secret = data['exit']['secret'];
-            session_id = data['session']['id'] ?? 0;
-            if (data['entry'] != null) {
-              configData = data as Map<String, dynamic>;
-            }
-          } else {
-            isConnecting.value = false;
-            vpnStatus.value = "Disconnected";
-            log("Error: Warp data is null");
-            vpnService.disconnect();
-            return;
-          }
-        }
-
-        var outBounds = [];
-
-        if (configData.isNotEmpty) {
-          // If configData is not empty, extract entry node details
-          outBounds =
-              selectedVpnType.value == VPNType.websocket
-                  ? buildOutboundsWebSocket(configData)
-                  : buildOutbounds(configData);
-          log("Outbounds: $outBounds");
-        }
-
-        vpnService.connect(
-          method: chiper,
-          server: endpoint,
-          password: secret,
-          port: port,
-          dns: isAdBlock.value ? dnsL2.cast<String>() : dnsL.cast<String>(),
-          isWebSocket: (selectedVpnType.value == VPNType.websocket),
-          isMultiHop: configData.isNotEmpty,
-          outBounds: outBounds,
-          serverName:
-              (selectedVpnType.value == VPNType.websocket) ? serverName : null,
-        );
-        isVpnRunning.value = true;
-        await Future.delayed(Duration(seconds: 2));
-        log("VPN Status: ${vpnStatus.value}");
-        var networkTestResult = await networkTest();
-        var isMultiHop =
-            configData.isNotEmpty; // Check if configData has entry nodes
-        if (networkTestResult || isMultiHop) {
-          isConnecting.value = false;
-          log("Network Test Passed");
-        } else {
-          log("Network Test Failed");
-          Fluttertoast.showToast(
-            msg: MultiLanguage.Translate(
-              "Network Connection Failed Retrying to Connect",
-              defaultText: "Network Connection Failed Retrying to Connect",
-            ),
-            backgroundColor: Colors.red,
-            textColor: Colors.white,
-            toastLength: Toast.LENGTH_LONG,
-            gravity: ToastGravity.BOTTOM,
-          );
-          vpnService.disconnect();
-          isVpnRunning.value = false;
-          vpnStatus.value = "Disconnected";
-          connectNextSession(session_id);
-        }
+        VPNConnectionService.status.value = VPNStatus.disconnected;
+        connectNextSession(session_id);
       }
     } catch (e) {
       log("Error toggling connection: $e");
-      isConnecting.value = false;
+      VPNConnectionService.status.value = VPNStatus.disconnected;
     }
+  }
+
+  disconnectVPN() {
+    vpnService.disconnect();
+    VPNConnectionService.status.value = VPNStatus.disconnected;
   }
 
   connectNextSession(session_id) async {
@@ -1220,7 +1204,7 @@ class HomeController extends GetxController {
     if (isConnecting.value == false) {
       log("Already connecting, skipping next session connection");
       isConnecting.value = false;
-      vpnStatus.value = "Disconnected";
+      VPNConnectionService.status.value = VPNStatus.disconnected;
       log("Error: Shadowsocks data is null");
       vpnService.disconnect();
       return;
@@ -1232,9 +1216,9 @@ class HomeController extends GetxController {
     var serverName, serverName1 = "";
     Map<String, dynamic> configData = {};
     var session_id1 = 0;
-    vpnStatus.value = "Connecting";
+    VPNConnectionService.status.value = VPNStatus.connecting;
     isConnecting.value = true;
-    if (selectedVpnType.value == VPNType.shadowsocks) {
+    if (VPNConnectionService.type.value == VPNType.shadowsocks) {
       log(
         " Current Country ${servers[0].countries![selectedServerIndex.value].countrySlug!}",
       );
@@ -1252,8 +1236,7 @@ class HomeController extends GetxController {
           configData = data as Map<String, dynamic>;
         }
       } else {
-        isConnecting.value = false;
-        vpnStatus.value = "Disconnected";
+        VPNConnectionService.status.value = VPNStatus.disconnected;
         log("Error: Shadowsocks data is null");
         vpnService.disconnect();
         return;
@@ -1279,8 +1262,7 @@ class HomeController extends GetxController {
           secret1 = data['entry']['secret'];
         }
       } else {
-        isConnecting.value = false;
-        vpnStatus.value = "Connect";
+        VPNConnectionService.status.value = VPNStatus.disconnected;
         log("Error: WebSocket data is null");
         vpnService.disconnect();
         return;
@@ -1300,8 +1282,7 @@ class HomeController extends GetxController {
           configData = data as Map<String, dynamic>;
         }
       } else {
-        isConnecting.value = false;
-        vpnStatus.value = "Disconnected";
+        VPNConnectionService.status.value = VPNStatus.disconnected;
         log("Error: Warp data is null");
         vpnService.disconnect();
         return;
@@ -1383,13 +1364,12 @@ class HomeController extends GetxController {
           configData = data as Map<String, dynamic>;
         }
       } else {
-        isConnecting.value = false;
-        vpnStatus.value = "Disconnected";
+        VPNConnectionService.status.value = VPNStatus.disconnected;
         log("Error: Shadowsocks data is null");
         vpnService.disconnect();
         return;
       }
-    } else if (selectedVpnType.value == VPNType.websocket) {
+    } else if (VPNConnectionService.type.value == VPNType.websocket) {
       var data = await getWebSocket(
         servers[0].countries![selectedServerIndex.value].countrySlug!,
       );
@@ -1409,13 +1389,12 @@ class HomeController extends GetxController {
           secret1 = data['entry']['secret'];
         }
       } else {
-        isConnecting.value = false;
-        vpnStatus.value = "Connect";
+        VPNConnectionService.status.value = VPNStatus.disconnected;
         log("Error: WebSocket data is null");
         vpnService.disconnect();
         return;
       }
-    } else if (selectedVpnType.value == VPNType.warp) {
+    } else if (VPNConnectionService.type.value == VPNType.warp) {
       var data = await getWrap(
         servers[0].countries![selectedServerIndex.value].countrySlug!,
       );
@@ -1429,8 +1408,7 @@ class HomeController extends GetxController {
           configData = data as Map<String, dynamic>;
         }
       } else {
-        isConnecting.value = false;
-        vpnStatus.value = "Disconnected";
+        VPNConnectionService.status.value = VPNStatus.disconnected;
         log("Error: Warp data is null");
         vpnService.disconnect();
         return;
@@ -1442,7 +1420,7 @@ class HomeController extends GetxController {
     if (configData.isNotEmpty) {
       // If configData is not empty, extract entry node details
       outBounds =
-          selectedVpnType.value == VPNType.websocket
+          VPNConnectionService.type.value == VPNType.websocket
               ? buildOutboundsWebSocket(configData)
               : buildOutbounds(configData);
       log("Outbounds: $outBounds");
@@ -1454,21 +1432,23 @@ class HomeController extends GetxController {
       password: secret,
       port: port,
       dns: isAdBlock.value ? dnsL2.cast<String>() : dnsL.cast<String>(),
-      isWebSocket: (selectedVpnType.value == VPNType.websocket),
+      isWebSocket: (VPNConnectionService.type.value == VPNType.websocket),
       isMultiHop: configData.isNotEmpty,
       outBounds: outBounds,
       serverName:
-          (selectedVpnType.value == VPNType.websocket) ? serverName : null,
+          (VPNConnectionService.type.value == VPNType.websocket)
+              ? serverName
+              : null,
     );
     isVpnRunning.value = true;
     await Future.delayed(Duration(seconds: 2));
-    log("VPN Status: ${vpnStatus.value}");
+    log("VPN Status: ${VPNConnectionService.status.value}");
     var networkTestResult = await networkTest();
     if (networkTestResult) {
-      isConnecting.value = false;
+      VPNConnectionService.status.value = VPNStatus.connected;
       log("Network Test Passed");
     } else {
-      isConnecting.value = false;
+      VPNConnectionService.status.value = VPNStatus.disconnected;
       Fluttertoast.showToast(
         msg: "3 Times Network Connection Failed",
         backgroundColor: Colors.red,
@@ -1478,15 +1458,24 @@ class HomeController extends GetxController {
       );
       vpnService.disconnect();
       isVpnRunning.value = false;
-      vpnStatus.value = "Disconnected";
+      VPNConnectionService.status.value = VPNStatus.disconnected;
     }
   }
 
   Future<bool> networkTest() async {
     try {
       // Try to fetch a small file from a reliable server
+      print(
+        "VPNConnectionService.ping_connectivity.value: ${VPNConnectionService.ping_connectivity.value}",
+      );
       final response = await http
-          .get(Uri.parse('https://www.google.com/generate_204'))
+          .get(
+            Uri.parse(
+              VPNConnectionService.ping_connectivity.value.isEmpty
+                  ? 'https://www.google.com/generate_204'
+                  : VPNConnectionService.ping_connectivity.value,
+            ),
+          )
           .timeout(const Duration(seconds: 2));
 
       // If we get a 204 response, connection is working
@@ -1551,18 +1540,13 @@ class HomeController extends GetxController {
         }
         if (data['shadowsocks'] != null &&
             data['shadowsocks']['price'] != null) {
-          serverprice.value =
+          VPNConnectionService.price.value =
               data['shadowsocks']['price']['gb_price'].toString();
-
-          gb_estimated_remaining_traffic.value =
+          VPNConnectionService.estimated_remaining_traffic.value =
               data['shadowsocks']['price']['gb_estimated_remaining_traffic']
                   .toString();
-          saveToLocalStorage(
-            serverprice.value,
-            gb_estimated_remaining_traffic.value,
-          );
-
-          update();
+          VPNConnectionService.ping_connectivity.value =
+              data['shadowsocks']['ping_config']['connectivity'];
           return data['shadowsocks'];
         } else {
           Fluttertoast.showToast(
@@ -1642,21 +1626,16 @@ class HomeController extends GetxController {
       log("Response: $data");
       if (response.statusCode == 200) {
         if (data['websocket'] != null && data['websocket']['price'] != null) {
-          serverprice.value = data['websocket']['price']['gb_price'].toString();
-
-          gb_estimated_remaining_traffic.value =
+          VPNConnectionService.price.value =
+              data['websocket']['price']['gb_price'].toString();
+          VPNConnectionService.estimated_remaining_traffic.value =
               data['websocket']['price']['gb_estimated_remaining_traffic']
                   .toString();
-          print("WebSocket Price: ${serverprice.value}");
+          VPNConnectionService.ping_connectivity.value =
+              data['websocket']?['ping_config']?['connectivity'] ?? "";
           print(
-            "Estimated Remaining Traffic: ${gb_estimated_remaining_traffic.value}",
+            "Ping Connectivity: ${VPNConnectionService.ping_connectivity.value}",
           );
-          saveToLocalStorage(
-            serverprice.value,
-            gb_estimated_remaining_traffic.value,
-          );
-
-          update();
         }
         return data['websocket'];
       } else {
@@ -1717,17 +1696,13 @@ class HomeController extends GetxController {
       var data = jsonDecode(response.body);
       if (response.statusCode == 200) {
         if (data['warp'] != null && data['warp']['price'] != null) {
-          serverprice.value = data['warp']['price']['gb_price'].toString();
-
-          gb_estimated_remaining_traffic.value =
+          VPNConnectionService.price.value =
+              data['warp']['price']['gb_price'].toString();
+          VPNConnectionService.estimated_remaining_traffic.value =
               data['warp']['price']['gb_estimated_remaining_traffic']
                   .toString();
-          saveToLocalStorage(
-            serverprice.value,
-            gb_estimated_remaining_traffic.value,
-          );
-
-          update();
+          VPNConnectionService.ping_connectivity.value =
+              data['warp']['ping_config']['connectivity'];
         }
         return data['warp'];
       } else {
