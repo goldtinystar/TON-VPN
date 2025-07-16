@@ -91,158 +91,153 @@ class _BalanceState extends State<Balance> {
               ),
               SizedBox(height: 28),
 
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 24),
+                child: Container(
+                  width: double.infinity,
+                  height: 150,
+                  decoration: ShapeDecoration(
+                    color: Colors.white,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(16),
+                    ),
+                    shadows: [
+                      BoxShadow(
+                        color: Color(0x0C000000),
+                        blurRadius: 12,
+                        offset: Offset(0, 8),
+                        spreadRadius: 0,
+                      ),
+                    ],
+                  ),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 20.0),
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      spacing: 10,
+                      children: [
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Row(
+                              spacing: 10,
+                              children: [
+                                Container(
+                                  width: 30,
+                                  height: 30,
+                                  clipBehavior: Clip.antiAlias,
+                                  decoration: BoxDecoration(),
+                                  child: Image.asset(
+                                    'assets/bxs_badge-dollar.png',
+                                  ),
+                                ),
+                                Text(
+                                  "\$ ${double.parse(controller.balance.value!.balance.toString()).toStringAsFixed(2)}",
+                                  textAlign: TextAlign.center,
+                                  style: TextStyle(
+                                    fontFamily: 'InterBold',
+                                    color: Colors.black,
+                                    fontSize: 22,
+                                    fontWeight: FontWeight.w800,
+                                  ),
+                                ),
+                              ],
+                            ),
+                            FutureBuilder<SharedPreferences>(
+                              future: SharedPreferences.getInstance(),
+                              builder: (context, snapshot) {
+                                String supportKey = "";
+                                if (snapshot.connectionState ==
+                                        ConnectionState.done &&
+                                    snapshot.hasData) {
+                                  supportKey =
+                                      snapshot.data!.getString("supportKey") ??
+                                      "";
+                                }
+                                return GestureDetector(
+                                  onTap:
+                                      () => launchUrl(
+                                        Uri.parse(
+                                          'https://pay.tonocean.com/${supportKey}',
+                                        ),
+                                      ),
+                                  child: Container(
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 10,
+                                      vertical: 7,
+                                    ),
+                                    decoration: ShapeDecoration(
+                                      color: const Color(0xFF0098EA),
+                                      shape: RoundedRectangleBorder(
+                                        borderRadius: BorderRadius.circular(10),
+                                      ),
+                                    ),
+                                    child: Row(
+                                      spacing: 7,
+                                      children: [
+                                        Container(
+                                          width: 18,
+                                          height: 18,
+                                          clipBehavior: Clip.antiAlias,
+                                          decoration: BoxDecoration(),
+                                          child: Image.asset(
+                                            'assets/ph_hand-deposit-fill.png',
+                                          ),
+                                        ),
+                                        Text(
+                                          MultiLanguage.Translate(
+                                            "Deposit",
+                                            defaultText: "Deposit",
+                                          ),
+                                          textAlign: TextAlign.center,
+                                          style: TextStyle(
+                                            fontFamily: 'InterBold',
+                                            color: Colors.white,
+                                            fontSize: 10,
+                                            fontWeight: FontWeight.bold,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                );
+                              },
+                            ),
+                          ],
+                        ),
+                        Container(
+                          width: double.infinity,
+                          height: 1,
+                          decoration: BoxDecoration(
+                            color: const Color(0xFFE7E7E7),
+                          ),
+                        ),
+                        Text(
+                          MultiLanguage.Translate(
+                            "page_layout_description",
+                            defaultText:
+                                "It is a long established fact that a reader will be distracted by the readable content of a page when looking at its layout.",
+                          ),
+                          textAlign: TextAlign.center,
+                          style: TextStyle(
+                            color: const Color(0xFF777777),
+                            fontSize: 10.50,
+                            fontWeight: FontWeight.w400,
+                            height: 1.52,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+              SizedBox(height: 10),
+
               // Balance Container
               Expanded(
                 child: SingleChildScrollView(
                   child: Column(
                     children: [
-                      Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 24),
-                        child: Container(
-                          width: double.infinity,
-                          height: 150,
-                          decoration: ShapeDecoration(
-                            color: Colors.white,
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(16),
-                            ),
-                            shadows: [
-                              BoxShadow(
-                                color: Color(0x0C000000),
-                                blurRadius: 12,
-                                offset: Offset(0, 8),
-                                spreadRadius: 0,
-                              ),
-                            ],
-                          ),
-                          child: Padding(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 20.0,
-                            ),
-                            child: Column(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              spacing: 10,
-                              children: [
-                                Row(
-                                  mainAxisAlignment:
-                                      MainAxisAlignment.spaceBetween,
-                                  children: [
-                                    Row(
-                                      spacing: 10,
-                                      children: [
-                                        Container(
-                                          width: 30,
-                                          height: 30,
-                                          clipBehavior: Clip.antiAlias,
-                                          decoration: BoxDecoration(),
-                                          child: Image.asset(
-                                            'assets/bxs_badge-dollar.png',
-                                          ),
-                                        ),
-                                        Text(
-                                          "\$ ${double.parse(controller.balance.value!.balance.toString()).toStringAsFixed(2)}",
-                                          textAlign: TextAlign.center,
-                                          style: TextStyle(
-                                            fontFamily: 'InterBold',
-                                            color: Colors.black,
-                                            fontSize: 22,
-                                            fontWeight: FontWeight.w800,
-                                          ),
-                                        ),
-                                      ],
-                                    ),
-                                    FutureBuilder<SharedPreferences>(
-                                      future: SharedPreferences.getInstance(),
-                                      builder: (context, snapshot) {
-                                        String supportKey = "";
-                                        if (snapshot.connectionState ==
-                                                ConnectionState.done &&
-                                            snapshot.hasData) {
-                                          supportKey =
-                                              snapshot.data!.getString(
-                                                "supportKey",
-                                              ) ??
-                                              "";
-                                        }
-                                        return GestureDetector(
-                                          onTap:
-                                              () => launchUrl(
-                                                Uri.parse(
-                                                  'https://pay.tonocean.com/${supportKey}',
-                                                ),
-                                              ),
-                                          child: Container(
-                                            padding: const EdgeInsets.symmetric(
-                                              horizontal: 10,
-                                              vertical: 7,
-                                            ),
-                                            decoration: ShapeDecoration(
-                                              color: const Color(0xFF0098EA),
-                                              shape: RoundedRectangleBorder(
-                                                borderRadius:
-                                                    BorderRadius.circular(10),
-                                              ),
-                                            ),
-                                            child: Row(
-                                              spacing: 7,
-                                              children: [
-                                                Container(
-                                                  width: 18,
-                                                  height: 18,
-                                                  clipBehavior: Clip.antiAlias,
-                                                  decoration: BoxDecoration(),
-                                                  child: Image.asset(
-                                                    'assets/ph_hand-deposit-fill.png',
-                                                  ),
-                                                ),
-                                                Text(
-                                                  MultiLanguage.Translate(
-                                                    "Deposit",
-                                                    defaultText: "Deposit",
-                                                  ),
-                                                  textAlign: TextAlign.center,
-                                                  style: TextStyle(
-                                                    fontFamily: 'InterBold',
-                                                    color: Colors.white,
-                                                    fontSize: 10,
-                                                    fontWeight: FontWeight.bold,
-                                                  ),
-                                                ),
-                                              ],
-                                            ),
-                                          ),
-                                        );
-                                      },
-                                    ),
-                                  ],
-                                ),
-                                Container(
-                                  width: double.infinity,
-                                  height: 1,
-                                  decoration: BoxDecoration(
-                                    color: const Color(0xFFE7E7E7),
-                                  ),
-                                ),
-                                Text(
-                                  MultiLanguage.Translate(
-                                    "page_layout_description",
-                                    defaultText:
-                                        "It is a long established fact that a reader will be distracted by the readable content of a page when looking at its layout.",
-                                  ),
-                                  textAlign: TextAlign.center,
-                                  style: TextStyle(
-                                    color: const Color(0xFF777777),
-                                    fontSize: 10.50,
-                                    fontWeight: FontWeight.w400,
-                                    height: 1.52,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ),
-                      ),
-                      SizedBox(height: 10),
                       // Transaction List Items
                       Obx(() {
                         if (controller.noTransactions.value) {

@@ -74,7 +74,6 @@ class _AboutState extends State<About> {
                 ],
               ),
             ),
-            
 
             Expanded(
               child: SingleChildScrollView(
@@ -120,7 +119,6 @@ class _AboutState extends State<About> {
                         ),
                       ),
                     ),
-                    SizedBox(height: 20),
                   ],
                 ),
               ),
