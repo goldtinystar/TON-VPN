@@ -1,19 +1,16 @@
 import 'dart:io';
-import 'dart:async';
-import 'package:http/http.dart' as http;
-import 'package:get/get.dart';
-import 'package:ton/Service/utils.dart';
+import 'dart:async'; 
+import 'package:get/get.dart'; 
 import 'package:ton/theme/theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:bitsdojo_window/bitsdojo_window.dart';
 import 'package:ton/Screens/onborading/pages/splash.dart';
 import 'package:tray_manager/tray_manager.dart';
-import 'package:ton/widgets/customtitlebar.dart';  
+import 'package:ton/widgets/customtitlebar.dart';
 
-
-Future<void> setTrayIcon( ) async {  
-  if (Platform.isWindows) { 
+Future<void> setTrayIcon() async {
+  if (Platform.isWindows) {
     await trayManager.setIcon('assets/gray_icon.ico');
 
     final menu = Menu(
@@ -77,13 +74,13 @@ Future<void> setTrayIcon( ) async {
   }
 }
 
-void main() async { 
+void main() async {
   await WidgetsFlutterBinding.ensureInitialized();
   // Lock orientation to portrait only
   await SystemChrome.setPreferredOrientations([
     DeviceOrientation.portraitUp,
     DeviceOrientation.portraitDown,
-  ]); 
+  ]);
   runApp(const MyApp());
 }
 
@@ -94,17 +91,20 @@ class MyApp extends StatefulWidget {
   State<MyApp> createState() => _MyAppState();
 }
 
-class _MyAppState extends State<MyApp> with TrayListener {  
+class _MyAppState extends State<MyApp> with TrayListener {
   @override
   void initState() {
     super.initState();
-    trayManager.addListener(this);
+    if (Platform.isWindows) {
+      trayManager.addListener(this);
+    }
     _initializeData();
   }
 
-  Future<void> _initializeData() async { 
+  Future<void> _initializeData() async {
     await setTrayIcon();
-  } 
+  }
+
   void onTrayMenuItemClick(MenuItem menuItem) {
     print('Clicked menu item key: ${menuItem.key}');
 
@@ -127,11 +127,12 @@ class _MyAppState extends State<MyApp> with TrayListener {
       case 'adblock':
         // Toggle settings
         print('Toggled setting: ${menuItem.key}');
-        break;  
-      default: 
+        break;
+      default:
         break;
     }
-  } 
+  }
+
   @override
   void onTrayIconMouseDown() {
     appWindow.show();
@@ -142,27 +143,23 @@ class _MyAppState extends State<MyApp> with TrayListener {
   void onTrayIconRightMouseDown() {
     print('Tray icon right clicked');
     trayManager.popUpContextMenu();
-  } 
+  }
+
   @override
-  Widget build(BuildContext context) { 
+  Widget build(BuildContext context) {
     return GetMaterialApp(
       debugShowCheckedModeBanner: false,
       title: 'Ton Ocean VPN',
       defaultTransition: Transition.rightToLeft,
-      themeMode: ThemeMode.dark, 
+      themeMode: ThemeMode.dark,
       darkTheme: AppTheme.darkTheme,
       builder: (context, child) {
         if (Platform.isWindows) {
-        return Column( 
-            children: [
-              CustomTitleBar(),
-                Expanded(child: child!),
-              ], 
-          );
+          return Column(children: [CustomTitleBar(), Expanded(child: child!)]);
         }
         return child!;
       },
-      home:  const Splash(), 
+      home: const Splash(),
     );
   }
-} 
+}

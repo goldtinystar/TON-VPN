@@ -86,65 +86,37 @@ class _KeyagreementState extends State<Keyagreement> {
                   MainAxisSize
                       .min, // Automatically adjust height based on content
               children: [
-                Text.rich(
-                  TextSpan(
-                    children: [
-                      TextSpan(
-                        text: MultiLanguage.Translate(
-                          "accept_by",
-                          defaultText: "By accepting",
-                        ),
-                        style: TextStyle(
-                          color: const Color(0xFF636363),
-                          fontSize: 12,
-                          fontWeight: FontWeight.w400,
-                          height: 1.50,
-                        ),
+                MultiLanguage.TranslateWithWidgets(
+                  "accept_terms",
+                  defaultText:
+                      "By accepting, you __accept_button__ to our __privacy_policy__ and Terms of Service.",
+                  widgetReplace: {
+                    "__accept_button__": Text(
+                      MultiLanguage.Translate("Accept", defaultText: "Accept"),
+                      style: TextStyle(
+                        fontWeight: FontWeight.w700,
+                        color: const Color(0xFF636363),
+                        height: 1.5,
+                        fontSize: 12,
                       ),
-                      TextSpan(
-                        text: MultiLanguage.Translate(
-                          "our_privacy_comitment",
-                          defaultText: "Our Privacy Commitment",
-                        ),
-                        style: TextStyle(
-                          color: const Color(0xFF636363),
-                          fontSize: 12,
-                          fontWeight: FontWeight.w700,
-                          height: 1.50,
-                        ),
+                    ),
+                    "__privacy_policy__": Text(
+                      MultiLanguage.Translate(
+                        "Privacy Policy",
+                        defaultText: "Privacy Policy",
                       ),
-                      TextSpan(
-                        text: MultiLanguage.Translate("and" , defaultText: "and"),
-                        style: TextStyle(
-                          color: const Color(0xFF636363),
-                          fontSize: 12,
-                          fontWeight: FontWeight.w400,
-                          height: 1.50,
-                        ),
+                      style: TextStyle(
+                        fontWeight: FontWeight.w700,
+                        color: const Color(0xFF636363),
                       ),
-                      TextSpan(
-                        text:
-                            MultiLanguage.Translate("terms_of_service" , defaultText: "Terms of Service"),
-                        style: TextStyle(
-                          color: const Color(0xFF636363),
-                          fontSize: 12,
-                          fontWeight: FontWeight.w700,
-                          height: 1.50,
-                        ),
-                      ),
-                      TextSpan(
-                        text:
-                            MultiLanguage.Translate("accept_terms" , defaultText: "By accepting, you agree to our terms."),
-                        style: TextStyle(
-                          color: const Color(0xFF636363),
-                          fontSize: 12,
-                          fontWeight: FontWeight.w400,
-                          height: 1.50,
-                        ),
-                      ),
-                    ],
+                    ),
+                  },
+                  style: TextStyle(
+                    color: const Color(0xFF636363),
+                    fontSize: 12,
+                    fontWeight: FontWeight.w400,
+                    height: 1.50,
                   ),
-                  textAlign: TextAlign.center,
                 ),
                 SizedBox(height: 10),
                 Row(
@@ -164,7 +136,10 @@ class _KeyagreementState extends State<Keyagreement> {
                           ),
                         ),
                         child: Text(
-                          MultiLanguage.Translate("reject" , defaultText: "Reject"),
+                          MultiLanguage.Translate(
+                            "reject",
+                            defaultText: "Reject",
+                          ),
                           textAlign: TextAlign.center,
                           style: TextStyle(
                             color: Colors.white,
@@ -197,7 +172,10 @@ class _KeyagreementState extends State<Keyagreement> {
                           ],
                         ),
                         child: Text(
-                          MultiLanguage.Translate("Accept" , defaultText: "Accept"),
+                          MultiLanguage.Translate(
+                            "Accept",
+                            defaultText: "Accept",
+                          ),
                           textAlign: TextAlign.center,
                           style: TextStyle(
                             color: Colors.white,

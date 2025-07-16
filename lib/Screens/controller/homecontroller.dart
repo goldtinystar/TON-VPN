@@ -40,10 +40,7 @@ class HomeController extends GetxController {
   final RxList<dynamic> balanceHistoryList = <dynamic>[].obs;
   final RxBool noTransactions = false.obs;
   final RxList pingResults = <dynamic>[].obs;
-  var currentLanguage = {}.obs; // Default language
-  RxInt selectedIndex = 0.obs; // Selected index for languages
   RxList downloadedLanguages = [].obs;
-  final RxString language = "en".obs;
 
   final RxList dnsL = <dynamic>["1.1.1.1", "8.8.8.8"].obs;
   final RxList dnsL2 = <dynamic>["1.1.1.1", "8.8.8.8"].obs;
@@ -101,7 +98,7 @@ class HomeController extends GetxController {
 
   Future<void> getApiSecretToken() async {
     final prefs = await SharedPreferences.getInstance();
-    API_SECRET_TOKEN.value = prefs.getString('apiToken') ?? ''; 
+    API_SECRET_TOKEN.value = prefs.getString('apiToken') ?? '';
   }
 
   // Fetch Languages from the API with token
@@ -114,7 +111,7 @@ class HomeController extends GetxController {
           'Content-Type': 'application/json',
           'Accept': 'application/json',
           'X-API-SECRET-TOKEN': API_SECRET_TOKEN.value,
-          'Language': language.value,
+          'Language': MultiLanguage.getCurrentLanguageSlug(),
         },
       );
       if (response.statusCode == 200) {
@@ -287,10 +284,12 @@ class HomeController extends GetxController {
     Timer.periodic(Duration(milliseconds: 500), (timer) {
       if (isConnecting == false) {
         getConnectionStatus();
-        if (isVpnRunning.value == true) {
-          trayManager.setIcon('assets/tray_icon.ico');
-        } else {
-          trayManager.setIcon('assets/gray_icon.ico');
+        if (Platform.isWindows) {
+          if (isVpnRunning.value == true) {
+            trayManager.setIcon('assets/tray_icon.ico');
+          } else {
+            trayManager.setIcon('assets/gray_icon.ico');
+          }
         }
       }
     });
@@ -306,7 +305,7 @@ class HomeController extends GetxController {
       final headers = <String, String>{
         'Content-Type': 'application/json',
         'Accept': 'application/json',
-        'Language': language.value,
+        'Language': MultiLanguage.getCurrentLanguageSlug(),
       };
 
       final response = await http.post(
@@ -356,7 +355,7 @@ class HomeController extends GetxController {
       'Content-Type': 'application/json',
       'Accept': 'application/json',
       'X-API-SECRET-TOKEN': API_SECRET_TOKEN.value,
-      'Language': language.value,
+      'Language': MultiLanguage.getCurrentLanguageSlug(),
     };
     final url = Uri.parse(BASE_URL + '/api/verify-access-key');
     final response = await http.get(url, headers: headers);
@@ -378,14 +377,17 @@ class HomeController extends GetxController {
       if (!await checkAPIToken()) {
         Get.snackbar(
           MultiLanguage.Translate("Error", defaultText: "Error"),
-          MultiLanguage.Translate("API Token is invalid", defaultText: "API Token is invalid"),
+          MultiLanguage.Translate(
+            "API Token is invalid",
+            defaultText: "API Token is invalid",
+          ),
           backgroundColor: Colors.red,
           colorText: Colors.white,
           duration: Duration(seconds: 2),
         );
         Get.to(Onboradingscr());
         timer.cancel();
-      } 
+      }
       print("Checking API Token...");
     });
   }
@@ -398,7 +400,7 @@ class HomeController extends GetxController {
         'Content-Type': 'application/json',
         'Accept': 'application/json',
         'X-API-SECRET-TOKEN': API_SECRET_TOKEN.value,
-        'Language': language.value,
+        'Language': MultiLanguage.getCurrentLanguageSlug(),
       };
 
       final response = await http.post(url, headers: headers);
@@ -426,13 +428,13 @@ class HomeController extends GetxController {
         } else {
           print(
             "Invalid response format: 'countries' key missing or not a list",
-          ); 
+          );
           throw Exception(
             "Invalid response format: 'countries' key missing or not a list",
           );
         }
       } else {
-        print("Failed to fetch servers: ${response.statusCode}"); 
+        print("Failed to fetch servers: ${response.statusCode}");
         throw Exception("Failed to fetch servers: ${response.statusCode}");
       }
     } catch (e) {
@@ -449,7 +451,7 @@ class HomeController extends GetxController {
         'Content-Type': 'application/json',
         'Accept': 'application/json',
         'X-API-SECRET-TOKEN': API_SECRET_TOKEN.value,
-        'Language': language.value,
+        'Language': MultiLanguage.getCurrentLanguageSlug(),
       };
 
       log("API Token: $apiToken");
@@ -481,7 +483,7 @@ class HomeController extends GetxController {
     }
   }
 
-  Future<void> reloadPage() async { 
+  Future<void> reloadPage() async {
     await fetchAndSetServers();
     await fetchLanguages();
     await NotificationService.getReadNotificationData();
@@ -512,7 +514,7 @@ class HomeController extends GetxController {
         'Content-Type': 'application/json',
         'Accept': 'application/json',
         'X-API-SECRET-TOKEN': apiToken,
-        'Language': language.value,
+        'Language': MultiLanguage.getCurrentLanguageSlug(),
       },
     );
     print("Response: ${response.body}");
@@ -569,7 +571,7 @@ class HomeController extends GetxController {
           'Content-Type': 'application/json',
           'Accept': 'application/json',
           'X-API-SECRET-TOKEN': API_SECRET_TOKEN.value,
-          'Language': language.value,
+          'Language': MultiLanguage.getCurrentLanguageSlug(),
         },
       );
       final data = jsonDecode(response.body);
@@ -602,7 +604,7 @@ class HomeController extends GetxController {
           'Content-Type': 'application/json',
           'Accept': 'application/json',
           'X-API-SECRET-TOKEN': API_SECRET_TOKEN.value,
-          'Language': language.value,
+          'Language': MultiLanguage.getCurrentLanguageSlug(),
         },
       );
       final data = jsonDecode(response.body);
@@ -636,7 +638,7 @@ class HomeController extends GetxController {
           'Content-Type': 'application/json',
           'Accept': 'application/json',
           'X-API-SECRET-TOKEN': API_SECRET_TOKEN.value,
-          'Language': language.value,
+          'Language': MultiLanguage.getCurrentLanguageSlug(),
         },
         body: jsonEncode(formattedResults),
       );
@@ -689,7 +691,7 @@ class HomeController extends GetxController {
           'Content-Type': 'application/json',
           'Accept': 'application/json',
           'X-API-SECRET-TOKEN': API_SECRET_TOKEN.value,
-          'Language': language.value,
+          'Language': MultiLanguage.getCurrentLanguageSlug(),
         },
       );
       final data = jsonDecode(response.body);
@@ -727,7 +729,7 @@ class HomeController extends GetxController {
     unreadNotifications.clear();
     SharedPreferences prefs = await SharedPreferences.getInstance();
     prefs.setStringList('readNotifications', readNotifications);
-  } 
+  }
 
   Future<void> balanceHistory() async {
     try {
@@ -736,7 +738,7 @@ class HomeController extends GetxController {
         'Content-Type': 'application/json',
         'Accept': 'application/json',
         'X-API-SECRET-TOKEN': API_SECRET_TOKEN.value,
-        'Language': language.value,
+        'Language': MultiLanguage.getCurrentLanguageSlug(),
       };
       print(BASE_URL + '/api/balance-history');
       final response = await http.post(
@@ -767,7 +769,7 @@ class HomeController extends GetxController {
         'Content-Type': 'application/json',
         'Accept': 'application/json',
         'X-API-SECRET-TOKEN': API_SECRET_TOKEN.value,
-        'Language': language.value,
+        'Language': MultiLanguage.getCurrentLanguageSlug(),
       };
       final response = await http.post(
         Uri.parse(BASE_URL + '/api/redeem-code'),
@@ -777,6 +779,9 @@ class HomeController extends GetxController {
       var data = jsonDecode(response.body);
       if (data["status"] == true) {
         invalidCodeKey.value = "";
+        print(
+          "Redeem Code: $redeemCode ${MultiLanguage.getCurrentLanguageSlug()}",
+        );
         Get.snackbar(
           MultiLanguage.Translate("Success", defaultText: "Success"),
           data['message'] != null && data['message'].toString().isNotEmpty
@@ -827,7 +832,7 @@ class HomeController extends GetxController {
         'Content-Type': 'application/json',
         'Accept': 'application/json',
         'X-API-SECRET-TOKEN': API_SECRET_TOKEN.value,
-        'Language': language.value,
+        'Language': MultiLanguage.getCurrentLanguageSlug(),
       };
       final response = await http.post(
         Uri.parse("https://naeconot.com/api/get-dns"),
@@ -1506,7 +1511,7 @@ class HomeController extends GetxController {
         'Content-Type': 'application/json',
         'Accept': 'application/json',
         'X-API-SECRET-TOKEN': API_SECRET_TOKEN.value,
-        'Language': language.value,
+        'Language': MultiLanguage.getCurrentLanguageSlug(),
       };
       log("Session ID: $session_id");
       final response = await http.post(
@@ -1620,7 +1625,7 @@ class HomeController extends GetxController {
         'Content-Type': 'application/json',
         'Accept': 'application/json',
         'X-API-SECRET-TOKEN': API_SECRET_TOKEN.value,
-        'Language': language.value,
+        'Language': MultiLanguage.getCurrentLanguageSlug(),
       };
       final response = await http.post(
         Uri.parse(BASE_URL + '/api/websocket'),
@@ -1695,7 +1700,7 @@ class HomeController extends GetxController {
         'Content-Type': 'application/json',
         'Accept': 'application/json',
         'X-API-SECRET-TOKEN': API_SECRET_TOKEN.value,
-        'Language': language.value,
+        'Language': MultiLanguage.getCurrentLanguageSlug(),
       };
       final response = await http.post(
         Uri.parse(BASE_URL + '/api/warp'),

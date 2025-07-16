@@ -5,6 +5,7 @@ import 'package:ton/Service/MultiLanaugeService.dart';
 import 'package:ton/theme/theme.dart';
 import 'package:flutter/material.dart';
 import '../../controller/homecontroller.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 class Newendpoint extends StatefulWidget {
   const Newendpoint({super.key});
@@ -236,12 +237,27 @@ class _NewendpointState extends State<Newendpoint> {
             Center(
               child: Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 26.0),
-                child: Text(
-                  MultiLanguage.Translate(
-                    "endpoint_info",
-                    defaultText:
-                        "You can get new endpoint address from Ton Ocean website.",
-                  ),
+                child: MultiLanguage.TranslateWithWidgets(
+                  "endpoint_info",
+                  defaultText:
+                      "You can get new endpoint address from __website_link__ website.",
+                  widgetReplace: {
+                    "__website_link__": GestureDetector(
+                      onTap: () {
+                        launchUrl(Uri.parse("https://tonocean.com"));
+                      },
+                      child: Text(
+                        "Ton Ocean",
+                        style: TextStyle(
+                          fontWeight: FontWeight.w700,
+                          color: const Color(0xFF777777),
+                          decoration: TextDecoration.underline,
+                          decorationColor: const Color(0xFF777777),
+                          fontSize: 11,
+                        ),
+                      ),
+                    ),
+                  },
                   style: TextStyle(
                     color: const Color(0xFF777777),
                     fontSize: 11,

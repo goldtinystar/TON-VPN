@@ -190,14 +190,16 @@ class _RadeemcodeState extends State<Radeemcode> {
             SizedBox(height: 10),
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 24.0),
-              child: Text(
-                controller.invalidCodeKey.value,
-                style: TextStyle(
-                  color: Colors.red,
+              child: Obx(() {
+                return Text(
+                  controller.invalidCodeKey.value,
+                  style: TextStyle(
+                    color: Colors.red,
                   fontSize: 12,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
+                    fontWeight: FontWeight.w600,
+                  ),
+                );
+              }),
             ),
           ],
         ),

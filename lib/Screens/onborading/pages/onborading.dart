@@ -6,6 +6,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:ton/Screens/controller/homecontroller.dart';
 import 'package:ton/Screens/Home/ui/home.dart';
 import 'package:ton/Screens/Account/pages/differentkey.dart';
+import 'package:ton/Service/MultiLanaugeService.dart';
 import 'package:ton/theme/theme.dart';
 
 class Onboradingscr extends StatefulWidget {
@@ -27,21 +28,27 @@ class _OnboradingscrState extends State<Onboradingscr> {
     List onboardData = [
       {
         "image": "assets/amico.png",
-        "title":
-            controller.currentLanguage['secure_browsing'] ??
-            "Secure Browsing\nWith No Limits",
-        "subtitle":
-            controller.currentLanguage['vpn_safety'] ??
-            "With Our encrypted VPN tunnel, your data stay safe, even over public or untrusted Internet connections.",
+        "title": MultiLanguage.Translate(
+          "secure_browsing",
+          defaultText: "Secure Browsing\nWith No Limits",
+        ),
+        "subtitle": MultiLanguage.Translate(
+          "vpn_safety",
+          defaultText:
+              "With Our encrypted VPN tunnel, your data stay safe, even over public or untrusted Internet connections.",
+        ),
       },
       {
         "image": "assets/rafiki.png",
-        "title":
-            controller.currentLanguage['secure_browsing'] ??
-            "Secure Browsing\nWith No Limits",
-        "subtitle":
-            controller.currentLanguage['vpn_safety'] ??
-            "With Our encrypted VPN tunnel, your data stay safe, even over public or untrusted Internet connections.",
+        "title": MultiLanguage.Translate(
+          "secure_browsing",
+          defaultText: "Secure Browsing\nWith No Limits",
+        ),
+        "subtitle": MultiLanguage.Translate(
+          "vpn_safety",
+          defaultText:
+              "With Our encrypted VPN tunnel, your data stay safe, even over public or untrusted Internet connections.",
+        ),
       },
     ];
     return Scaffold(
@@ -158,7 +165,7 @@ class _OnboradingscrState extends State<Onboradingscr> {
                   onTap: () async {
                     final prefs = await SharedPreferences.getInstance();
                     await prefs.setBool('onboard', true);
-                    await controller.createAccountAndKey(); 
+                    await controller.createAccountAndKey();
                     Get.to(
                       Home(),
                       transition: Transition.fadeIn,
@@ -166,9 +173,10 @@ class _OnboradingscrState extends State<Onboradingscr> {
                     );
                   },
                   child: Button(
-                    text:
-                        controller.currentLanguage["create_account"] ??
-                        "Create An Accounts",
+                    text: MultiLanguage.Translate(
+                      "create_account",
+                      defaultText: "Create An Accounts",
+                    ),
                   ),
                 ),
                 SizedBox(height: 20),
@@ -181,8 +189,10 @@ class _OnboradingscrState extends State<Onboradingscr> {
                     );
                   },
                   child: Text(
-                    controller.currentLanguage["use_different_key"] ??
-                        'Use Different Key',
+                    MultiLanguage.Translate(
+                      "use_different_key",
+                      defaultText: "Use Different Key",
+                    ),
                     textAlign: TextAlign.center,
                     style: TextStyle(
                       color: AppColors.primary,

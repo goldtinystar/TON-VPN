@@ -406,9 +406,9 @@ class _ManagedeviceState extends State<Managedevice> {
                         children: [
                           Text(
                             MultiLanguage.Translate(
-                              'En Fazla 5 adet etkin bağlı cihazınız olabilir.',
+                              'max_devices',
                               defaultText:
-                                  'En Fazla 5 adet etkin bağlı cihazınız olabilir.',
+                                  'You can have up to 5 active connected devices.',
                             ),
                             style: TextStyle(
                               color: const Color(0xFF777777),
