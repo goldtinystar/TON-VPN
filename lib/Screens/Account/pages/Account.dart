@@ -89,12 +89,13 @@ class _AccountState extends State<Account> {
                   ],
                 ),
               ),
-              SizedBox(height: 26),
+              // SizedBox(height: 26),
 
               Expanded(
                 child: SingleChildScrollView(
                   child: Column(
                     children: [
+                      SizedBox(height: 26),
                       Padding(
                         padding: const EdgeInsets.symmetric(horizontal: 24),
                         child: GestureDetector(
