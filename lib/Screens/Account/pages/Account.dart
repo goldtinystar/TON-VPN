@@ -311,14 +311,16 @@ class _AccountState extends State<Account> {
                         ),
                       ),
                       SizedBox(height: 12),
-                      Obx(() => Visibility(
-                        visible: VPNConnectionService.status.value == VPNStatus.disconnected,
-                        child: Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 24),
-                          child: GestureDetector(
-                            onTap: () {
-                              Get.to(() => Differentkey());
-                            },
+                      Obx(() => Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 24),
+                        child: GestureDetector(
+                          onTap: VPNConnectionService.status.value == VPNStatus.connected 
+                              ? () {
+                                  Get.to(() => Differentkey());
+                                }
+                              : null,
+                          child: Opacity(
+                            opacity: VPNConnectionService.status.value == VPNStatus.connected ? 1.0 : 0.5,
                             child: Container(
                               width: double.infinity,
                               height: 56,
@@ -364,7 +366,7 @@ class _AccountState extends State<Account> {
                                         clipBehavior: Clip.antiAlias,
                                         decoration: BoxDecoration(),
                                         child: Image.asset(
-                                          'assets/mingcute_right-line.png',
+                                        'assets/mingcute_right-line.png',
                                         ),
                                       ),
                                     ],
