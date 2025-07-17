@@ -11,6 +11,7 @@ import 'package:ton/Screens/controller/homecontroller.dart' show HomeController;
 import 'package:ton/Screens/Account/pages/differentkey.dart';
 import 'package:ton/Service/MultiLanaugeService.dart';
 import 'package:ton/theme/theme.dart';
+import 'package:ton/Service/VPNService.dart';
 
 class Account extends StatefulWidget {
   const Account({super.key});
@@ -310,64 +311,70 @@ class _AccountState extends State<Account> {
                         ),
                       ),
                       SizedBox(height: 12),
-                      Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 24),
-                        child: GestureDetector(
-                          onTap: () {
-                            Get.to(() => Differentkey());
-                          },
-                          child: Container(
-                            width: double.infinity,
-                            height: 56,
-                            padding: const EdgeInsets.symmetric(horizontal: 16),
-                            decoration: ShapeDecoration(
-                              color: Colors.white,
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(16),
+                      Obx(() => Visibility(
+                        visible: VPNConnectionService.status.value == VPNStatus.disconnected,
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 24),
+                          child: GestureDetector(
+                            onTap: () {
+                              Get.to(() => Differentkey());
+                            },
+                            child: Container(
+                              width: double.infinity,
+                              height: 56,
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 16,
                               ),
-                              shadows: [
-                                BoxShadow(
-                                  color: Color(0x0C000000),
-                                  blurRadius: 12,
-                                  offset: Offset(0, 8),
-                                  spreadRadius: 0,
+                              decoration: ShapeDecoration(
+                                color: Colors.white,
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(16),
                                 ),
-                              ],
-                            ),
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                              crossAxisAlignment: CrossAxisAlignment.center,
-                              children: [
-                                Text(
-                                  MultiLanguage.Translate(
-                                    "use_different_key",
-                                    defaultText: "Use Different Key",
+                                shadows: [
+                                  BoxShadow(
+                                    color: Color(0x0C000000),
+                                    blurRadius: 12,
+                                    offset: Offset(0, 8),
+                                    spreadRadius: 0,
                                   ),
-                                  style: TextStyle(
-                                    color: AppColors.secondary,
-                                    fontSize: 16,
-                                    fontWeight: FontWeight.w600,
-                                  ),
-                                ),
-                                Row(
-                                  children: [
-                                    Container(
-                                      width: 24,
-                                      height: 24,
-                                      clipBehavior: Clip.antiAlias,
-                                      decoration: BoxDecoration(),
-                                      child: Image.asset(
-                                        'assets/mingcute_right-line.png',
-                                      ),
+                                ],
+                              ),
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                mainAxisAlignment:
+                                    MainAxisAlignment.spaceBetween,
+                                crossAxisAlignment: CrossAxisAlignment.center,
+                                children: [
+                                  Text(
+                                    MultiLanguage.Translate(
+                                      "use_different_key",
+                                      defaultText: "Use Different Key",
                                     ),
-                                  ],
-                                ),
-                              ],
+                                    style: TextStyle(
+                                      color: AppColors.secondary,
+                                      fontSize: 16,
+                                      fontWeight: FontWeight.w600,
+                                    ),
+                                  ),
+                                  Row(
+                                    children: [
+                                      Container(
+                                        width: 24,
+                                        height: 24,
+                                        clipBehavior: Clip.antiAlias,
+                                        decoration: BoxDecoration(),
+                                        child: Image.asset(
+                                          'assets/mingcute_right-line.png',
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ],
+                              ),
                             ),
                           ),
                         ),
-                      ),
+                      )),
                       SizedBox(height: 12),
                       Padding(
                         padding: const EdgeInsets.symmetric(horizontal: 24),
