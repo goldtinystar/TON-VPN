@@ -3,6 +3,7 @@ import 'package:get/get.dart';
 import 'package:http/http.dart' as http;
 import 'package:fluttertoast/fluttertoast.dart';
 import 'package:flutter/material.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:ton/Service/MultiLanaugeService.dart';
 import 'package:ton/Service/utils.dart';
 
@@ -19,7 +20,95 @@ class VPNConnectionService {
   static Rx<String> price = "".obs;
   static Rx<String> estimated_remaining_traffic = "".obs;
 
+  static Rx<String> session_id = "".obs;
+
   static Rx<String> ping_connectivity = "".obs;
+
+  // Initialize SharedPreferences and load saved values
+  static Future<void> initialize() async {
+    await loadFromSharedPreferences();
+
+    // Listen to changes and save automatically
+    type.listen((value) async {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setString('vpn_type', type.value.name);
+      session_id.value = ""; 
+    });
+    adblock.listen((value) async {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setBool('vpn_adblock', adblock.value);
+      session_id.value = ""; 
+    });
+    country_slug.listen((value) async {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setString('vpn_country_slug', country_slug.value);
+      session_id.value = ""; 
+    });
+    price.listen((value) async {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setString('vpn_price', price.value); 
+    });
+    estimated_remaining_traffic.listen((value) async {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setString('vpn_estimated_remaining_traffic', estimated_remaining_traffic.value); 
+    });
+    session_id.listen((value) async {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setString('vpn_session_id', session_id.value);
+    });
+  }
+
+  // Load values from SharedPreferences
+  static Future<void> loadFromSharedPreferences() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      // Load VPN type
+      final typeString = prefs.getString('vpn_type');
+      if (typeString != null) {
+        type.value = VPNType.values.firstWhere(
+          (e) => e.name == typeString,
+          orElse: () => VPNType.shadowsocks,
+        );
+      }
+
+      // Load adblock setting
+      adblock.value = prefs.getBool('vpn_adblock') ?? false;
+
+      // Load country slug
+      country_slug.value = prefs.getString('vpn_country_slug') ?? "";
+
+      // Load price
+      price.value = prefs.getString('vpn_price') ?? "";
+
+      // Load estimated remaining traffic
+      estimated_remaining_traffic.value =
+          prefs.getString('vpn_estimated_remaining_traffic') ?? "";
+
+      // Load ping connectivity
+      ping_connectivity.value = prefs.getString('vpn_ping_connectivity') ?? "";
+
+      // Load session id
+      session_id.value = prefs.getString('vpn_session_id') ?? "";
+    } catch (e) {
+      print('Error loading VPN status from SharedPreferences: $e');
+    }
+  }
+
+  // Clear all saved values
+  static Future<void> clearSharedPreferences() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.remove('vpn_type');
+      await prefs.remove('vpn_adblock');
+      await prefs.remove('vpn_country_slug');
+      await prefs.remove('vpn_price');
+      await prefs.remove('vpn_estimated_remaining_traffic');
+      await prefs.remove('vpn_ping_connectivity');
+      await prefs.remove('vpn_session_id');
+    } catch (e) {
+      print('Error clearing VPN status from SharedPreferences: $e');
+    }
+  }
 
   static getConnectionConfig(String country_slug, {int session_id = 0}) async {
     dynamic data = {"inbounds": ""};
@@ -106,7 +195,8 @@ class VPNConnectionService {
           price.value = data['shadowsocks']['price']['gb_price'];
           estimated_remaining_traffic.value =
               data['shadowsocks']['price']['gb_estimated_remaining_traffic'];
-          ping_connectivity.value = data['shadowsocks']['ping_config']['connectivity'];
+          ping_connectivity.value =
+              data['shadowsocks']['ping_config']['connectivity'];
           return data['shadowsocks'];
         } else {
           Fluttertoast.showToast(
@@ -181,7 +271,8 @@ class VPNConnectionService {
           price.value = data['websocket']['price']['gb_price'];
           estimated_remaining_traffic.value =
               data['websocket']['price']['gb_estimated_remaining_traffic'];
-          ping_connectivity.value = data['websocket']['ping_config']['connectivity'];
+          ping_connectivity.value =
+              data['websocket']['ping_config']['connectivity'];
         }
         return data['websocket'];
       } else {

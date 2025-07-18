@@ -28,7 +28,7 @@ class _DifferentkeyState extends State<Differentkey> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
+    return Obx(() => Scaffold(
       body: Column(
         children: [
           SizedBox(height: 60),
@@ -76,7 +76,7 @@ class _DifferentkeyState extends State<Differentkey> {
                 ),
                 GestureDetector(
                   onTap: () async {
-                    if (VPNConnectionService.status.value != VPNStatus.connected) {
+                    if (VPNConnectionService.status.value != VPNStatus.disconnected) {
                       // Show Snackbar to show user to disconnect vpn first
                       Get.snackbar(
                         MultiLanguage.Translate("Error" , defaultText: "Error"),
@@ -241,7 +241,7 @@ class _DifferentkeyState extends State<Differentkey> {
           ),
         ],
       ),
-    );
+    ));
   }
 }
 

@@ -368,7 +368,7 @@ class HomeController extends GetxController {
   }
 
   Future<void> checkingAPIToken() async {
-    Timer.periodic(Duration(milliseconds: 10000), (timer) async {
+    Timer.periodic(Duration(milliseconds: 5000), (timer) async {
       if (!await checkAPIToken()) {
         Get.snackbar(
           MultiLanguage.Translate("Error", defaultText: "Error"),
@@ -380,8 +380,8 @@ class HomeController extends GetxController {
           colorText: Colors.white,
           duration: Duration(seconds: 2),
         );
-        Get.to(Onboradingscr());
         timer.cancel();
+        Get.to(Onboradingscr());
       }
       print("Checking API Token...");
     });
@@ -1050,34 +1050,27 @@ class HomeController extends GetxController {
     return outbounds;
   }
 
-  connectVPN({int session_ids = 0}) async {
+  connectVPN() async {
     try {
       var chiper, chipher1 = "";
       var endpoint, endpoint1 = "";
       var secret, secret1 = "";
       var port, port1 = 443;
       var serverName, serverName1 = "";
-      Map<String, dynamic> configData = {};
-      var session_id = 0;
-      VPNConnectionService.status.value = VPNStatus.connecting;
-      if (session_ids != 0) {
-        session_id = session_ids;
-        log("Using provided session ID: $session_id");
-      }
+      Map<String, dynamic> configData = {}; 
+      VPNConnectionService.status.value = VPNStatus.connecting; 
       if (VPNConnectionService.type.value == VPNType.shadowsocks) {
         log(
           " Current Country ${servers[0].countries![selectedServerIndex.value].countrySlug!}",
         );
         var data = await getShadowSocksConfig(
-          servers[0].countries![selectedServerIndex.value].countrySlug!,
-          session_id: session_id,
+          servers[0].countries![selectedServerIndex.value].countrySlug!
         );
         if (data != null) {
           chiper = data['exit']['cipher'];
           endpoint = data['exit']['endpoint'].toString().split(":")[0];
           port = int.parse(data['exit']['endpoint'].toString().split(":")[1]);
-          secret = data['exit']['secret'];
-          session_id = data['session']['id'] ?? 0;
+          secret = data['exit']['secret']; 
           if (data['entry'] != null) {
             configData = data as Map<String, dynamic>;
           }
@@ -1089,8 +1082,7 @@ class HomeController extends GetxController {
         }
       } else if (VPNConnectionService.type.value == VPNType.websocket) {
         var data = await getWebSocket(
-          servers[0].countries![selectedServerIndex.value].countrySlug!,
-          session_id: session_id,
+          servers[0].countries![selectedServerIndex.value].countrySlug!
         );
         if (data != null) {
           chiper = data['exit']['cipher'];
@@ -1098,8 +1090,7 @@ class HomeController extends GetxController {
           log("Server Name: $serverName");
           endpoint = data['exit']['endpoint'].toString().split(":")[0];
           port = int.parse(data['exit']['endpoint'].toString().split(":")[1]);
-          secret = data['exit']['secret'];
-          session_id = data['session']['id'] ?? 0;
+          secret = data['exit']['secret']; 
 
           if (data['entry'] != null) {
             chipher1 = data['entry']['cipher'];
@@ -1117,15 +1108,13 @@ class HomeController extends GetxController {
         }
       } else if (VPNConnectionService.type.value == VPNType.warp) {
         var data = await getWrap(
-          servers[0].countries![selectedServerIndex.value].countrySlug!,
-          session_id: session_id,
+          servers[0].countries![selectedServerIndex.value].countrySlug!
         );
         if (data != null) {
           chiper = data['exit']['cipher'];
           endpoint = data['exit']['endpoint'].toString().split(":")[0];
           port = int.parse(data['exit']['endpoint'].toString().split(":")[1]);
-          secret = data['exit']['secret'];
-          session_id = data['session']['id'] ?? 0;
+          secret = data['exit']['secret']; 
           if (data['entry'] != null) {
             configData = data as Map<String, dynamic>;
           }
@@ -1172,6 +1161,7 @@ class HomeController extends GetxController {
         VPNConnectionService.status.value = VPNStatus.connected;
         log("Network Test Passed");
       } else {
+        VPNConnectionService.session_id.value = "";
         log("Network Test Failed");
         Fluttertoast.showToast(
           msg: MultiLanguage.Translate(
@@ -1186,7 +1176,7 @@ class HomeController extends GetxController {
         vpnService.disconnect();
         isVpnRunning.value = false;
         VPNConnectionService.status.value = VPNStatus.disconnected;
-        connectNextSession(session_id);
+        connectNextSession();
       }
     } catch (e) {
       log("Error toggling connection: $e");
@@ -1199,7 +1189,7 @@ class HomeController extends GetxController {
     VPNConnectionService.status.value = VPNStatus.disconnected;
   }
 
-  connectNextSession(session_id) async {
+  connectNextSession() async {
     log("isConnecting: ${isConnecting.value}");
     if (isConnecting.value == false) {
       log("Already connecting, skipping next session connection");
@@ -1214,8 +1204,7 @@ class HomeController extends GetxController {
     var secret, secret1 = "";
     var port, port1 = 443;
     var serverName, serverName1 = "";
-    Map<String, dynamic> configData = {};
-    var session_id1 = 0;
+    Map<String, dynamic> configData = {}; 
     VPNConnectionService.status.value = VPNStatus.connecting;
     isConnecting.value = true;
     if (VPNConnectionService.type.value == VPNType.shadowsocks) {
@@ -1223,15 +1212,13 @@ class HomeController extends GetxController {
         " Current Country ${servers[0].countries![selectedServerIndex.value].countrySlug!}",
       );
       var data = await getShadowSocksConfig(
-        servers[0].countries![selectedServerIndex.value].countrySlug!,
-        session_id: session_id,
+        servers[0].countries![selectedServerIndex.value].countrySlug!
       );
       if (data != null) {
         chiper = data['exit']['cipher'];
         endpoint = data['exit']['endpoint'].toString().split(":")[0];
         port = int.parse(data['exit']['endpoint'].toString().split(":")[1]);
         secret = data['exit']['secret'];
-        session_id1 = session_id;
         if (data['entry'] != null) {
           configData = data as Map<String, dynamic>;
         }
@@ -1243,8 +1230,7 @@ class HomeController extends GetxController {
       }
     } else if (selectedVpnType.value == VPNType.websocket) {
       var data = await getWebSocket(
-        servers[0].countries![selectedServerIndex.value].countrySlug!,
-        session_id: session_id,
+        servers[0].countries![selectedServerIndex.value].countrySlug!
       );
       if (data != null) {
         chiper = data['exit']['cipher'];
@@ -1252,8 +1238,7 @@ class HomeController extends GetxController {
         log("Server Name: $serverName");
         endpoint = data['exit']['endpoint'].toString().split(":")[0];
         port = int.parse(data['exit']['endpoint'].toString().split(":")[1]);
-        secret = data['exit']['secret'];
-        session_id1 = session_id;
+        secret = data['exit']['secret']; 
 
         if (data['entry'] != null) {
           chipher1 = data['entry']['cipher'];
@@ -1269,15 +1254,13 @@ class HomeController extends GetxController {
       }
     } else if (selectedVpnType.value == VPNType.warp) {
       var data = await getWrap(
-        servers[0].countries![selectedServerIndex.value].countrySlug!,
-        session_id: session_id,
+        servers[0].countries![selectedServerIndex.value].countrySlug!
       );
       if (data != null) {
         chiper = data['exit']['cipher'];
         endpoint = data['exit']['endpoint'].toString().split(":")[0];
         port = int.parse(data['exit']['endpoint'].toString().split(":")[1]);
-        secret = data['exit']['secret'];
-        session_id1 = session_id;
+        secret = data['exit']['secret']; 
         if (data['entry'] != null) {
           configData = data as Map<String, dynamic>;
         }
@@ -1320,6 +1303,7 @@ class HomeController extends GetxController {
       isConnecting.value = false;
       log("Network Test Passed");
     } else {
+      VPNConnectionService.session_id.value = "";
       Fluttertoast.showToast(
         msg: MultiLanguage.Translate(
           "Again Network Connection Failed Retrying to Connect",
@@ -1333,18 +1317,17 @@ class HomeController extends GetxController {
       vpnService.disconnect();
       isVpnRunning.value = false;
       vpnStatus.value = "Disconnected";
-      connectNextSession(session_id1);
+      connectNextSession();
     }
   }
 
-  connectNextSession2(session_id) async {
+  connectNextSession2() async {
     var chiper, chipher1 = "";
     var endpoint, endpoint1 = "";
     var secret, secret1 = "";
     var port, port1 = 443;
     var serverName, serverName1 = "";
-    Map<String, dynamic> configData = {};
-    var session_id1 = 0;
+    Map<String, dynamic> configData = {}; 
     vpnStatus.value = "Connecting";
     isConnecting.value = true;
     if (selectedVpnType.value == VPNType.shadowsocks) {
@@ -1358,8 +1341,7 @@ class HomeController extends GetxController {
         chiper = data['exit']['cipher'];
         endpoint = data['exit']['endpoint'].toString().split(":")[0];
         port = int.parse(data['exit']['endpoint'].toString().split(":")[1]);
-        secret = data['exit']['secret'];
-        session_id1 = data['session']['id'] ?? 0;
+        secret = data['exit']['secret']; 
         if (data['entry'] != null) {
           configData = data as Map<String, dynamic>;
         }
@@ -1379,8 +1361,7 @@ class HomeController extends GetxController {
         log("Server Name: $serverName");
         endpoint = data['exit']['endpoint'].toString().split(":")[0];
         port = int.parse(data['exit']['endpoint'].toString().split(":")[1]);
-        secret = data['exit']['secret'];
-        session_id1 = data['session']['id'] ?? 0;
+        secret = data['exit']['secret']; 
 
         if (data['entry'] != null) {
           chipher1 = data['entry']['cipher'];
@@ -1402,8 +1383,7 @@ class HomeController extends GetxController {
         chiper = data['exit']['cipher'];
         endpoint = data['exit']['endpoint'].toString().split(":")[0];
         port = int.parse(data['exit']['endpoint'].toString().split(":")[1]);
-        secret = data['exit']['secret'];
-        session_id1 = data['session']['id'] ?? 0;
+        secret = data['exit']['secret']; 
         if (data['entry'] != null) {
           configData = data as Map<String, dynamic>;
         }
@@ -1449,6 +1429,7 @@ class HomeController extends GetxController {
       log("Network Test Passed");
     } else {
       VPNConnectionService.status.value = VPNStatus.disconnected;
+      VPNConnectionService.session_id.value = "";
       Fluttertoast.showToast(
         msg: "3 Times Network Connection Failed",
         backgroundColor: Colors.red,
@@ -1493,7 +1474,7 @@ class HomeController extends GetxController {
     }
   }
 
-  getShadowSocksConfig(String country_slug, {int session_id = 0}) async {
+  getShadowSocksConfig(String country_slug) async {
     try {
       final apiToken = await getApiToken();
       var headers = <String, String>{
@@ -1501,16 +1482,15 @@ class HomeController extends GetxController {
         'Accept': 'application/json',
         'X-API-SECRET-TOKEN': API_SECRET_TOKEN.value,
         'Language': MultiLanguage.getCurrentLanguageSlug(),
-      };
-      log("Session ID: $session_id");
+      }; 
       final response = await http.post(
         Uri.parse(BASE_URL + "/api/shadowsocks"),
         headers: headers,
         body:
-            session_id != 0
+            VPNConnectionService.session_id.value.isNotEmpty
                 ? jsonEncode({
                   "country_slug": country_slug,
-                  "session_id": session_id,
+                  "session_id": VPNConnectionService.session_id.value,
                 })
                 : jsonEncode({"country_slug": country_slug}),
       );
@@ -1547,6 +1527,8 @@ class HomeController extends GetxController {
                   .toString();
           VPNConnectionService.ping_connectivity.value =
               data['shadowsocks']['ping_config']['connectivity'];
+          VPNConnectionService.session_id.value =
+              data['shadowsocks']['session']['id'].toString();
           return data['shadowsocks'];
         } else {
           Fluttertoast.showToast(
@@ -1602,7 +1584,7 @@ class HomeController extends GetxController {
     }
   }
 
-  getWebSocket(String country_slug, {int session_id = 0}) async {
+  getWebSocket(String country_slug) async {
     try {
       final apiToken = await getApiToken();
       var headers = <String, String>{
@@ -1615,10 +1597,10 @@ class HomeController extends GetxController {
         Uri.parse(BASE_URL + '/api/websocket'),
         headers: headers,
         body:
-            session_id != 0
+            VPNConnectionService.session_id.value.isNotEmpty
                 ? jsonEncode({
                   "country_slug": country_slug,
-                  "session_id": session_id,
+                  "session_id": VPNConnectionService.session_id.value,
                 })
                 : jsonEncode({"country_slug": country_slug}), // Example payload
       );
@@ -1633,9 +1615,8 @@ class HomeController extends GetxController {
                   .toString();
           VPNConnectionService.ping_connectivity.value =
               data['websocket']?['ping_config']?['connectivity'] ?? "";
-          print(
-            "Ping Connectivity: ${VPNConnectionService.ping_connectivity.value}",
-          );
+          VPNConnectionService.session_id.value =
+              data['websocket']['session']['id'].toString(); 
         }
         return data['websocket'];
       } else {
@@ -1672,7 +1653,7 @@ class HomeController extends GetxController {
     }
   }
 
-  getWrap(String country_slug, {int session_id = 0}) async {
+  getWrap(String country_slug) async {
     try {
       final apiToken = await getApiToken();
       var headers = <String, String>{
@@ -1685,10 +1666,10 @@ class HomeController extends GetxController {
         Uri.parse(BASE_URL + '/api/warp'),
         headers: headers,
         body:
-            session_id != 0
+            VPNConnectionService.session_id.value.isNotEmpty
                 ? jsonEncode({
                   "country_slug": country_slug,
-                  "session_id": session_id,
+                  "session_id": VPNConnectionService.session_id.value,
                 })
                 : jsonEncode({"country_slug": country_slug}), // Example payload
       );
@@ -1703,6 +1684,8 @@ class HomeController extends GetxController {
                   .toString();
           VPNConnectionService.ping_connectivity.value =
               data['warp']['ping_config']['connectivity'];
+          VPNConnectionService.session_id.value =
+              data['warp']['session']['id'].toString();
         }
         return data['warp'];
       } else {

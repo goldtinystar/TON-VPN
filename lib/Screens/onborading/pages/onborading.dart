@@ -80,14 +80,16 @@ class _OnboradingscrState extends State<Onboradingscr> {
                           child: Image.asset(onboardData[index]['image']),
                         ),
                         SizedBox(height: 20),
-                        Text(
-                          onboardData[index]['title'],
-                          textAlign: TextAlign.start,
-                          style: TextStyle(
-                            fontFamily: 'InterBold',
-                            color: Colors.black,
-                            fontSize: 30,
-                            fontWeight: FontWeight.w700,
+                        Center(
+                          child: Text(
+                            onboardData[index]['title'],
+                            textAlign: TextAlign.start,
+                            style: TextStyle(
+                              fontFamily: 'InterBold',
+                              color: Colors.black,
+                              fontSize: 30,
+                              fontWeight: FontWeight.w700,
+                            ),
                           ),
                         ),
                         SizedBox(height: 20),

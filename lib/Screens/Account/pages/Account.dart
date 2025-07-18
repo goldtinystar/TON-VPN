@@ -314,13 +314,13 @@ class _AccountState extends State<Account> {
                       Obx(() => Padding(
                         padding: const EdgeInsets.symmetric(horizontal: 24),
                         child: GestureDetector(
-                          onTap: VPNConnectionService.status.value != VPNStatus.connected 
+                          onTap: VPNConnectionService.status.value == VPNStatus.disconnected 
                               ? () {
                                   Get.to(() => Differentkey());
                                 }
                               : null,
                           child: Opacity(
-                            opacity: VPNConnectionService.status.value != VPNStatus.connected
+                            opacity: VPNConnectionService.status.value == VPNStatus.disconnected
                              ? 1.0 : 0.5,
                             child: Container(
                               width: double.infinity,

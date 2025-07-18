@@ -5,6 +5,7 @@ import 'package:ton/Screens/Account/pages/newendpoint.dart';
 import 'package:ton/Service/MultiLanaugeService.dart';
 import 'package:ton/Service/NotificationService.dart';
 import 'package:ton/Service/utils.dart';
+import 'package:ton/Service/VPNService.dart';
 import 'package:ton/theme/theme.dart';
 import 'package:flutter/material.dart';
 import 'package:animate_do/animate_do.dart';
@@ -31,6 +32,10 @@ class _SplashState extends State<Splash> {
 
   Future<void> _navigateAfterSplash() async {
     await Future.delayed(Duration(seconds: 5));
+    
+    // Initialize VPN service and load saved preferences
+    await VPNConnectionService.initialize();
+    
     final isWorkingUrl = await homeController.isBaseUrlWorking();
     if (!isWorkingUrl) {
       Navigator.of(
