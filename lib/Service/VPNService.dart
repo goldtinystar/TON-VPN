@@ -1,11 +1,15 @@
 import 'dart:convert';
+import 'dart:io';
+import 'package:dart_ping/dart_ping.dart';
 import 'package:get/get.dart';
 import 'package:http/http.dart' as http;
-import 'package:fluttertoast/fluttertoast.dart';
-import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:ton/Service/MultiLanaugeService.dart';
 import 'package:ton/Service/utils.dart';
+import 'package:ton/Service/vpn_android_service.dart';
+import 'package:fluttertoast/fluttertoast.dart';
+import 'package:flutter/material.dart';
+import 'package:tray_manager/tray_manager.dart';
 
 enum VPNStatus { connected, disconnected, connecting, error }
 
@@ -20,42 +24,62 @@ class VPNConnectionService {
   static Rx<String> price = "".obs;
   static Rx<String> estimated_remaining_traffic = "".obs;
 
-  static Rx<String> session_id = "".obs;
-
   static Rx<String> ping_connectivity = "".obs;
+  static Rx<int> session_id = 0.obs;
+
+  static RxList<Map<String, dynamic>> dnsList = <Map<String, dynamic>>[].obs;
+
+  static Rxn<VPNService> vpnService = Rxn<VPNService>();
+
+  static Rx<String> ip_address = "".obs;
+
+  static const int TEST_PING_TIME = 5;
+  static const int TEST_PING_DELAY = 3;
 
   // Initialize SharedPreferences and load saved values
   static Future<void> initialize() async {
     await loadFromSharedPreferences();
 
     // Listen to changes and save automatically
+    status.listen((value) async {
+      if (Platform.isWindows) {
+        if (value == VPNStatus.connected) {
+          trayManager.setIcon('assets/tray_icon.ico');
+        } else {
+          trayManager.setIcon('assets/gray_icon.ico');
+        }
+      }
+    });
     type.listen((value) async {
       final prefs = await SharedPreferences.getInstance();
       await prefs.setString('vpn_type', type.value.name);
-      session_id.value = ""; 
     });
     adblock.listen((value) async {
       final prefs = await SharedPreferences.getInstance();
       await prefs.setBool('vpn_adblock', adblock.value);
-      session_id.value = ""; 
     });
     country_slug.listen((value) async {
       final prefs = await SharedPreferences.getInstance();
       await prefs.setString('vpn_country_slug', country_slug.value);
-      session_id.value = ""; 
     });
     price.listen((value) async {
       final prefs = await SharedPreferences.getInstance();
-      await prefs.setString('vpn_price', price.value); 
+      await prefs.setString('vpn_price', price.value);
     });
     estimated_remaining_traffic.listen((value) async {
       final prefs = await SharedPreferences.getInstance();
-      await prefs.setString('vpn_estimated_remaining_traffic', estimated_remaining_traffic.value); 
+      await prefs.setString(
+        'vpn_estimated_remaining_traffic',
+        estimated_remaining_traffic.value,
+      );
     });
-    session_id.listen((value) async {
-      final prefs = await SharedPreferences.getInstance();
-      await prefs.setString('vpn_session_id', session_id.value);
-    });
+    // Initialize VPNService clearly
+    if (Platform.isWindows) {
+    } else if (Platform.isAndroid) {
+      vpnService.value = Get.put<VPNService>(AndroidV2RayService());
+    } else {
+      throw Exception("Platform not supported");
+    }
   }
 
   // Load values from SharedPreferences
@@ -86,9 +110,6 @@ class VPNConnectionService {
 
       // Load ping connectivity
       ping_connectivity.value = prefs.getString('vpn_ping_connectivity') ?? "";
-
-      // Load session id
-      session_id.value = prefs.getString('vpn_session_id') ?? "";
     } catch (e) {
       print('Error loading VPN status from SharedPreferences: $e');
     }
@@ -104,268 +125,525 @@ class VPNConnectionService {
       await prefs.remove('vpn_price');
       await prefs.remove('vpn_estimated_remaining_traffic');
       await prefs.remove('vpn_ping_connectivity');
-      await prefs.remove('vpn_session_id');
     } catch (e) {
       print('Error clearing VPN status from SharedPreferences: $e');
     }
   }
 
-  static getConnectionConfig(String country_slug, {int session_id = 0}) async {
-    dynamic data = {"inbounds": ""};
-    if (type.value == VPNType.shadowsocks) {
-      try {
-        dynamic shadowsocksConfig = await getShadowSocksConfig(
-          country_slug,
-          session_id: session_id,
+  static getV2rayConfig() async {
+    // Check the ping times
+    await checkPingTimes();
+    // Get the dns
+    dynamic dns = await getDns();
+    // Get the inbounds
+    dynamic inbounds = await getInbounds();
+    // Get the outbounds
+    dynamic outbounds = await getOutbounds();
+    // Get the routing
+    dynamic routing = await getRouting();
+    // Get the policy
+    dynamic policy = await getPolicy();
+    return {
+      "dns": {"servers": dns},
+      "inbounds": inbounds,
+      "outbounds": outbounds,
+      "routing": routing,
+      "policy": policy,
+      "remark":
+          MultiLanguage.Translate(country_slug.value) + "(${session_id.value})",
+    };
+  }
+
+  static getIPAddress() async {
+    dynamic ips = "127.0.0.1";
+    return ip_address.value;
+  }
+
+  static getOutbounds() async {
+    dynamic outbounds = [];
+    dynamic config = await fetchConfig();
+    dynamic exit = config['exit'];
+    dynamic entries = config['entries'];
+
+    price.value = config["price"];
+    estimated_remaining_traffic.value = config["estimated_remaining_traffic"];
+    session_id.value = config["session_id"];
+    ping_connectivity.value = config["ping_connectivity"];
+
+    if (exit == null) {
+      throw Exception("No exit found");
+    }
+    outbounds.add(
+      await buildOutbounds(
+        exit["address"],
+        exit["port"],
+        exit["cipher"],
+        exit["secret"],
+        serverName: exit["url"] ?? "",
+        nextHop: exit["next_hop"] ?? "",
+        tag: "proxy",
+      ),
+    );
+    if (entries.isNotEmpty) {
+      for (var entry in entries) {
+        outbounds.add(
+          await buildOutbounds(
+            entry["address"],
+            entry["port"],
+            entry["cipher"],
+            entry["secret"],
+            serverName: entry["url"] ?? "",
+            nextHop: entry["next_hop"] ?? "",
+            tag: entry["tag"] ?? "",
+          ),
         );
-        data['outbounds'] = shadowsocksConfig['outbounds'];
-      } catch (e) {
-        return {"error": "Failed to get shadowsocks config"};
-      }
-    } else if (type.value == VPNType.warp) {
-      try {
-        dynamic warpConfig = await getWrapConfig(
-          country_slug,
-          session_id: session_id,
-        );
-        data['outbounds'] = warpConfig['outbounds'];
-      } catch (e) {
-        return {"error": "Failed to get warp config"};
-      }
-    } else if (type.value == VPNType.websocket) {
-      try {
-        dynamic websocketConfig = await getWebSocketConfig(
-          country_slug,
-          session_id: session_id,
-        );
-        data['outbounds'] = websocketConfig['outbounds'];
-      } catch (e) {
-        return {"error": "Failed to get websocket config"};
       }
     }
-    try {
-      dynamic dns = await getDns();
-      data['dns'] = dns;
-    } catch (e) {
-      return {"error": "Failed to get dns"};
+    // Add the direct
+    outbounds.add({
+      "tag": "direct",
+      "protocol": "freedom",
+      "settings": {"domainStrategy": "UseIP"},
+    });
+    // Add the block
+    outbounds.add({
+      "tag": "block",
+      "protocol": "blackhole",
+      "settings": {
+        "response": {"type": "http"},
+      },
+    });
+    return outbounds;
+  }
+
+  static convertAddress(String address) {
+    dynamic addressData = {};
+    if (address.contains("://")) {
+      addressData["protocol"] = address.split("://")[0];
+      address = address.split("://")[1];
+    }
+    if (address.contains(":")) {
+      addressData["address"] = address.split(":")[0];
+      addressData["port"] = int.parse(address.split(":")[1]);
+    }
+    return addressData;
+  }
+
+  static buildOutbounds(
+    String server,
+    int port,
+    String method,
+    String password, {
+    String tag = "",
+    String serverName = "",
+    String nextHop = "",
+  }) async {
+    dynamic streamSettings = {};
+    if (VPNConnectionService.type.value == VPNType.websocket) {
+      streamSettings = {
+        "network": "ws",
+        "security": "tls",
+        "tlsSettings": {"serverName": serverName, "allowInsecure": false},
+        "wsSettings": {
+          "path": "/",
+          "headers": {"Host": serverName},
+        },
+      };
+    }
+    if (nextHop != "") {
+      streamSettings['sockopt'] = {"dialerProxy": nextHop};
+    }
+    dynamic proxy = {
+      "tag": tag,
+      "protocol": "shadowsocks",
+      "settings": {
+        "servers": [
+          {
+            "address": server,
+            "port": port,
+            "method": method,
+            "password": password,
+            "level": 8,
+            "ota": false,
+          },
+        ],
+      },
+    };
+    print("streamSettings ${streamSettings.isNotEmpty}");
+    if (streamSettings.keys.isNotEmpty) {
+      proxy['streamSettings'] = streamSettings;
+    }
+    return proxy;
+  }
+
+  static fetchConfig() async {
+    dynamic header = {
+      'Content-Type': 'application/json',
+      'Accept': 'application/json',
+      'X-API-SECRET-TOKEN': API_SECRET_TOKEN.value,
+      'Language': MultiLanguage.getCurrentLanguageSlug(),
+    };
+    if (country_slug.value.isEmpty) throw Exception("Country slug is empty");
+    dynamic body = {"country_slug": country_slug.value};
+    if (session_id.value != 0) {
+      body["session_id"] = session_id.value.toString();
+    }
+    final response = await http.post(
+      Uri.parse(BASE_URL + "/api/${type.value.name}"),
+      headers: header,
+      body: jsonEncode(body),
+    );
+    var data = jsonDecode(response.body);
+    if (response.statusCode != 200) {
+      throw Exception(data["message"]);
+    }
+    return getConfigFromData(data);
+  }
+
+  static getConfigFromData(dynamic data) {
+    // Get the key based on the type
+    String key = type.value.name;
+    dynamic config = {};
+    if (data[key] == null) return null;
+    // Check if the price is null
+    if (data[key]['price'] == null) return null;
+    // Get price configuration
+    config['price'] = data[key]['price']['gb_price'];
+    config['estimated_remaining_traffic'] =
+        data[key]['price']['gb_estimated_remaining_traffic'];
+
+    // Check if the ping config is null
+    if (data[key]['ping_config'] == null) return null;
+    // Get ping connectivity configuration
+    config['ping_connectivity'] = data[key]['ping_config']['connectivity'];
+
+    // Get session id configuration
+    config['session_id'] =
+        int.tryParse(data[key]['session']['id'].toString()) ?? 0;
+
+    // Get exit configuration
+    if (data[key]['exit'] == null) return null;
+    dynamic exitData = convertAddress(data[key]['exit']['endpoint']);
+    config['exit'] = {
+      "address": exitData["address"],
+      "port": exitData["port"],
+      "cipher": data[key]['exit']['cipher'],
+      "secret": data[key]['exit']['secret'],
+    };
+    if (type.value == VPNType.websocket) {
+      dynamic urlData = convertAddress(data[key]['exit']['url']);
+      config['exit']['url'] = urlData["address"];
+    }
+    // config['exit'] = data[key]['exit'];
+
+    // Get entries configuration
+    data[key]['entry_3'] = {
+      "endpoint": "5.161.236.54:443",
+      "cipher": "chacha20-ietf-poly1305",
+      "secret": "OTA2MzUwMjAxODI3ODA4ZjI2OGY2NWM4MjAwOGE0",
+    };
+    data[key]['entry'] = {
+      "endpoint": "5.161.236.54:443",
+      "cipher": "chacha20-ietf-poly1305",
+      "secret": "OTA2MzUwMjAxODI3ODA4ZjI2OGY2NWM4MjAwOGE0",
+    };
+    data[key]['entry_2'] = {
+      "endpoint": "5.161.236.54:443",
+      "cipher": "chacha20-ietf-poly1305",
+      "secret": "OTA2MzUwMjAxODI3ODA4ZjI2OGY2NWM4MjAwOGE0",
+    };
+    List<dynamic> entries = [];
+    data[key].forEach((entryKey, value) {
+      if (entryKey.startsWith("entry")) {
+        dynamic addressData = convertAddress(value["endpoint"]);
+        dynamic entry = {
+          "tag": entryKey,
+          "address": addressData["address"],
+          "port": addressData["port"],
+          "cipher": value["cipher"],
+          "secret": value["secret"],
+        };
+
+        if (type.value == VPNType.websocket && value["url"] != null) {
+          dynamic urlData = convertAddress(value["url"]);
+          entry['url'] = urlData["address"];
+        }
+
+        entries.add(entry);
+      }
+    });
+    entries.sort((a, b) {
+      int getNumber(String tag) {
+        final match = RegExp(r'entry(?:_(\d+))?').firstMatch(tag);
+        return match?.group(1) != null ? int.parse(match!.group(1)!) : 0;
+      }
+
+      return getNumber(a['tag']).compareTo(getNumber(b['tag']));
+    });
+
+    if (entries.isNotEmpty) {
+      // The first entry becomes 'exit'
+      config['exit'] = entries.first;
+
+      // Chain the entries using 'next_hop'
+      for (var i = 0; i < entries.length - 1; i++) {
+        entries[i]['next_hop'] = entries[i + 1]['tag'];
+      }
+    } else {
+      // Handle case when there are no entries
+      config['exit'] ??= {};
     }
 
+    // add next_hop to the entries and exit
+    if (entries.isNotEmpty) {
+      for (var i = 0; i < entries.length - 1; i++) {
+        entries[i]['next_hop'] = entries[i + 1]['tag'];
+      }
+      config['entries'] = entries;
+    }
+    return config;
+  }
+
+  // If need to change the dns, send parameters then return the dns
+  static getDns() async {
+    var headers = <String, String>{
+      'Content-Type': 'application/json',
+      'Accept': 'application/json',
+      'X-API-SECRET-TOKEN': API_SECRET_TOKEN.value,
+      'Language': MultiLanguage.getCurrentLanguageSlug(),
+    };
+    final response = await http.post(
+      Uri.parse(BASE_URL + "/api/get-dns"),
+      headers: headers,
+    );
+    var data = jsonDecode(response.body);
+    dynamic dns_config = [];
+    if (response.statusCode != 200 ||
+        data["status"] != true ||
+        data["dns_list"] == null) {
+      throw Exception(
+        data['message'] != null && data['message'].toString().isNotEmpty
+            ? data['message']
+            : MultiLanguage.Translate(
+              "Failed to get dns from server",
+              defaultText: "Failed to get dns from server",
+            ),
+      );
+    }
+    dnsList.assignAll(List<Map<String, dynamic>>.from(data["dns_list"]));
+
+    for (var dns in dnsList) {
+      if (dns['is_adblock'] == true) {
+        dns_config.add(dns['dns']['first_dns']);
+        dns_config.add(dns['dns']['second_dns']);
+      } else {
+        dns_config.add(dns['dns']['first_dns']);
+        dns_config.add(dns['dns']['second_dns']);
+      }
+    }
+    return dns_config;
+  }
+
+  // If need to change the inbounds, send parameters then return the inbounds
+  static getInbounds() async {
+    dynamic data = [
+      {
+        "tag": "socks",
+        "protocol": "socks",
+        "listen": "127.0.0.1",
+        "port": 1080,
+        "settings": {"auth": "noauth", "udp": true, "userLevel": 8},
+        "sniffing": {
+          "enabled": true,
+          "destOverride": ["http", "tls"],
+        },
+      },
+    ];
     return data;
   }
 
-  static getShadowSocksConfig(String country_slug, {int session_id = 0}) async {
-    try {
-      var headers = <String, String>{
-        'Content-Type': 'application/json',
-        'Accept': 'application/json',
-        'X-API-SECRET-TOKEN': API_SECRET_TOKEN.value,
-        'Language': MultiLanguage.getCurrentLanguageSlug(),
-      };
-      final response = await http.post(
-        Uri.parse(BASE_URL + "/api/shadowsocks"),
-        headers: headers,
-        body:
-            session_id != 0
-                ? jsonEncode({
-                  "country_slug": country_slug,
-                  "session_id": session_id,
-                })
-                : jsonEncode({"country_slug": country_slug}),
+  static getRouting() async {
+    dynamic rules = [];
+    rules.add({
+      "type": "field",
+      "domain": ["naeconot.com", "iphub.info"],
+      "outboundTag": "direct",
+    });
+    if (VPNConnectionService.adblock.value) {
+      rules.add({
+        "type": "field",
+        "domain": ["geosite:category-ads-all"],
+        "outboundTag": "block",
+      });
+    }
+    return {"domainStrategy": "IPIfNonMatch", "rules": rules};
+  }
+
+  static getPolicy() async {
+    dynamic data = {
+      "levels": {
+        "8": {
+          "connIdle": 300,
+          "downlinkOnly": 1,
+          "handshake": 4,
+          "uplinkOnly": 1,
+        },
+      },
+      "system": {"statsOutboundUplink": true, "statsOutboundDownlink": true},
+    };
+    return data;
+  }
+
+  static checkPingTimes() async {
+    dynamic headers = {
+      'Content-Type': 'application/json',
+      'Accept': 'application/json',
+      'X-API-SECRET-TOKEN': API_SECRET_TOKEN.value,
+      'Language': MultiLanguage.getCurrentLanguageSlug(),
+    };
+    final response = await http.post(
+      Uri.parse(BASE_URL + "/api/verify-ping-times"),
+      headers: headers,
+    );
+    var data = jsonDecode(response.body);
+    if (response.statusCode != 200 || data["status"] != true) {
+      throw Exception(
+        data["message"] != null && data["message"].toString().isNotEmpty
+            ? data["message"]
+            : MultiLanguage.Translate(
+              "Failed to verify ping connectivity",
+              defaultText: "Failed to verify ping connectivity",
+            ),
       );
-      var data = jsonDecode(response.body);
-      if (response.statusCode == 200) {
-        if (data['status'] == false) {
-          Fluttertoast.showToast(
-            msg:
-                data['message'] != null && data['message'].toString().isNotEmpty
-                    ? data['message']
-                    : MultiLanguage.Translate(
-                      "Failed to get config from server",
-                      defaultText: "Failed to get config from server",
-                    ),
-            backgroundColor: Colors.red,
-            textColor: Colors.white,
-            toastLength: Toast.LENGTH_LONG,
-            gravity: ToastGravity.BOTTOM,
-          );
-          return null;
+    }
+    bool status = data["status"];
+    dynamic pingResults = {};
+    if (status) {
+      return true;
+    } else {
+      dynamic ips = await getIPAddresses();
+      if (ips.length > 0) {
+        for (final ip in ips) {
+          final result = await checkPingTime(ip['ip']);
+          pingResults.add({'ip': ip['uniq_id'], 'latency': result});
         }
-        if (data['shadowsocks'] != null &&
-            data['shadowsocks']['price'] != null) {
-          price.value = data['shadowsocks']['price']['gb_price'];
-          estimated_remaining_traffic.value =
-              data['shadowsocks']['price']['gb_estimated_remaining_traffic'];
-          ping_connectivity.value =
-              data['shadowsocks']['ping_config']['connectivity'];
-          return data['shadowsocks'];
-        } else {
-          Fluttertoast.showToast(
-            msg:
-                data['message'] != null && data['message'].toString().isNotEmpty
-                    ? data['message']
-                    : MultiLanguage.Translate(
-                      "Failed to get config from server",
-                      defaultText: "Failed to get config from server",
-                    ),
-            backgroundColor: Colors.red,
-            textColor: Colors.white,
-            toastLength: Toast.LENGTH_LONG,
-            gravity: ToastGravity.BOTTOM,
-          );
-          return null;
-        }
-      } else {
-        Fluttertoast.showToast(
-          msg:
-              data['message'] != null && data['message'].toString().isNotEmpty
-                  ? data['message']
-                  : MultiLanguage.Translate(
-                    "Server is not responding or is down try again later",
-                    defaultText:
-                        "Server is not responding or is down try again later",
-                  ),
-          backgroundColor: Colors.red,
-          textColor: Colors.white,
-          toastLength: Toast.LENGTH_LONG,
-          gravity: ToastGravity.BOTTOM,
+        final response = await http.post(
+          Uri.parse(BASE_URL + "/api/ping-times"),
+          headers: headers,
+          body: jsonEncode(pingResults),
         );
-        return null;
+        var res = jsonDecode(response.body);
+        if (response.statusCode != 200 || res["status"] != true) {
+          throw Exception(
+            res["message"] != null && res["message"].toString().isNotEmpty
+                ? res["message"]
+                : MultiLanguage.Translate(
+                  "Failed to verify ping times",
+                  defaultText: "Failed to verify ping times",
+                ),
+          );
+        }
+        return true;
+      } else {
+        throw Exception(
+          MultiLanguage.Translate(
+            "No ip address found",
+            defaultText: "No ip address found",
+          ),
+        );
       }
-    } catch (error) {
-      Fluttertoast.showToast(
-        msg: MultiLanguage.Translate(
-          "Server is not responding or is down try again later",
-          defaultText: "Server is not responding or is down try again later",
-        ),
-        backgroundColor: Colors.red,
-        textColor: Colors.white,
-        toastLength: Toast.LENGTH_LONG,
-        gravity: ToastGravity.BOTTOM,
-      );
-      return null;
     }
   }
 
-  static getWebSocketConfig(String country_slug, {int session_id = 0}) async {
-    try {
-      var headers = <String, String>{
-        'Content-Type': 'application/json',
-        'Accept': 'application/json',
-        'X-API-SECRET-TOKEN': API_SECRET_TOKEN.value,
-        'Language': MultiLanguage.getCurrentLanguageSlug(),
-      };
-      final response = await http.post(
-        Uri.parse(BASE_URL + '/api/websocket'),
-        headers: headers,
-        body:
-            session_id != 0
-                ? jsonEncode({
-                  "country_slug": country_slug,
-                  "session_id": session_id,
-                })
-                : jsonEncode({"country_slug": country_slug}), // Example payload
+  static getIPAddresses() async {
+    dynamic headers = {
+      'Content-Type': 'application/json',
+      'Accept': 'application/json',
+      'X-API-SECRET-TOKEN': API_SECRET_TOKEN.value,
+      'Language': MultiLanguage.getCurrentLanguageSlug(),
+    };
+    final response = await http.post(
+      Uri.parse(BASE_URL + "/api/get-ips"),
+      headers: headers,
+    );
+    var data = jsonDecode(response.body);
+    if (response.statusCode != 200 ||
+        data["status"] != true ||
+        data["ips"] == null) {
+      throw Exception(
+        data["message"] != null && data["message"].toString().isNotEmpty
+            ? data["message"]
+            : MultiLanguage.Translate(
+              "failed_get_ip",
+              defaultText: "Failed to get ip address",
+            ),
       );
-      var data = jsonDecode(response.body);
-      if (response.statusCode == 200) {
-        if (data['websocket'] != null && data['websocket']['price'] != null) {
-          price.value = data['websocket']['price']['gb_price'];
-          estimated_remaining_traffic.value =
-              data['websocket']['price']['gb_estimated_remaining_traffic'];
-          ping_connectivity.value =
-              data['websocket']['ping_config']['connectivity'];
-        }
-        return data['websocket'];
+    }
+    return data["ips"];
+  }
+
+  static checkPingTime(String ip) async {
+    try {
+      final ping = Ping(ip, count: 1, timeout: 2);
+      final response = await ping.stream.first;
+      if (response.response != null && response.response!.time != null) {
+        return response.response!.time!.inMilliseconds;
+      }
+      return 999;
+    } catch (e) {
+      return 999;
+    }
+  }
+
+  static testConnection({int index_ping = 1}) async {
+    try {
+      final response = await http
+          .get(Uri.parse(ping_connectivity.value))
+          .timeout(Duration(seconds: TEST_PING_DELAY));
+      if (response.statusCode == 204 || response.statusCode == 200) {
+        return true;
       } else {
-        Fluttertoast.showToast(
-          msg:
-              data['message'] != null && data['message'].toString().isNotEmpty
-                  ? data['message']
-                  : MultiLanguage.Translate(
-                    "Server is not responding or is down try again later",
-                    defaultText:
-                        "Server is not responding or is down try again later",
-                  ),
-          backgroundColor: Colors.red,
-          textColor: Colors.white,
-          toastLength: Toast.LENGTH_LONG,
-          gravity: ToastGravity.BOTTOM,
-        );
-        return null;
+        throw Exception("Failed to test connection");
       }
     } catch (e) {
-      Fluttertoast.showToast(
-        msg: MultiLanguage.Translate(
-          "Server is not responding or is down try again later",
-          defaultText: "Server is not responding or is down try again later",
-        ),
-        backgroundColor: Colors.red,
-        textColor: Colors.white,
-        toastLength: Toast.LENGTH_LONG,
-        gravity: ToastGravity.BOTTOM,
-      );
-      return null;
+      if (index_ping < TEST_PING_TIME) {
+        return await testConnection(index_ping: index_ping + 1);
+      }
+      return false;
     }
   }
 
-  static getWrapConfig(String country_slug, {int session_id = 0}) async {
+  static connectVPN() async {
     try {
-      var headers = <String, String>{
-        'Content-Type': 'application/json',
-        'Accept': 'application/json',
-        'X-API-SECRET-TOKEN': API_SECRET_TOKEN.value,
-        'Language': MultiLanguage.getCurrentLanguageSlug(),
-      };
-      final response = await http.post(
-        Uri.parse(BASE_URL + '/api/warp'),
-        headers: headers,
-        body:
-            session_id != 0
-                ? jsonEncode({
-                  "country_slug": country_slug,
-                  "session_id": session_id,
-                })
-                : jsonEncode({"country_slug": country_slug}), // Example payload
-      );
-      var data = jsonDecode(response.body);
-      if (response.statusCode == 200) {
-        if (data['warp'] != null && data['warp']['price'] != null) {
-          price.value = data['warp']['price']['gb_price'];
-          estimated_remaining_traffic.value =
-              data['warp']['price']['gb_estimated_remaining_traffic'];
-          ping_connectivity.value = data['warp']['ping_config']['connectivity'];
-        }
-        return data['warp'];
+      status.value = VPNStatus.connecting;
+
+      // Fetch the config
+      var config = await getV2rayConfig();
+
+      // Connect safely
+      await vpnService.value!.connect(config);
+      if (await testConnection()) {
+        status.value = VPNStatus.connected;
       } else {
-        Fluttertoast.showToast(
-          msg:
-              data['message'] != null && data['message'].toString().isNotEmpty
-                  ? data['message']
-                  : MultiLanguage.Translate(
-                    "Server is not responding or is down try again later",
-                    defaultText:
-                        "Server is not responding or is down try again later",
-                  ),
-          backgroundColor: Colors.red,
-          textColor: Colors.white,
-          toastLength: Toast.LENGTH_LONG,
-          gravity: ToastGravity.BOTTOM,
-        );
-        return null;
+        await disconnectVPN();
+        await connectVPN();
       }
     } catch (e) {
+      status.value = VPNStatus.error;
       Fluttertoast.showToast(
-        msg: MultiLanguage.Translate(
-          "Server is not responding or is down try again later",
-          defaultText: "Server is not responding or is down try again later",
-        ),
+        msg: MultiLanguage.Translate(e.toString(), defaultText: e.toString()),
         backgroundColor: Colors.red,
         textColor: Colors.white,
         toastLength: Toast.LENGTH_LONG,
         gravity: ToastGravity.BOTTOM,
       );
-      return null;
+    } finally {
+      session_id.value = 0;
     }
   }
 
-  static getDns() async {}
+  static disconnectVPN() async {
+    status.value = VPNStatus.disconnected;
+    await vpnService.value?.disconnect();
+  }
 }

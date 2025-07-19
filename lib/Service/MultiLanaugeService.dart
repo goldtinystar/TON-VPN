@@ -100,8 +100,7 @@ class MultiLanguage {
   static Rx<Language?> currentLanguage = Rx<Language?>(null);
   static RxList<Language> languages = <Language>[].obs; 
 
-  static Future<void> setCurrentLanguage(Language language) async {
-    print("setCurrentLanguage: ${language.slug}");
+  static Future<void> setCurrentLanguage(Language language) async { 
     var perfs = await SharedPreferences.getInstance();
     await perfs.setString('language', language.slug);
     if(!language.isDownloaded) {

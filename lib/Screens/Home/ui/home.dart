@@ -348,9 +348,9 @@ class _HomeState extends State<Home> {
                         onTap: () {
                           if (VPNConnectionService.status.value ==
                               VPNStatus.disconnected) {
-                            controller.connectVPN();
+                            VPNConnectionService.connectVPN();
                           } else {
-                            controller.disconnectVPN();
+                            VPNConnectionService.disconnectVPN();
                           }
                         },
                         child: Container(
