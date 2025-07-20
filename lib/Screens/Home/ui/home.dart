@@ -660,38 +660,28 @@ class _HomeState extends State<Home> {
                                 child: ClipRRect(
                                   borderRadius: BorderRadius.circular(50),
                                   child:
-                                      controller.servers.isEmpty
-                                          ? Image.asset(
-                                            "assets/flags/us.png",
+                                      VPNConnectionService.coutryList.isEmpty
+                                          ? SvgPicture.network(
+                                            "https://naeconot.com/${VPNConnectionService.coutryList[0].countryFlag}",
                                             fit: BoxFit.cover,
                                           )
                                           : SvgPicture.network(
-                                            'https://naeconot.com/${controller.servers[0].countries![controller.selectedServerIndex.value].countryFlag}',
+                                            'https://naeconot.com/${VPNConnectionService.currentCountry.value?.countryFlag}',
                                             fit: BoxFit.cover,
                                           ),
                                 ),
                               ),
                             ),
                             title: Text(
-                              controller.servers.isEmpty
+                              VPNConnectionService.coutryList.isEmpty
                                   ? MultiLanguage.Translate(
                                     "Select Server",
                                     defaultText: "Select Server",
                                   )
                                   : MultiLanguage.Translate(
-                                    controller
-                                        .servers[0]
-                                        .countries![controller
-                                            .selectedServerIndex
-                                            .value]
-                                        .countrySlug!,
+                                    VPNConnectionService.currentCountry.value?.countrySlug ?? "",
                                     defaultText:
-                                        controller
-                                            .servers[0]
-                                            .countries![controller
-                                                .selectedServerIndex
-                                                .value]
-                                            .countryName!,
+                                        VPNConnectionService.currentCountry.value?.countryName ?? "",
                                   ),
                               style: TextStyle(
                                 fontFamily: 'InterBold',
@@ -726,7 +716,7 @@ class _HomeState extends State<Home> {
 
   void _showServerSelector() {
     TextEditingController searchController = TextEditingController();
-    List<Country> filteredServers = List.from(controller.servers[0].countries!);
+    List<CountryModel> filteredServers = List.from(VPNConnectionService.coutryList);
     FocusNode focusNode = FocusNode();
     String search = '';
     showModalBottomSheet(
@@ -864,32 +854,29 @@ class _HomeState extends State<Home> {
                         return ListView.builder(
                           shrinkWrap: true,
                           physics: ClampingScrollPhysics(),
-                          itemCount: controller.servers[0].countries!.length,
+                          itemCount: VPNConnectionService.coutryList.length,
                           itemBuilder: (context, index) {
-                            final server =
-                                controller.servers[0].countries![index];
+                            final server = VPNConnectionService.coutryList[index];
                             final isSelected =
-                                controller
-                                    .servers[0]
-                                    .countries![controller
-                                        .selectedServerIndex
-                                        .value]
-                                    .countrySlug ==
-                                controller
-                                    .servers[0]
-                                    .countries![index]
-                                    .countrySlug;
+                                VPNConnectionService.currentCountry.value?.countrySlug ==
+                                VPNConnectionService.coutryList[index].countrySlug;
                             return search.isNotEmpty
                                 ? !(MultiLanguage.Translate(
-                                      server.countrySlug!,
-                                      defaultText: server.countryName!,
+                                      server.countrySlug,
+                                      defaultText: server.countryName,
                                     )).toLowerCase().startsWith(
                                       search.toLowerCase(),
                                     )
                                     ? Container()
                                     : GestureDetector(
                                       onTap: () {
-                                        controller.selectCurrentIndex(index);
+                                        VPNConnectionService
+                                            .currentCountry
+                                            .value = CountryModel(
+                                              countryName: server.countryName,
+                                              countrySlug: server.countrySlug,
+                                              countryFlag: server.countryFlag,
+                                            );
                                         Navigator.pop(context);
                                       },
                                       child: Container(
@@ -933,7 +920,7 @@ class _HomeState extends State<Home> {
                                                           50,
                                                         ),
                                                     child: SvgPicture.network(
-                                                      'https://naeconot.com/flags/${server.countrySlug}',
+                                                      'https://naeconot.com/${server.countryFlag}',
                                                       fit: BoxFit.cover,
                                                     ),
                                                   ),
@@ -941,9 +928,9 @@ class _HomeState extends State<Home> {
                                                 const SizedBox(width: 14),
                                                 Text(
                                                   MultiLanguage.Translate(
-                                                    server.countrySlug!,
+                                                    server.countrySlug,
                                                     defaultText:
-                                                        server.countryName!,
+                                                        server.countryName,
                                                   ),
                                                   style: TextStyle(
                                                     fontFamily: 'InterBold',
@@ -962,7 +949,12 @@ class _HomeState extends State<Home> {
                                     )
                                 : GestureDetector(
                                   onTap: () {
-                                    controller.selectCurrentIndex(index);
+                                    VPNConnectionService.currentCountry.value =
+                                        CountryModel(
+                                          countryName: server.countryName,
+                                          countrySlug: server.countrySlug,
+                                          countryFlag: server.countryFlag,
+                                        );
                                     Navigator.pop(context);
                                   },
                                   child: Container(
@@ -1002,7 +994,7 @@ class _HomeState extends State<Home> {
                                                 borderRadius:
                                                     BorderRadius.circular(50),
                                                 child: SvgPicture.network(
-                                                  'https://naeconot.com/flags/${server.countrySlug}',
+                                                  'https://naeconot.com/${server.countryFlag}',
                                                   fit: BoxFit.cover,
                                                 ),
                                               ),
@@ -1010,9 +1002,8 @@ class _HomeState extends State<Home> {
                                             const SizedBox(width: 14),
                                             Text(
                                               MultiLanguage.Translate(
-                                                server.countrySlug!,
-                                                defaultText:
-                                                    server.countryName!,
+                                                server.countrySlug,
+                                                defaultText: server.countryName,
                                               ),
                                               style: TextStyle(
                                                 fontFamily: 'InterBold',

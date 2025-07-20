@@ -7,21 +7,19 @@ import 'dart:developer';
 import 'package:get/get.dart';
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
-import 'package:dart_ping/dart_ping.dart'; 
+import 'package:dart_ping/dart_ping.dart';
 import 'package:fluttertoast/fluttertoast.dart';
-import 'package:ton/Screens/onborading/pages/onborading.dart'; 
+import 'package:ton/Screens/onborading/pages/onborading.dart';
 import 'package:ton/Screens/Models/servers_model.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:ton/Screens/Models/Balance/balance_model.dart';
 import 'package:ton/Service/utils.dart';
-import 'package:tray_manager/tray_manager.dart'; 
+import 'package:tray_manager/tray_manager.dart';
 import 'package:ton/Service/MultiLanaugeService.dart';
 import 'package:ton/Service/NotificationService.dart';
 import 'package:ton/Service/VPNService.dart';
 
 class HomeController extends GetxController {
-  final RxList<ServerModel> servers =
-      <ServerModel>[].obs; // Observable list of servers
   final Rx<BalanceModel?> balance = Rx<BalanceModel?>(
     null,
   ); // Observable for balance
@@ -29,7 +27,6 @@ class HomeController extends GetxController {
   RxString supportKey = "".obs;
   RxString search = "".obs;
   final RxString currentServer = "".obs;
-  RxInt selectedServerIndex = 0.obs;
   RxBool isAdBlock = false.obs;
 
   final RxString selectedServer = "".obs;
@@ -50,7 +47,7 @@ class HomeController extends GetxController {
   final RxString ping_connectivity = "".obs;
   final RxString session_id = "".obs;
 
-  // Add these properties at the top of your HomeController 
+  // Add these properties at the top of your HomeController
 
   RxString invalidToeken = "".obs;
   RxString invalidCodeKey = "".obs;
@@ -92,6 +89,15 @@ class HomeController extends GetxController {
     getConnectionStage();
     loadFromLocalStorage();
     retrieveServerIPAddresses();
+    VPNConnectionService.coutryList.listen((value) {
+      if (VPNConnectionService.coutryList.isNotEmpty) {
+        VPNConnectionService.currentCountry.value = CountryModel(
+          countryName: VPNConnectionService.coutryList[0].countryName,
+          countrySlug: VPNConnectionService.coutryList[0].countrySlug,
+          countryFlag: VPNConnectionService.coutryList[0].countryFlag,
+        );
+      }
+    });
   }
 
   Future<void> getApiSecretToken() async {
@@ -202,23 +208,6 @@ class HomeController extends GetxController {
 
   Future<void> loadFromLocalStorage() async {}
 
-  selectCurrentIndex(int index) async {
-    selectedServerIndex.value = index;
-    SharedPreferences pref = await SharedPreferences.getInstance();
-    pref.setInt('selectedServerIndex', index);
-    print("Selected Index: $index");
-  }
-
-  getCurrentIndex() async {
-    SharedPreferences pref = await SharedPreferences.getInstance();
-    int? index = pref.getInt('selectedServerIndex');
-    if (index != null) {
-      selectedServerIndex.value = index;
-    } else {
-      selectedServerIndex.value = 0; // Default value
-    }
-  }
-
   switchVPNType(VPNType type) async {
     selectedVpnType.value = type;
     print("Selected VPN Type: ${selectedVpnType.value}");
@@ -238,7 +227,7 @@ class HomeController extends GetxController {
 
   getConnectionStage() {
     Timer.periodic(Duration(milliseconds: 500), (timer) {
-      if (isConnecting == false) { 
+      if (isConnecting == false) {
         if (Platform.isWindows) {
           if (isVpnRunning.value == true) {
             trayManager.setIcon('assets/tray_icon.ico');
@@ -367,19 +356,13 @@ class HomeController extends GetxController {
         if (responseData is Map<String, dynamic> &&
             responseData['countries'] is List) {
           final countries = responseData['countries'] as List;
-
-          // Parse the data through the model
-          final fetchedServers = [
-            ServerModel(
-              status: responseData['status'],
-              countries:
-                  countries.map((json) => Country.fromJson(json)).toList(),
-            ),
-          ];
-
-          // Update the observable list
-          servers.assignAll(fetchedServers);
-          getCurrentIndex();
+          VPNConnectionService.coutryList.assignAll(
+            countries.map((json) => CountryModel(
+              countryName: json['country_name'],
+              countrySlug: json['country_slug'],
+              countryFlag: json['country_flag'],
+            )),
+          );
         } else {
           print(
             "Invalid response format: 'countries' key missing or not a list",

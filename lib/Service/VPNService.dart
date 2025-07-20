@@ -15,11 +15,24 @@ enum VPNStatus { connected, disconnected, connecting, error }
 
 enum VPNType { shadowsocks, warp, websocket }
 
+class CountryModel {
+  String countryName;
+  String countrySlug;
+  String countryFlag;
+
+  CountryModel({
+    required this.countryName,
+    required this.countrySlug,
+    required this.countryFlag,
+  });
+}
+
 class VPNConnectionService {
   static Rx<VPNStatus> status = VPNStatus.disconnected.obs;
   static Rx<VPNType> type = VPNType.shadowsocks.obs;
   static Rx<bool> adblock = false.obs;
-  static Rx<String> country_slug = "".obs;
+  static Rxn<CountryModel> currentCountry = Rxn<CountryModel>();
+  static RxList<CountryModel> coutryList = <CountryModel>[].obs;
 
   static Rx<String> price = "".obs;
   static Rx<String> estimated_remaining_traffic = "".obs;
@@ -58,9 +71,11 @@ class VPNConnectionService {
       final prefs = await SharedPreferences.getInstance();
       await prefs.setBool('vpn_adblock', adblock.value);
     });
-    country_slug.listen((value) async {
+    currentCountry.listen((value) async {
       final prefs = await SharedPreferences.getInstance();
-      await prefs.setString('vpn_country_slug', country_slug.value);
+      await prefs.setString('vpn_country_slug', currentCountry.value?.countrySlug ?? "");
+      await prefs.setString('vpn_country_flag', currentCountry.value?.countryFlag ?? "");
+      await prefs.setString('vpn_country_name', currentCountry.value?.countryName ?? "");
     });
     price.listen((value) async {
       final prefs = await SharedPreferences.getInstance();
@@ -99,7 +114,11 @@ class VPNConnectionService {
       adblock.value = prefs.getBool('vpn_adblock') ?? false;
 
       // Load country slug
-      country_slug.value = prefs.getString('vpn_country_slug') ?? "";
+      currentCountry.value = CountryModel(
+        countryName: prefs.getString('vpn_country_name') ?? "",
+        countrySlug: prefs.getString('vpn_country_slug') ?? "",
+        countryFlag: prefs.getString('vpn_country_flag') ?? "",
+      );
 
       // Load price
       price.value = prefs.getString('vpn_price') ?? "";
@@ -125,6 +144,9 @@ class VPNConnectionService {
       await prefs.remove('vpn_price');
       await prefs.remove('vpn_estimated_remaining_traffic');
       await prefs.remove('vpn_ping_connectivity');
+      await prefs.remove('vpn_country_name');
+      await prefs.remove('vpn_country_slug');
+      await prefs.remove('vpn_country_flag');
     } catch (e) {
       print('Error clearing VPN status from SharedPreferences: $e');
     }
@@ -150,7 +172,8 @@ class VPNConnectionService {
       "routing": routing,
       "policy": policy,
       "remark":
-          MultiLanguage.Translate(country_slug.value) + "(${session_id.value})",
+          MultiLanguage.Translate(currentCountry.value?.countrySlug ?? "") +
+          "(${session_id.value})",
     };
   }
 
@@ -184,7 +207,7 @@ class VPNConnectionService {
         tag: "proxy",
       ),
     );
-    if (entries.isNotEmpty) {
+    if (entries != null && entries.isNotEmpty) {
       for (var entry in entries) {
         outbounds.add(
           await buildOutbounds(
@@ -283,8 +306,9 @@ class VPNConnectionService {
       'X-API-SECRET-TOKEN': API_SECRET_TOKEN.value,
       'Language': MultiLanguage.getCurrentLanguageSlug(),
     };
-    if (country_slug.value.isEmpty) throw Exception("Country slug is empty");
-    dynamic body = {"country_slug": country_slug.value};
+    if (currentCountry.value?.countrySlug == null) throw Exception("Country slug is empty");
+    print("currentCountry.value?.countrySlug ${currentCountry.value?.countrySlug}");
+    dynamic body = {"country_slug": currentCountry.value?.countrySlug};
     if (session_id.value != 0) {
       body["session_id"] = session_id.value.toString();
     }
@@ -293,8 +317,9 @@ class VPNConnectionService {
       headers: header,
       body: jsonEncode(body),
     );
+    print("response ${response.body}");
     var data = jsonDecode(response.body);
-    if (response.statusCode != 200) {
+    if (response.statusCode != 200 || data["status"] == false) {
       throw Exception(data["message"]);
     }
     return getConfigFromData(data);
@@ -303,17 +328,22 @@ class VPNConnectionService {
   static getConfigFromData(dynamic data) {
     // Get the key based on the type
     String key = type.value.name;
+    print("data ${data}");
     dynamic config = {};
     if (data[key] == null) return null;
+    print("data[key] ${data[key]}");
     // Check if the price is null
     if (data[key]['price'] == null) return null;
+    print("data[key]['price'] ${data[key]['price']}");
     // Get price configuration
     config['price'] = data[key]['price']['gb_price'];
     config['estimated_remaining_traffic'] =
         data[key]['price']['gb_estimated_remaining_traffic'];
 
+
     // Check if the ping config is null
     if (data[key]['ping_config'] == null) return null;
+    print("data[key]['ping_config'] ${data[key]['ping_config']}");
     // Get ping connectivity configuration
     config['ping_connectivity'] = data[key]['ping_config']['connectivity'];
 
@@ -335,23 +365,8 @@ class VPNConnectionService {
       config['exit']['url'] = urlData["address"];
     }
     // config['exit'] = data[key]['exit'];
-
-    // Get entries configuration
-    data[key]['entry_3'] = {
-      "endpoint": "5.161.236.54:443",
-      "cipher": "chacha20-ietf-poly1305",
-      "secret": "OTA2MzUwMjAxODI3ODA4ZjI2OGY2NWM4MjAwOGE0",
-    };
-    data[key]['entry'] = {
-      "endpoint": "5.161.236.54:443",
-      "cipher": "chacha20-ietf-poly1305",
-      "secret": "OTA2MzUwMjAxODI3ODA4ZjI2OGY2NWM4MjAwOGE0",
-    };
-    data[key]['entry_2'] = {
-      "endpoint": "5.161.236.54:443",
-      "cipher": "chacha20-ietf-poly1305",
-      "secret": "OTA2MzUwMjAxODI3ODA4ZjI2OGY2NWM4MjAwOGE0",
-    };
+    print("data[key] ${data[key]}");
+    // Get entries configuration 
     List<dynamic> entries = [];
     data[key].forEach((entryKey, value) {
       if (entryKey.startsWith("entry")) {
@@ -400,7 +415,7 @@ class VPNConnectionService {
         entries[i]['next_hop'] = entries[i + 1]['tag'];
       }
       config['entries'] = entries;
-    }
+    } 
     return config;
   }
 
@@ -527,6 +542,7 @@ class VPNConnectionService {
           final result = await checkPingTime(ip['ip']);
           pingResults.add({'ip': ip['uniq_id'], 'latency': result});
         }
+        print("pingResults ${pingResults}");
         final response = await http.post(
           Uri.parse(BASE_URL + "/api/ping-times"),
           headers: headers,
