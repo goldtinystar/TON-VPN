@@ -15,10 +15,13 @@ class AndroidV2RayService extends GetxController implements VPNService {
     _flutterV2ray = FlutterV2ray(
       onStatusChanged: onStatusChanged,
     ); // Initialize the instance here
-    // print("V2RayService: ${_flutterV2ray}");
+    _flutterV2ray.initializeV2Ray(
+      notificationIconResourceName: "ic_vpn_notification",
+    );  
   }
 
   void onStatusChanged(V2RayStatus status) {
+    print("onStatusChanged ${status.state}");
     if (status.state == "CONNECTED") {
       this.status.value = VPNStatus.connected;
     } else if (status.state == "DISCONNECTED") {
@@ -33,10 +36,7 @@ class AndroidV2RayService extends GetxController implements VPNService {
 
   @override
   Future<void> connect(dynamic config) async {
-    await _flutterV2ray.requestPermission();
-    _flutterV2ray.initializeV2Ray(
-      notificationIconResourceName: "ic_vpn_notification",
-    ); 
+    // await _flutterV2ray.requestPermission();
     await _flutterV2ray.startV2Ray(
       config: jsonEncode(config),
       remark: config["remark"],

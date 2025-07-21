@@ -104,6 +104,7 @@ class VPNConnectionService {
         }
       });
       VPNStatus vpn_status = await vpnService.value?.getStatus() ?? VPNStatus.disconnected;
+      print("vpn_status ${vpn_status}");
       if (vpn_status == VPNStatus.connected) {
         if(await testConnection()){
           status.value = VPNStatus.connected;

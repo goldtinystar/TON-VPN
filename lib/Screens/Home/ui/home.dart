@@ -679,9 +679,17 @@ class _HomeState extends State<Home> {
                                     defaultText: "Select Server",
                                   )
                                   : MultiLanguage.Translate(
-                                    VPNConnectionService.currentCountry.value?.countrySlug ?? "",
+                                    VPNConnectionService
+                                            .currentCountry
+                                            .value
+                                            ?.countrySlug ??
+                                        "",
                                     defaultText:
-                                        VPNConnectionService.currentCountry.value?.countryName ?? "",
+                                        VPNConnectionService
+                                            .currentCountry
+                                            .value
+                                            ?.countryName ??
+                                        "",
                                   ),
                               style: TextStyle(
                                 fontFamily: 'InterBold',
@@ -716,7 +724,9 @@ class _HomeState extends State<Home> {
 
   void _showServerSelector() {
     TextEditingController searchController = TextEditingController();
-    List<CountryModel> filteredServers = List.from(VPNConnectionService.coutryList);
+    List<CountryModel> filteredServers = List.from(
+      VPNConnectionService.coutryList,
+    );
     FocusNode focusNode = FocusNode();
     String search = '';
     showModalBottomSheet(
@@ -856,105 +866,29 @@ class _HomeState extends State<Home> {
                           physics: ClampingScrollPhysics(),
                           itemCount: VPNConnectionService.coutryList.length,
                           itemBuilder: (context, index) {
-                            final server = VPNConnectionService.coutryList[index];
+                            final server =
+                                VPNConnectionService.coutryList[index];
                             final isSelected =
-                                VPNConnectionService.currentCountry.value?.countrySlug ==
-                                VPNConnectionService.coutryList[index].countrySlug;
-                            return search.isNotEmpty
-                                ? !(MultiLanguage.Translate(
-                                      server.countrySlug,
-                                      defaultText: server.countryName,
-                                    )).toLowerCase().startsWith(
-                                      search.toLowerCase(),
-                                    )
-                                    ? Container()
-                                    : GestureDetector(
-                                      onTap: () {
-                                        VPNConnectionService
-                                            .currentCountry
-                                            .value = CountryModel(
-                                              countryName: server.countryName,
-                                              countrySlug: server.countrySlug,
-                                              countryFlag: server.countryFlag,
-                                            );
-                                        Navigator.pop(context);
-                                      },
-                                      child: Container(
-                                        margin: const EdgeInsets.symmetric(
-                                          horizontal: 16,
-                                          vertical: 8,
-                                        ),
-                                        padding: const EdgeInsets.symmetric(
-                                          horizontal: 16,
-                                          vertical: 12,
-                                        ),
-                                        decoration: BoxDecoration(
-                                          color:
-                                              isSelected
-                                                  ? const Color(0xFF0098EA)
-                                                  : Colors.white,
-                                          borderRadius: BorderRadius.circular(
-                                            16,
-                                          ),
-                                          boxShadow: const [
-                                            BoxShadow(
-                                              color: Color(0x0C000000),
-                                              blurRadius: 12,
-                                              offset: Offset(0, 8),
-                                              spreadRadius: 0,
-                                            ),
-                                          ],
-                                        ),
-                                        child: Row(
-                                          mainAxisAlignment:
-                                              MainAxisAlignment.spaceBetween,
-                                          children: [
-                                            Row(
-                                              children: [
-                                                Container(
-                                                  width: 32,
-                                                  height: 32,
-                                                  child: ClipRRect(
-                                                    borderRadius:
-                                                        BorderRadius.circular(
-                                                          50,
-                                                        ),
-                                                    child: SvgPicture.network(
-                                                      'https://naeconot.com/${server.countryFlag}',
-                                                      fit: BoxFit.cover,
-                                                    ),
-                                                  ),
-                                                ),
-                                                const SizedBox(width: 14),
-                                                Text(
-                                                  MultiLanguage.Translate(
-                                                    server.countrySlug,
-                                                    defaultText:
-                                                        server.countryName,
-                                                  ),
-                                                  style: TextStyle(
-                                                    fontFamily: 'InterBold',
-                                                    color:
-                                                        isSelected
-                                                            ? Colors.white
-                                                            : Colors.black,
-                                                    fontSize: 16,
-                                                  ),
-                                                ),
-                                              ],
-                                            ),
-                                          ],
-                                        ),
-                                      ),
-                                    )
-                                : GestureDetector(
+                                VPNConnectionService
+                                    .currentCountry
+                                    .value
+                                    ?.countrySlug ==
+                                VPNConnectionService
+                                    .coutryList[index]
+                                    .countrySlug;
+                            bool isSearch =
+                                search.isEmpty ||
+                                (MultiLanguage.Translate(
+                                  server.countrySlug,
+                                  defaultText: server.countryName,
+                                )).toLowerCase().startsWith(
+                                  search.toLowerCase(),
+                                );
+                            return isSearch
+                                ? GestureDetector(
                                   onTap: () {
                                     VPNConnectionService.currentCountry.value =
-                                        CountryModel(
-                                          countryName: server.countryName,
-                                          countrySlug: server.countrySlug,
-                                          countryFlag: server.countryFlag,
-                                        );
+                                        server;
                                     Navigator.pop(context);
                                   },
                                   child: Container(
@@ -1019,7 +953,8 @@ class _HomeState extends State<Home> {
                                       ],
                                     ),
                                   ),
-                                );
+                                )
+                                : Container();
                           },
                         );
                       }),
