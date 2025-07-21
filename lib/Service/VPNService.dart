@@ -13,8 +13,14 @@ import 'package:tray_manager/tray_manager.dart';
 
 enum VPNStatus { connected, disconnected, connecting, error }
 
-enum VPNType { shadowsocks, warp, websocket }
+enum VPNType { shadowsocks, warp, websocket } 
 
+abstract class VPNService {
+  Future<void> connect(dynamic config);
+  Future<void> disconnect();
+  Future<VPNStatus> getStatus();
+  Future<void> onChangeVPNStatus(Function(VPNStatus) callback);
+}
 class CountryModel {
   String countryName;
   String countrySlug;
@@ -92,6 +98,19 @@ class VPNConnectionService {
     if (Platform.isWindows) {
     } else if (Platform.isAndroid) {
       vpnService.value = Get.put<VPNService>(AndroidV2RayService());
+      vpnService.value?.onChangeVPNStatus((vpn_status) {
+        if(vpn_status == VPNStatus.disconnected) {
+          status.value = VPNStatus.disconnected;
+        }
+      });
+      VPNStatus vpn_status = await vpnService.value?.getStatus() ?? VPNStatus.disconnected;
+      if (vpn_status == VPNStatus.connected) {
+        if(await testConnection()){
+          status.value = VPNStatus.connected;
+        } else {
+          disconnectVPN();
+        }
+      }
     } else {
       throw Exception("Platform not supported");
     }
@@ -172,12 +191,11 @@ class VPNConnectionService {
       "routing": routing,
       "policy": policy,
       "remark":
-          MultiLanguage.Translate(currentCountry.value?.countrySlug ?? "") +
-          "(${session_id.value})",
+          MultiLanguage.Translate(currentCountry.value?.countrySlug ?? ""),
     };
   }
 
-  static getIPAddress() async {
+  static getCurrentIPAddress() async {
     dynamic ips = "127.0.0.1";
     return ip_address.value;
   }
@@ -539,7 +557,7 @@ class VPNConnectionService {
       dynamic ips = await getIPAddresses();
       if (ips.length > 0) {
         for (final ip in ips) {
-          final result = await checkPingTime(ip['ip']);
+          final result = await checkPingTimeOfIp(ip['ip']);
           pingResults.add({'ip': ip['uniq_id'], 'latency': result});
         }
         print("pingResults ${pingResults}");
@@ -598,7 +616,7 @@ class VPNConnectionService {
     return data["ips"];
   }
 
-  static checkPingTime(String ip) async {
+  static checkPingTimeOfIp(String ip) async {
     try {
       final ping = Ping(ip, count: 1, timeout: 2);
       final response = await ping.stream.first;

@@ -3,14 +3,14 @@ import 'dart:developer';
 import 'dart:io';
 import 'package:get/get.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:path_provider/path_provider.dart';
-import 'package:ton/Service/utils.dart';
+import 'package:path_provider/path_provider.dart'; 
+import 'package:ton/Service/VPNService.dart';
 
 class MihomoService extends GetxController {
   Process? _mihomoProcess;
   final isRunning = false.obs;
   final currentConfig = Rx<Map<String, dynamic>?>(null);
-  final connectionStatus = VPNConnectionStatus.disconnected.obs;
+  final connectionStatus = VPNStatus.disconnected.obs;
   final configList = <Map<String, dynamic>>[].obs;
   String? _configPath;
   String? _mihomoPath;
@@ -53,15 +53,15 @@ class MihomoService extends GetxController {
   void handleMihomoStatus(String status) {
     log('Mihomo status: $status');
     if (status.contains('started')) {
-      connectionStatus.value = VPNConnectionStatus.connected;
+      connectionStatus.value = VPNStatus.connected;
       isRunning.value = true;
     } else if (status.contains('stopped') || status.contains('disconnected')) {
-      connectionStatus.value = VPNConnectionStatus.disconnected;
+      connectionStatus.value = VPNStatus.disconnected;
       isRunning.value = false;
     } else if (status.contains('starting') || status.contains('connecting')) {
-      connectionStatus.value = VPNConnectionStatus.connecting;
+      connectionStatus.value = VPNStatus.connecting;
     } else if (status.contains('error')) {
-      connectionStatus.value = VPNConnectionStatus.error;
+      connectionStatus.value = VPNStatus.error;
       isRunning.value = false;
     }
   }
@@ -176,7 +176,7 @@ class MihomoService extends GetxController {
       throw Exception('Mihomo paths not initialized');
     }
 
-    connectionStatus.value = VPNConnectionStatus.connecting;
+    connectionStatus.value = VPNStatus.connecting;
     
     try {
       // Generate configuration
@@ -211,7 +211,7 @@ class MihomoService extends GetxController {
       _mihomoProcess!.stderr.transform(utf8.decoder).listen((data) {
         log('Mihomo error: $data');
         if (data.contains('error')) {
-          connectionStatus.value = VPNConnectionStatus.error;
+          connectionStatus.value = VPNStatus.error;
         }
       });
 
@@ -226,7 +226,7 @@ class MihomoService extends GetxController {
       }
 
     } catch (e) {
-      connectionStatus.value = VPNConnectionStatus.error;
+      connectionStatus.value = VPNStatus.error;
       isRunning.value = false;
       log('Error connecting to mihomo: $e');
       rethrow;
@@ -242,11 +242,11 @@ class MihomoService extends GetxController {
       }
       
       isRunning.value = false;
-      connectionStatus.value = VPNConnectionStatus.disconnected;
+      connectionStatus.value = VPNStatus.disconnected;
       currentConfig.value = null;
     } catch (e) {
       log('Error disconnecting mihomo: $e');
-      connectionStatus.value = VPNConnectionStatus.error;
+      connectionStatus.value = VPNStatus.error;
       rethrow;
     }
   }

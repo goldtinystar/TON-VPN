@@ -10,7 +10,6 @@ import 'package:http/http.dart' as http;
 import 'package:dart_ping/dart_ping.dart';
 import 'package:fluttertoast/fluttertoast.dart';
 import 'package:ton/Screens/onborading/pages/onborading.dart';
-import 'package:ton/Screens/Models/servers_model.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:ton/Screens/Models/Balance/balance_model.dart';
 import 'package:ton/Service/utils.dart';
