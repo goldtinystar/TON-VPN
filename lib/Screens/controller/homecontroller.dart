@@ -931,7 +931,7 @@ class HomeController extends GetxController {
         "security": "tls",
         "tlsSettings": {"allowInsecure": false, "serverName": serverName},
         "wsSettings": {
-          "path": "",
+          "path": "/",
           "headers": {"Host": serverName},
         },
       },
@@ -967,7 +967,7 @@ class HomeController extends GetxController {
           "security": "tls",
           "tlsSettings": {"allowInsecure": false, "serverName": nodeServerName},
           "wsSettings": {
-            "path": "",
+            "path": "/",
             "headers": {"Host": nodeServerName},
           },
         };

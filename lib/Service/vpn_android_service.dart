@@ -36,7 +36,7 @@ class AndroidV2RayService extends GetxController implements VPNService {
 
   @override
   Future<void> connect(dynamic config) async {
-    // await _flutterV2ray.requestPermission();
+    await _flutterV2ray.requestPermission();
     await _flutterV2ray.startV2Ray(
       config: jsonEncode(config),
       remark: config["remark"],
@@ -46,6 +46,7 @@ class AndroidV2RayService extends GetxController implements VPNService {
   @override
   Future<void> disconnect() async {
     await _flutterV2ray.stopV2Ray();
+    await Future.delayed(Duration(seconds: 3));
   }
 
   @override

@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 import 'package:dart_ping/dart_ping.dart';
+import 'package:path_provider/path_provider.dart';
 import 'package:get/get.dart';
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
@@ -13,7 +14,7 @@ import 'package:tray_manager/tray_manager.dart';
 
 enum VPNStatus { connected, disconnected, connecting, error }
 
-enum VPNType { shadowsocks, warp, websocket } 
+enum VPNType { shadowsocks, warp, websocket }
 
 abstract class VPNService {
   Future<void> connect(dynamic config);
@@ -21,6 +22,7 @@ abstract class VPNService {
   Future<VPNStatus> getStatus();
   Future<void> onChangeVPNStatus(Function(VPNStatus) callback);
 }
+
 class CountryModel {
   String countryName;
   String countrySlug;
@@ -79,9 +81,18 @@ class VPNConnectionService {
     });
     currentCountry.listen((value) async {
       final prefs = await SharedPreferences.getInstance();
-      await prefs.setString('vpn_country_slug', currentCountry.value?.countrySlug ?? "");
-      await prefs.setString('vpn_country_flag', currentCountry.value?.countryFlag ?? "");
-      await prefs.setString('vpn_country_name', currentCountry.value?.countryName ?? "");
+      await prefs.setString(
+        'vpn_country_slug',
+        currentCountry.value?.countrySlug ?? "",
+      );
+      await prefs.setString(
+        'vpn_country_flag',
+        currentCountry.value?.countryFlag ?? "",
+      );
+      await prefs.setString(
+        'vpn_country_name',
+        currentCountry.value?.countryName ?? "",
+      );
     });
     price.listen((value) async {
       final prefs = await SharedPreferences.getInstance();
@@ -98,15 +109,12 @@ class VPNConnectionService {
     if (Platform.isWindows) {
     } else if (Platform.isAndroid) {
       vpnService.value = Get.put<VPNService>(AndroidV2RayService());
-      vpnService.value?.onChangeVPNStatus((vpn_status) {
-        if(vpn_status == VPNStatus.disconnected) {
-          status.value = VPNStatus.disconnected;
-        }
-      });
-      VPNStatus vpn_status = await vpnService.value?.getStatus() ?? VPNStatus.disconnected;
+      vpnService.value?.onChangeVPNStatus((vpn_status) {});
+      VPNStatus vpn_status =
+          await vpnService.value?.getStatus() ?? VPNStatus.disconnected;
       print("vpn_status ${vpn_status}");
       if (vpn_status == VPNStatus.connected) {
-        if(await testConnection()){
+        if (await testConnection()) {
           status.value = VPNStatus.connected;
         } else {
           disconnectVPN();
@@ -182,17 +190,18 @@ class VPNConnectionService {
     // Get the outbounds
     dynamic outbounds = await getOutbounds();
     // Get the routing
-    dynamic routing = await getRouting();
+    dynamic routing = await getRouting(dns["servers"]);
     // Get the policy
     dynamic policy = await getPolicy();
     return {
-      "dns": {"servers": dns},
+      "dns": dns,
       "inbounds": inbounds,
       "outbounds": outbounds,
       "routing": routing,
       "policy": policy,
-      "remark":
-          MultiLanguage.Translate(currentCountry.value?.countrySlug ?? ""),
+      "remark": MultiLanguage.Translate(
+        currentCountry.value?.countrySlug ?? "",
+      ),
     };
   }
 
@@ -258,7 +267,7 @@ class VPNConnectionService {
     return outbounds;
   }
 
-  static convertAddress(String address) {
+  static parseUrl(String address) {
     dynamic addressData = {};
     if (address.contains("://")) {
       addressData["protocol"] = address.split("://")[0];
@@ -267,6 +276,8 @@ class VPNConnectionService {
     if (address.contains(":")) {
       addressData["address"] = address.split(":")[0];
       addressData["port"] = int.parse(address.split(":")[1]);
+    } else {
+      addressData["address"] = address;
     }
     return addressData;
   }
@@ -285,7 +296,11 @@ class VPNConnectionService {
       streamSettings = {
         "network": "ws",
         "security": "tls",
-        "tlsSettings": {"serverName": serverName, "allowInsecure": false},
+        "tlsSettings": {
+          "serverName": serverName,
+          "allowInsecure": false,
+          "show": false,
+        },
         "wsSettings": {
           "path": "/",
           "headers": {"Host": serverName},
@@ -325,8 +340,11 @@ class VPNConnectionService {
       'X-API-SECRET-TOKEN': API_SECRET_TOKEN.value,
       'Language': MultiLanguage.getCurrentLanguageSlug(),
     };
-    if (currentCountry.value?.countrySlug == null) throw Exception("Country slug is empty");
-    print("currentCountry.value?.countrySlug ${currentCountry.value?.countrySlug}");
+    if (currentCountry.value?.countrySlug == null)
+      throw Exception("Country slug is empty");
+    print(
+      "currentCountry.value?.countrySlug ${currentCountry.value?.countrySlug}",
+    );
     dynamic body = {"country_slug": currentCountry.value?.countrySlug};
     if (session_id.value != 0) {
       body["session_id"] = session_id.value.toString();
@@ -359,7 +377,6 @@ class VPNConnectionService {
     config['estimated_remaining_traffic'] =
         data[key]['price']['gb_estimated_remaining_traffic'];
 
-
     // Check if the ping config is null
     if (data[key]['ping_config'] == null) return null;
     print("data[key]['ping_config'] ${data[key]['ping_config']}");
@@ -372,7 +389,7 @@ class VPNConnectionService {
 
     // Get exit configuration
     if (data[key]['exit'] == null) return null;
-    dynamic exitData = convertAddress(data[key]['exit']['endpoint']);
+    dynamic exitData = parseUrl(data[key]['exit']['endpoint']);
     config['exit'] = {
       "address": exitData["address"],
       "port": exitData["port"],
@@ -380,16 +397,16 @@ class VPNConnectionService {
       "secret": data[key]['exit']['secret'],
     };
     if (type.value == VPNType.websocket) {
-      dynamic urlData = convertAddress(data[key]['exit']['url']);
+      dynamic urlData = parseUrl(data[key]['exit']['url']);
       config['exit']['url'] = urlData["address"];
     }
     // config['exit'] = data[key]['exit'];
     print("data[key] ${data[key]}");
-    // Get entries configuration 
+    // Get entries configuration
     List<dynamic> entries = [];
     data[key].forEach((entryKey, value) {
       if (entryKey.startsWith("entry")) {
-        dynamic addressData = convertAddress(value["endpoint"]);
+        dynamic addressData = parseUrl(value["endpoint"]);
         dynamic entry = {
           "tag": entryKey,
           "address": addressData["address"],
@@ -399,7 +416,7 @@ class VPNConnectionService {
         };
 
         if (type.value == VPNType.websocket && value["url"] != null) {
-          dynamic urlData = convertAddress(value["url"]);
+          dynamic urlData = parseUrl(value["url"]);
           entry['url'] = urlData["address"];
         }
 
@@ -434,7 +451,7 @@ class VPNConnectionService {
         entries[i]['next_hop'] = entries[i + 1]['tag'];
       }
       config['entries'] = entries;
-    } 
+    }
     return config;
   }
 
@@ -475,7 +492,7 @@ class VPNConnectionService {
         dns_config.add(dns['dns']['second_dns']);
       }
     }
-    return dns_config;
+    return {"servers": dns_config};
   }
 
   // If need to change the inbounds, send parameters then return the inbounds
@@ -496,11 +513,12 @@ class VPNConnectionService {
     return data;
   }
 
-  static getRouting() async {
+  static getRouting(dynamic dns) async {
     dynamic rules = [];
+    rules.add({"type": "field", "ip": dns, "outboundTag": "direct"});
     rules.add({
       "type": "field",
-      "domain": ["naeconot.com", "iphub.info"],
+      "domain": ["naeconot.com"],
       "outboundTag": "direct",
     });
     if (VPNConnectionService.adblock.value) {
@@ -550,9 +568,9 @@ class VPNConnectionService {
             ),
       );
     }
-    bool status = data["status"];
+    bool is_status = data["status"];
     dynamic pingResults = {};
-    if (status) {
+    if (is_status) {
       return true;
     } else {
       dynamic ips = await getIPAddresses();
@@ -654,13 +672,16 @@ class VPNConnectionService {
 
       // Fetch the config
       var config = await getV2rayConfig();
+      final directory = await getApplicationDocumentsDirectory();
+      final file = File('${directory.path}/config.json');
+      await file.writeAsString(jsonEncode(config));
 
       // Connect safely
       await vpnService.value!.connect(config);
       if (await testConnection()) {
         status.value = VPNStatus.connected;
       } else {
-        await disconnectVPN();
+        await vpnService.value?.disconnect();
         await connectVPN();
       }
     } catch (e) {
@@ -678,7 +699,7 @@ class VPNConnectionService {
   }
 
   static disconnectVPN() async {
-    status.value = VPNStatus.disconnected;
     await vpnService.value?.disconnect();
+    status.value = VPNStatus.disconnected;
   }
 }
