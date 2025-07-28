@@ -56,7 +56,7 @@ class _NewendpointState extends State<Newendpoint> {
     }
 
     // Update the global variables
-    BASE_URL = "$formattedEndpoint";
+    BASE_URL.value = "$formattedEndpoint";
 
     // Navigate to splash screen
     Navigator.of(context).pushAndRemoveUntil(

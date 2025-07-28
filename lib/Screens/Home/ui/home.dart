@@ -347,6 +347,10 @@ class _HomeState extends State<Home> {
                       GestureDetector(
                         onTap: () {
                           if (VPNConnectionService.status.value ==
+                              VPNStatus.disconnecting) {
+                            return;
+                          }
+                          if (VPNConnectionService.status.value ==
                               VPNStatus.disconnected) {
                             VPNConnectionService.connectVPN();
                           } else {
@@ -414,6 +418,11 @@ class _HomeState extends State<Home> {
                                             : VPNConnectionService
                                                     .status
                                                     .value ==
+                                                VPNStatus.disconnecting
+                                            ? "Disconnecting"
+                                            : VPNConnectionService
+                                                    .status
+                                                    .value ==
                                                 VPNStatus.error
                                             ? "Error"
                                             : "Connect",
@@ -426,6 +435,11 @@ class _HomeState extends State<Home> {
                                                         .value ==
                                                     VPNStatus.connecting
                                                 ? "Connecting"
+                                                : VPNConnectionService
+                                                        .status
+                                                        .value ==
+                                                    VPNStatus.disconnecting
+                                                ? "Disconnecting"
                                                 : VPNConnectionService
                                                         .status
                                                         .value ==
@@ -660,9 +674,12 @@ class _HomeState extends State<Home> {
                                 child: ClipRRect(
                                   borderRadius: BorderRadius.circular(50),
                                   child:
-                                      VPNConnectionService.coutryList.isEmpty
+                                      VPNConnectionService
+                                                  .currentCountry
+                                                  .value ==
+                                              null
                                           ? SvgPicture.network(
-                                            "https://naeconot.com/${VPNConnectionService.coutryList[0].countryFlag}",
+                                            "https://naeconot.com/${VPNConnectionService.countryList[0].countryFlag}",
                                             fit: BoxFit.cover,
                                           )
                                           : SvgPicture.network(
@@ -673,7 +690,7 @@ class _HomeState extends State<Home> {
                               ),
                             ),
                             title: Text(
-                              VPNConnectionService.coutryList.isEmpty
+                              VPNConnectionService.countryList.isEmpty
                                   ? MultiLanguage.Translate(
                                     "Select Server",
                                     defaultText: "Select Server",
@@ -724,11 +741,8 @@ class _HomeState extends State<Home> {
 
   void _showServerSelector() {
     TextEditingController searchController = TextEditingController();
-    List<CountryModel> filteredServers = List.from(
-      VPNConnectionService.coutryList,
-    );
     FocusNode focusNode = FocusNode();
-    String search = '';
+    RxString search = ''.obs;
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
@@ -745,6 +759,20 @@ class _HomeState extends State<Home> {
           ),
           child: StatefulBuilder(
             builder: (BuildContext context, StateSetter setModalState) {
+              List<CountryModel> filteredServers = List.from(
+                VPNConnectionService.countryList,
+              );
+              filteredServers.sort(
+                (a, b) => (MultiLanguage.Translate(
+                  a.countrySlug,
+                  defaultText: a.countryName,
+                )).compareTo(
+                  MultiLanguage.Translate(
+                    b.countrySlug,
+                    defaultText: b.countryName,
+                  ),
+                ),
+              );
               return Container(
                 decoration: const BoxDecoration(color: Color(0xFFF5F5F5)),
                 height: MediaQuery.of(context).size.height * 0.95,
@@ -793,20 +821,14 @@ class _HomeState extends State<Home> {
                             focusNode: focusNode,
                             onChanged: (value) {
                               if (value.isEmpty) {
-                                setModalState(() {
-                                  search = '';
-                                  log("Search cleared");
-                                });
+                                search.value = '';
                               } else {
-                                setModalState(() {
-                                  search = value.toLowerCase();
-                                  log("Search updated: $search");
-                                });
+                                search.value = value.toLowerCase();
                               }
                             },
                             onSubmitted: (value) {
                               setModalState(() {
-                                search = value.toLowerCase();
+                                search.value = value.toLowerCase();
                                 log("Search submitted: $search");
                               });
                               focusNode.unfocus();
@@ -861,100 +883,110 @@ class _HomeState extends State<Home> {
                     const SizedBox(height: 5),
                     Expanded(
                       child: Obx(() {
+                        List<CountryModel> filteredServers = List.from(
+                          VPNConnectionService.countryList.where((server) {
+                            return search.value.isEmpty ||
+                                (MultiLanguage.Translate(
+                                  server.countrySlug,
+                                  defaultText: server.countryName,
+                                )).toLowerCase().startsWith(
+                                  search.value.toLowerCase(),
+                                );
+                          }),
+                        );
+                        filteredServers.sort(
+                          (a, b) => (MultiLanguage.Translate(
+                            a.countrySlug,
+                            defaultText: a.countryName,
+                          )).compareTo(
+                            MultiLanguage.Translate(
+                              b.countrySlug,
+                              defaultText: b.countryName,
+                            ),
+                          ),
+                        );
                         return ListView.builder(
                           shrinkWrap: true,
                           physics: ClampingScrollPhysics(),
-                          itemCount: VPNConnectionService.coutryList.length,
+                          itemCount: filteredServers.length,
                           itemBuilder: (context, index) {
-                            final server =
-                                VPNConnectionService.coutryList[index];
+                            final server = filteredServers[index];
                             final isSelected =
                                 VPNConnectionService
                                     .currentCountry
                                     .value
                                     ?.countrySlug ==
-                                VPNConnectionService
-                                    .coutryList[index]
-                                    .countrySlug;
-                            bool isSearch =
-                                search.isEmpty ||
-                                (MultiLanguage.Translate(
-                                  server.countrySlug,
-                                  defaultText: server.countryName,
-                                )).toLowerCase().startsWith(
-                                  search.toLowerCase(),
-                                );
-                            return isSearch
-                                ? GestureDetector(
-                                  onTap: () {
-                                    VPNConnectionService.currentCountry.value =
-                                        server;
-                                    Navigator.pop(context);
-                                  },
-                                  child: Container(
-                                    margin: const EdgeInsets.symmetric(
-                                      horizontal: 16,
-                                      vertical: 8,
+                                server.countrySlug;
+                            return GestureDetector(
+                              onTap: () {
+                                VPNConnectionService.currentCountry.value =
+                                    server;
+                                Navigator.pop(context);
+                              },
+                              child: Container(
+                                margin: const EdgeInsets.symmetric(
+                                  horizontal: 16,
+                                  vertical: 8,
+                                ),
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 16,
+                                  vertical: 12,
+                                ),
+                                decoration: BoxDecoration(
+                                  color:
+                                      isSelected
+                                          ? const Color(0xFF0098EA)
+                                          : Colors.white,
+                                  borderRadius: BorderRadius.circular(16),
+                                  boxShadow: const [
+                                    BoxShadow(
+                                      color: Color(0x0C000000),
+                                      blurRadius: 12,
+                                      offset: Offset(0, 8),
+                                      spreadRadius: 0,
                                     ),
-                                    padding: const EdgeInsets.symmetric(
-                                      horizontal: 16,
-                                      vertical: 12,
-                                    ),
-                                    decoration: BoxDecoration(
-                                      color:
-                                          isSelected
-                                              ? const Color(0xFF0098EA)
-                                              : Colors.white,
-                                      borderRadius: BorderRadius.circular(16),
-                                      boxShadow: const [
-                                        BoxShadow(
-                                          color: Color(0x0C000000),
-                                          blurRadius: 12,
-                                          offset: Offset(0, 8),
-                                          spreadRadius: 0,
-                                        ),
-                                      ],
-                                    ),
-                                    child: Row(
-                                      mainAxisAlignment:
-                                          MainAxisAlignment.spaceBetween,
+                                  ],
+                                ),
+                                child: Row(
+                                  mainAxisAlignment:
+                                      MainAxisAlignment.spaceBetween,
+                                  children: [
+                                    Row(
                                       children: [
-                                        Row(
-                                          children: [
-                                            Container(
-                                              width: 32,
-                                              height: 32,
-                                              child: ClipRRect(
-                                                borderRadius:
-                                                    BorderRadius.circular(50),
-                                                child: SvgPicture.network(
-                                                  'https://naeconot.com/${server.countryFlag}',
-                                                  fit: BoxFit.cover,
-                                                ),
-                                              ),
+                                        Container(
+                                          width: 32,
+                                          height: 32,
+                                          child: ClipRRect(
+                                            borderRadius: BorderRadius.circular(
+                                              50,
                                             ),
-                                            const SizedBox(width: 14),
-                                            Text(
-                                              MultiLanguage.Translate(
-                                                server.countrySlug,
-                                                defaultText: server.countryName,
-                                              ),
-                                              style: TextStyle(
-                                                fontFamily: 'InterBold',
-                                                color:
-                                                    isSelected
-                                                        ? Colors.white
-                                                        : Colors.black,
-                                                fontSize: 16,
-                                              ),
+                                            child: SvgPicture.network(
+                                              'https://naeconot.com/${server.countryFlag}',
+                                              fit: BoxFit.cover,
                                             ),
-                                          ],
+                                          ),
+                                        ),
+                                        const SizedBox(width: 14),
+                                        Text(
+                                          MultiLanguage.Translate(
+                                            server.countrySlug,
+                                            defaultText: server.countryName,
+                                          ),
+                                          style: TextStyle(
+                                            fontFamily: 'InterBold',
+                                            color:
+                                                isSelected
+                                                    ? Colors.white
+                                                    : Colors.black,
+                                            fontSize: 16,
+                                          ),
                                         ),
                                       ],
                                     ),
-                                  ),
-                                )
-                                : Container();
+                                  ],
+                                ),
+                              ),
+                            );
                           },
                         );
                       }),

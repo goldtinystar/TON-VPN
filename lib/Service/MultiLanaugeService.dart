@@ -23,7 +23,7 @@ class Language {
   }
    Future<void> downloadLanguage() async {
     try { 
-      final response = await http.get(Uri.parse(BASE_URL + this.filePath));
+      final response = await http.get(Uri.parse('${BASE_URL.value}${this.filePath}'));
       if (response.statusCode == 200) {
         final data = jsonDecode(response.body);
         await saveLanguage(data); 

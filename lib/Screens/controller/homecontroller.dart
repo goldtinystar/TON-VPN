@@ -57,6 +57,7 @@ class HomeController extends GetxController {
   final RxString currentVpnServer = ''.obs;
   final RxList<String> unreadNotifications = <String>[].obs;
   final RxList<String> readNotifications = <String>[].obs;
+  final RxBool isGeneratingKey = false.obs;
 
   // Helper to get API token from SharedPreferences or fallback
   Future<String> getApiToken() async {
@@ -85,15 +86,16 @@ class HomeController extends GetxController {
     getBalance();
     balanceHistory();
     fetchAndSetServers();
-    getConnectionStage();
     loadFromLocalStorage();
     retrieveServerIPAddresses();
-    VPNConnectionService.coutryList.listen((value) {
-      if (VPNConnectionService.coutryList.isNotEmpty) {
+    VPNConnectionService.countryList.listen((value) {
+      if (VPNConnectionService.countryList.isNotEmpty &&
+          (VPNConnectionService.currentCountry.value == null ||
+              VPNConnectionService.currentCountry.value!.countrySlug.isEmpty)) {
         VPNConnectionService.currentCountry.value = CountryModel(
-          countryName: VPNConnectionService.coutryList[0].countryName,
-          countrySlug: VPNConnectionService.coutryList[0].countrySlug,
-          countryFlag: VPNConnectionService.coutryList[0].countryFlag,
+          countryName: VPNConnectionService.countryList[0].countryName,
+          countrySlug: VPNConnectionService.countryList[0].countrySlug,
+          countryFlag: VPNConnectionService.countryList[0].countryFlag,
         );
       }
     });
@@ -109,7 +111,7 @@ class HomeController extends GetxController {
     try {
       final apiToken = await getApiToken();
       final response = await http.post(
-        Uri.parse(BASE_URL + '/api/languages'),
+        Uri.parse('${BASE_URL.value}/api/languages'),
         headers: {
           'Content-Type': 'application/json',
           'Accept': 'application/json',
@@ -162,9 +164,9 @@ class HomeController extends GetxController {
   Future<bool> isBaseUrlWorking() async {
     try {
       // Try to make a simple request to check if the server is reachable
-      log("Checking server connection to: $BASE_URL");
+      log("Checking server connection to: ${BASE_URL.value}");
       final response = await http
-          .get(Uri.parse('$BASE_URL/api/status'))
+          .get(Uri.parse('${BASE_URL.value}/api/status'))
           .timeout(const Duration(seconds: 5));
 
       // Check if the response is successful (status code 200-299)
@@ -224,27 +226,13 @@ class HomeController extends GetxController {
     }
   }
 
-  getConnectionStage() {
-    Timer.periodic(Duration(milliseconds: 500), (timer) {
-      if (isConnecting == false) {
-        if (Platform.isWindows) {
-          if (isVpnRunning.value == true) {
-            trayManager.setIcon('assets/tray_icon.ico');
-          } else {
-            trayManager.setIcon('assets/gray_icon.ico');
-          }
-        }
-      }
-    });
-  }
-
   Future<void> createAccountAndKey() async {
     try {
       Get.dialog(
         Center(child: CircularProgressIndicator()),
         barrierDismissible: false,
       );
-      print(BASE_URL + '/api/create-access-key');
+      print('${BASE_URL.value}/api/create-access-key');
       final headers = <String, String>{
         'Content-Type': 'application/json',
         'Accept': 'application/json',
@@ -252,7 +240,7 @@ class HomeController extends GetxController {
       };
 
       final response = await http.post(
-        Uri.parse(BASE_URL + '/api/create-access-key'),
+        Uri.parse('${BASE_URL.value}/api/create-access-key'),
         headers: headers,
       );
       print("Response: ${response}");
@@ -294,23 +282,34 @@ class HomeController extends GetxController {
   }
 
   Future<bool> checkAPIToken() async {
+    if (isGeneratingKey.value) {
+      return true;
+    }
     var headers = <String, String>{
       'Content-Type': 'application/json',
       'Accept': 'application/json',
       'X-API-SECRET-TOKEN': API_SECRET_TOKEN.value,
       'Language': MultiLanguage.getCurrentLanguageSlug(),
     };
-    final url = Uri.parse(BASE_URL + '/api/verify-access-key');
-    final response = await http.get(url, headers: headers);
+    final response = await http.get(
+      Uri.parse('${BASE_URL.value}/api/verify-access-key'),
+      headers: headers,
+    );
     print("Response: ${response.body}");
     if (response.statusCode == 200) {
       final data = jsonDecode(response.body);
       if (data['status'] == true) {
         return true;
       } else {
+        if (isGeneratingKey.value) {
+          return true;
+        }
         return false;
       }
     } else {
+      if (isGeneratingKey.value) {
+        return true;
+      }
       return false;
     }
   }
@@ -329,15 +328,13 @@ class HomeController extends GetxController {
           duration: Duration(seconds: 2),
         );
         timer.cancel();
+        await VPNConnectionService.disconnectVPN();
         Get.to(Onboradingscr());
       }
-      print("Checking API Token...");
     });
   }
 
   Future<void> fetchAndSetServers() async {
-    final url = Uri.parse(BASE_URL + '/api/get-countries');
-    final apiToken = await getApiToken();
     try {
       var headers = <String, String>{
         'Content-Type': 'application/json',
@@ -346,7 +343,10 @@ class HomeController extends GetxController {
         'Language': MultiLanguage.getCurrentLanguageSlug(),
       };
 
-      final response = await http.post(url, headers: headers);
+      final response = await http.post(
+        Uri.parse('${BASE_URL.value}/api/get-countries'),
+        headers: headers,
+      );
 
       if (response.statusCode == 200) {
         final responseData = jsonDecode(response.body);
@@ -355,12 +355,14 @@ class HomeController extends GetxController {
         if (responseData is Map<String, dynamic> &&
             responseData['countries'] is List) {
           final countries = responseData['countries'] as List;
-          VPNConnectionService.coutryList.assignAll(
-            countries.map((json) => CountryModel(
-              countryName: json['country_name'],
-              countrySlug: json['country_slug'],
-              countryFlag: json['country_flag'],
-            )),
+          VPNConnectionService.countryList.assignAll(
+            countries.map(
+              (json) => CountryModel(
+                countryName: json['country_name'],
+                countrySlug: json['country_slug'],
+                countryFlag: json['country_flag'],
+              ),
+            ),
           );
         } else {
           print(
@@ -381,9 +383,7 @@ class HomeController extends GetxController {
   }
 
   Future<void> getBalance() async {
-    final url = Uri.parse(BASE_URL + '/api/get-balance');
     try {
-      final apiToken = await getApiToken();
       var headers = <String, String>{
         'Content-Type': 'application/json',
         'Accept': 'application/json',
@@ -391,9 +391,10 @@ class HomeController extends GetxController {
         'Language': MultiLanguage.getCurrentLanguageSlug(),
       };
 
-      log("API Token: $apiToken");
-
-      final response = await http.post(url, headers: headers);
+      final response = await http.post(
+        Uri.parse('${BASE_URL.value}/api/get-balance'),
+        headers: headers,
+      );
 
       print(
         "Raw response: ${response.body}",
@@ -446,7 +447,7 @@ class HomeController extends GetxController {
   Future<bool> differentAccessKey(String apiToken) async {
     print("API Token: $apiToken");
     final response = await http.post(
-      Uri.parse(BASE_URL + '/api/verify-access-key'),
+      Uri.parse('${BASE_URL.value}/api/verify-access-key'),
       headers: <String, String>{
         'Content-Type': 'application/json',
         'Accept': 'application/json',
@@ -502,7 +503,7 @@ class HomeController extends GetxController {
       final apiToken = await getApiToken();
       final response = await http.get(
         Uri.parse(
-          BASE_URL + '/api/get-ips',
+          '${BASE_URL.value}/api/get-ips',
         ), // Replace with your actual API URL
         headers: {
           'Content-Type': 'application/json',
@@ -535,7 +536,7 @@ class HomeController extends GetxController {
       final apiToken = await getApiToken();
       final response = await http.post(
         Uri.parse(
-          BASE_URL + '/api/verify-ping-times',
+          '${BASE_URL.value}/api/verify-ping-times',
         ), // Replace with your actual API URL
         headers: {
           'Content-Type': 'application/json',
@@ -569,7 +570,7 @@ class HomeController extends GetxController {
       final apiToken = await getApiToken();
       final response = await http.post(
         Uri.parse(
-          BASE_URL + '/api/ping-times',
+          '${BASE_URL.value}/api/ping-times',
         ), // Replace with your actual API URL
         headers: {
           'Content-Type': 'application/json',
@@ -618,12 +619,10 @@ class HomeController extends GetxController {
   }
 
   Future<void> generateNewKey() async {
-    print(BASE_URL + '/api/change-access-key');
-    final apiToken = await getApiToken();
-    print(apiToken);
     try {
+      isGeneratingKey.value = true;
       final response = await http.post(
-        Uri.parse(BASE_URL + '/api/change-access-key'),
+        Uri.parse('${BASE_URL.value}/api/change-access-key'),
         headers: {
           'Content-Type': 'application/json',
           'Accept': 'application/json',
@@ -656,6 +655,8 @@ class HomeController extends GetxController {
       }
     } catch (error) {
       print("Error: $error");
+    } finally {
+      isGeneratingKey.value = false;
     }
   }
 
@@ -677,9 +678,9 @@ class HomeController extends GetxController {
         'X-API-SECRET-TOKEN': API_SECRET_TOKEN.value,
         'Language': MultiLanguage.getCurrentLanguageSlug(),
       };
-      print(BASE_URL + '/api/balance-history');
+      print('${BASE_URL.value}/api/balance-history');
       final response = await http.post(
-        Uri.parse(BASE_URL + '/api/balance-history'),
+        Uri.parse('${BASE_URL.value}/api/balance-history'),
         headers: headers,
       );
       var data = jsonDecode(response.body);
@@ -709,7 +710,7 @@ class HomeController extends GetxController {
         'Language': MultiLanguage.getCurrentLanguageSlug(),
       };
       final response = await http.post(
-        Uri.parse(BASE_URL + '/api/redeem-code'),
+        Uri.parse('${BASE_URL.value}/api/redeem-code'),
         headers: headers,
         body: jsonEncode({"redeem_code": redeemCode}),
       );
@@ -772,7 +773,7 @@ class HomeController extends GetxController {
         'Language': MultiLanguage.getCurrentLanguageSlug(),
       };
       final response = await http.post(
-        Uri.parse("https://naeconot.com/api/get-dns"),
+        Uri.parse('${BASE_URL.value}/api/get-dns'),
         headers: headers,
       );
       print("Response: ${response.body}");
@@ -1050,7 +1051,7 @@ class HomeController extends GetxController {
         'Language': MultiLanguage.getCurrentLanguageSlug(),
       };
       final response = await http.post(
-        Uri.parse(BASE_URL + "/api/shadowsocks"),
+        Uri.parse('${BASE_URL.value}/api/shadowsocks'),
         headers: headers,
         body:
             session_id.value.isNotEmpty
@@ -1159,7 +1160,7 @@ class HomeController extends GetxController {
         'Language': MultiLanguage.getCurrentLanguageSlug(),
       };
       final response = await http.post(
-        Uri.parse(BASE_URL + '/api/websocket'),
+        Uri.parse('${BASE_URL.value}/api/websocket'),
         headers: headers,
         body:
             session_id.value.isNotEmpty
@@ -1259,7 +1260,7 @@ class HomeController extends GetxController {
         'Language': MultiLanguage.getCurrentLanguageSlug(),
       };
       final response = await http.post(
-        Uri.parse(BASE_URL + '/api/warp'),
+        Uri.parse('${BASE_URL.value}/api/warp'),
         headers: headers,
         body:
             session_id.value.isNotEmpty

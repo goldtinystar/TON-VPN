@@ -12,7 +12,7 @@ import 'package:fluttertoast/fluttertoast.dart';
 import 'package:flutter/material.dart';
 import 'package:tray_manager/tray_manager.dart';
 
-enum VPNStatus { connected, disconnected, connecting, error }
+enum VPNStatus { connected, disconnected, connecting, disconnecting, error }
 
 enum VPNType { shadowsocks, warp, websocket }
 
@@ -40,7 +40,7 @@ class VPNConnectionService {
   static Rx<VPNType> type = VPNType.shadowsocks.obs;
   static Rx<bool> adblock = false.obs;
   static Rxn<CountryModel> currentCountry = Rxn<CountryModel>();
-  static RxList<CountryModel> coutryList = <CountryModel>[].obs;
+  static RxList<CountryModel> countryList = <CountryModel>[].obs;
 
   static Rx<String> price = "".obs;
   static Rx<String> estimated_remaining_traffic = "".obs;
@@ -56,12 +56,14 @@ class VPNConnectionService {
 
   static const int TEST_PING_TIME = 5;
   static const int TEST_PING_DELAY = 3;
+  static const int DELAY_TIME = 3;
 
   // Initialize SharedPreferences and load saved values
   static Future<void> initialize() async {
     await loadFromSharedPreferences();
 
     // Listen to changes and save automatically
+
     status.listen((value) async {
       if (Platform.isWindows) {
         if (value == VPNStatus.connected) {
@@ -105,14 +107,41 @@ class VPNConnectionService {
         estimated_remaining_traffic.value,
       );
     });
+    ping_connectivity.listen((value) async {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setString('vpn_ping_connectivity', ping_connectivity.value);
+    });
+
     // Initialize VPNService clearly
     if (Platform.isWindows) {
-    } else if (Platform.isAndroid) {
       vpnService.value = Get.put<VPNService>(AndroidV2RayService());
-      vpnService.value?.onChangeVPNStatus((vpn_status) {});
+      vpnService.value?.onChangeVPNStatus((vpn_status) {
+        if (status.value == VPNStatus.connected &&
+            vpn_status == VPNStatus.disconnected) {
+          disconnectVPN();
+        }
+      });
+      await Future.delayed(Duration(seconds: DELAY_TIME));
       VPNStatus vpn_status =
           await vpnService.value?.getStatus() ?? VPNStatus.disconnected;
-      print("vpn_status ${vpn_status}");
+      if (vpn_status == VPNStatus.connected) {
+        if (await testConnection()) {
+          status.value = VPNStatus.connected;
+        } else {
+          disconnectVPN();
+        }
+      }
+    } else if (Platform.isAndroid) {
+      vpnService.value = Get.put<VPNService>(AndroidV2RayService());
+      vpnService.value?.onChangeVPNStatus((vpn_status) {
+        if (status.value == VPNStatus.connected &&
+            vpn_status == VPNStatus.disconnected) {
+          disconnectVPN();
+        }
+      });
+      await Future.delayed(Duration(seconds: DELAY_TIME));
+      VPNStatus vpn_status =
+          await vpnService.value?.getStatus() ?? VPNStatus.disconnected;
       if (vpn_status == VPNStatus.connected) {
         if (await testConnection()) {
           status.value = VPNStatus.connected;
@@ -185,29 +214,36 @@ class VPNConnectionService {
     await checkPingTimes();
     // Get the dns
     dynamic dns = await getDns();
+    // Get the bypass subnets
+    dynamic domainBypasses = await getBypassSubnets();
     // Get the inbounds
     dynamic inbounds = await getInbounds();
     // Get the outbounds
     dynamic outbounds = await getOutbounds();
     // Get the routing
-    dynamic routing = await getRouting(dns["servers"]);
+    dynamic routing = await getRouting(dns["servers"], domainBypasses);
     // Get the policy
     dynamic policy = await getPolicy();
+
+    dynamic remark = MultiLanguage.Translate(
+      currentCountry.value?.countrySlug ?? "",
+    );
     return {
       "dns": dns,
       "inbounds": inbounds,
       "outbounds": outbounds,
       "routing": routing,
       "policy": policy,
-      "remark": MultiLanguage.Translate(
-        currentCountry.value?.countrySlug ?? "",
-      ),
+      "remark": remark,
     };
   }
 
-  static getCurrentIPAddress() async {
-    dynamic ips = "127.0.0.1";
-    return ip_address.value;
+  static getBypassSubnets() async {
+    List<String> domainBypasses = [];
+    if (BASE_URL.value.isNotEmpty) {
+      domainBypasses.add(BASE_URL.value.split("://")[1]);
+    }
+    return domainBypasses;
   }
 
   static getOutbounds() async {
@@ -216,8 +252,21 @@ class VPNConnectionService {
     dynamic exit = config['exit'];
     dynamic entries = config['entries'];
 
-    price.value = config["price"];
-    estimated_remaining_traffic.value = config["estimated_remaining_traffic"];
+    // Convert price to string with 2 decimal places
+    if (config["price"] is double) {
+      price.value = (config["price"] as double).toStringAsFixed(2);
+    } else {
+      price.value = config["price"].toString();
+    }
+
+    // Convert estimated_remaining_traffic to string with 2 decimal places
+    if (config["estimated_remaining_traffic"] is double) {
+      estimated_remaining_traffic.value =
+          (config["estimated_remaining_traffic"] as double).toStringAsFixed(2);
+    } else {
+      estimated_remaining_traffic.value =
+          config["estimated_remaining_traffic"].toString();
+    }
     session_id.value = config["session_id"];
     ping_connectivity.value = config["ping_connectivity"];
 
@@ -250,6 +299,8 @@ class VPNConnectionService {
         );
       }
     }
+    // print("outbounds ----- ${outbounds}");
+    // throw Exception("No exit found");
     // Add the direct
     outbounds.add({
       "tag": "direct",
@@ -350,7 +401,7 @@ class VPNConnectionService {
       body["session_id"] = session_id.value.toString();
     }
     final response = await http.post(
-      Uri.parse(BASE_URL + "/api/${type.value.name}"),
+      Uri.parse('${BASE_URL.value}/api/${type.value.name}'),
       headers: header,
       body: jsonEncode(body),
     );
@@ -368,10 +419,8 @@ class VPNConnectionService {
     print("data ${data}");
     dynamic config = {};
     if (data[key] == null) return null;
-    print("data[key] ${data[key]}");
     // Check if the price is null
     if (data[key]['price'] == null) return null;
-    print("data[key]['price'] ${data[key]['price']}");
     // Get price configuration
     config['price'] = data[key]['price']['gb_price'];
     config['estimated_remaining_traffic'] =
@@ -379,7 +428,6 @@ class VPNConnectionService {
 
     // Check if the ping config is null
     if (data[key]['ping_config'] == null) return null;
-    print("data[key]['ping_config'] ${data[key]['ping_config']}");
     // Get ping connectivity configuration
     config['ping_connectivity'] = data[key]['ping_config']['connectivity'];
 
@@ -400,8 +448,8 @@ class VPNConnectionService {
       dynamic urlData = parseUrl(data[key]['exit']['url']);
       config['exit']['url'] = urlData["address"];
     }
-    // config['exit'] = data[key]['exit'];
-    print("data[key] ${data[key]}");
+
+    // config['exit'] = data[key]['exit'];   
     // Get entries configuration
     List<dynamic> entries = [];
     data[key].forEach((entryKey, value) {
@@ -434,7 +482,7 @@ class VPNConnectionService {
 
     if (entries.isNotEmpty) {
       // The first entry becomes 'exit'
-      config['exit'] = entries.first;
+      config['exit']['next_hop'] = entries.first['tag'];
 
       // Chain the entries using 'next_hop'
       for (var i = 0; i < entries.length - 1; i++) {
@@ -464,7 +512,7 @@ class VPNConnectionService {
       'Language': MultiLanguage.getCurrentLanguageSlug(),
     };
     final response = await http.post(
-      Uri.parse(BASE_URL + "/api/get-dns"),
+      Uri.parse('${BASE_URL.value}/api/get-dns'),
       headers: headers,
     );
     var data = jsonDecode(response.body);
@@ -513,14 +561,18 @@ class VPNConnectionService {
     return data;
   }
 
-  static getRouting(dynamic dns) async {
+  static getRouting(dynamic ipBypasses, dynamic domainBypasses) async {
     dynamic rules = [];
-    rules.add({"type": "field", "ip": dns, "outboundTag": "direct"});
-    rules.add({
-      "type": "field",
-      "domain": ["naeconot.com"],
-      "outboundTag": "direct",
-    });
+    if (ipBypasses.isNotEmpty) {
+      rules.add({"type": "field", "ip": ipBypasses, "outboundTag": "direct"});
+    }
+    if (domainBypasses.isNotEmpty) {
+      rules.add({
+        "type": "field",
+        "domain": domainBypasses,
+        "outboundTag": "direct",
+      });
+    }
     if (VPNConnectionService.adblock.value) {
       rules.add({
         "type": "field",
@@ -554,11 +606,11 @@ class VPNConnectionService {
       'Language': MultiLanguage.getCurrentLanguageSlug(),
     };
     final response = await http.post(
-      Uri.parse(BASE_URL + "/api/verify-ping-times"),
+      Uri.parse('${BASE_URL.value}/api/verify-ping-times'),
       headers: headers,
     );
     var data = jsonDecode(response.body);
-    if (response.statusCode != 200 || data["status"] != true) {
+    if (response.statusCode != 200) {
       throw Exception(
         data["message"] != null && data["message"].toString().isNotEmpty
             ? data["message"]
@@ -577,11 +629,10 @@ class VPNConnectionService {
       if (ips.length > 0) {
         for (final ip in ips) {
           final result = await checkPingTimeOfIp(ip['ip']);
-          pingResults.add({'ip': ip['uniq_id'], 'latency': result});
+          pingResults[ip['uniq_id']] = result;
         }
-        print("pingResults ${pingResults}");
         final response = await http.post(
-          Uri.parse(BASE_URL + "/api/ping-times"),
+          Uri.parse('${BASE_URL.value}/api/ping-times'),
           headers: headers,
           body: jsonEncode(pingResults),
         );
@@ -616,7 +667,7 @@ class VPNConnectionService {
       'Language': MultiLanguage.getCurrentLanguageSlug(),
     };
     final response = await http.post(
-      Uri.parse(BASE_URL + "/api/get-ips"),
+      Uri.parse('${BASE_URL.value}/api/get-ips'),
       headers: headers,
     );
     var data = jsonDecode(response.body);
@@ -648,10 +699,10 @@ class VPNConnectionService {
     }
   }
 
-  static testConnection({int index_ping = 1}) async {
+  static testConnection({int index_ping = 1, String url = ""}) async {
     try {
       final response = await http
-          .get(Uri.parse(ping_connectivity.value))
+          .get(Uri.parse(url.isEmpty ? ping_connectivity.value : url))
           .timeout(Duration(seconds: TEST_PING_DELAY));
       if (response.statusCode == 204 || response.statusCode == 200) {
         return true;
@@ -659,6 +710,7 @@ class VPNConnectionService {
         throw Exception("Failed to test connection");
       }
     } catch (e) {
+      print("testConnection error ${e}");
       if (index_ping < TEST_PING_TIME) {
         return await testConnection(index_ping: index_ping + 1);
       }
@@ -672,34 +724,68 @@ class VPNConnectionService {
 
       // Fetch the config
       var config = await getV2rayConfig();
-      final directory = await getApplicationDocumentsDirectory();
-      final file = File('${directory.path}/config.json');
-      await file.writeAsString(jsonEncode(config));
+      if (status.value == VPNStatus.disconnecting) {
+        status.value = VPNStatus.disconnected;
+        return;
+      }
 
       // Connect safely
       await vpnService.value!.connect(config);
-      if (await testConnection()) {
+      await Future.delayed(Duration(seconds: DELAY_TIME));
+      if (status.value == VPNStatus.disconnecting) {
+        await vpnService.value?.disconnect();
+        status.value = VPNStatus.disconnected;
+        return;
+      }
+
+      bool is_connected = await testConnection();
+      if (status.value == VPNStatus.disconnecting) {
+        await vpnService.value?.disconnect();
+        status.value = VPNStatus.disconnected;
+        return;
+      }
+
+      if (is_connected) {
         status.value = VPNStatus.connected;
+        session_id.value = 0;
+        return;
       } else {
         await vpnService.value?.disconnect();
-        await connectVPN();
+        await Future.delayed(Duration(seconds: DELAY_TIME));
+
+        // Only retry if not disconnecting
+        if (status.value != VPNStatus.disconnecting) {
+          await connectVPN();
+        }
       }
     } catch (e) {
-      status.value = VPNStatus.error;
-      Fluttertoast.showToast(
-        msg: MultiLanguage.Translate(e.toString(), defaultText: e.toString()),
-        backgroundColor: Colors.red,
-        textColor: Colors.white,
-        toastLength: Toast.LENGTH_LONG,
-        gravity: ToastGravity.BOTTOM,
-      );
+      // Only show error if not disconnecting
+      if (status.value != VPNStatus.disconnecting) {
+        Fluttertoast.showToast(
+          msg: MultiLanguage.Translate(e.toString(), defaultText: e.toString()),
+          backgroundColor: Colors.red,
+          textColor: Colors.white,
+          toastLength: Toast.LENGTH_LONG,
+          gravity: ToastGravity.BOTTOM,
+        );
+      }
+      status.value = VPNStatus.disconnected;
     } finally {
       session_id.value = 0;
     }
   }
 
   static disconnectVPN() async {
+    // Set disconnecting status first to cancel any ongoing operations
+    if (status.value == VPNStatus.connecting) {
+      status.value = VPNStatus.disconnecting;
+      return;
+    }
+    status.value = VPNStatus.disconnecting;
     await vpnService.value?.disconnect();
+    // Disconnect the VPN service
+
+    // Set final disconnected status
     status.value = VPNStatus.disconnected;
   }
 }

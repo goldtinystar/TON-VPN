@@ -36,7 +36,7 @@ class _SplashState extends State<Splash> {
     // Initialize VPN service and load saved preferences
     await VPNConnectionService.initialize();
     
-    final isWorkingUrl = await homeController.isBaseUrlWorking();
+    final isWorkingUrl = await homeController.isBaseUrlWorking(); 
     if (!isWorkingUrl) {
       Navigator.of(
         context,

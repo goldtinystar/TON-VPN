@@ -65,7 +65,7 @@ class NotificationService {
       'Language': currentLanguage,
     }; 
     final response = await http.post(
-      Uri.parse(BASE_URL + '/api/notifications'),
+      Uri.parse('${BASE_URL.value}/api/notifications'),
       headers: headers
     ); 
     var data = jsonDecode(response.body); 
